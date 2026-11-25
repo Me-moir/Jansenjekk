@@ -1,0 +1,196 @@
+/* Home's two screens stacked into one: the base underneath, the hero over
+   it, cut away right of the bar (--x, from the left edge, set by the script). */
+.compare {
+  --divider-ink: light-dark(var(--label-2), white);
+  /* How much of the hero is cut off on the right before the script
+     measures: the card's inset plus 2.5% of the card */
+  --cut: calc(var(--card-inset) + (100vw - 2 * var(--card-inset)) * 0.025);
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+}
+.compare[data-dragging] {
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.under,
+.top {
+  position: absolute;
+  inset: 0;
+}
+/* On tall screens the base is longer than the screen: it scrolls in place. */
+.under {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.under::-webkit-scrollbar {
+  display: none;
+}
+/* …but only once it's fully revealed, so scrolling moves the bar till then. */
+.compare:not([data-edge="end"]) .under {
+  overflow-y: hidden;
+}
+/* The hero, cut off right of the bar: its frame slides left and its
+   content slides back right by the same amount (transforms only, so moving
+   the bar never repaints the hero). */
+.top {
+  z-index: 1;
+  overflow: hidden;
+  background: var(--bg);
+  transform: translate3d(calc(-1 * var(--cut)), 0, 0);
+  will-change: transform;
+}
+.topInner {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(var(--cut), 0, 0);
+  will-change: transform;
+}
+
+/* ---- The bar: a white instrument line ---- */
+
+/* Lies over the card, and keeps the glow and sparkles to it */
+.track {
+  position: absolute;
+  z-index: 2;
+  inset: var(--card-inset);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  pointer-events: none;
+}
+/* A grab strip centred on the line */
+.beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12px;
+  width: 24px;
+  transform: translate3d(calc(100vw - var(--card-inset) - var(--cut)), 0, 0);
+  will-change: transform;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+.line,
+.ticks,
+.cap,
+.glow,
+.glowCore,
+.sparks {
+  position: absolute;
+  pointer-events: none;
+}
+/* A hairline with a second edge to keep it visible over both scenes. */
+.line {
+  top: 0;
+  bottom: 0;
+  left: 12px;
+  width: 0.5px;
+  background: var(--divider-ink);
+  box-shadow:
+    0.5px 0 0 rgb(0 0 0 / 0.25),
+    0 0 5px rgb(255 255 255 / 0.45);
+}
+/* Ruler ticks across it, rolling as the bar moves */
+.ticks {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25px;
+  background:
+    linear-gradient(var(--divider-ink) 0 0.5px, transparent 0.5px) center -8px / 7px 64px repeat-y,
+    linear-gradient(color-mix(in srgb, var(--divider-ink) 55%, transparent) 0 0.5px, transparent 0.5px) center -8px / 3px 16px repeat-y;
+}
+/* Corner brackets at either end */
+.cap {
+  left: 8.5px;
+  width: 8px;
+  height: 6px;
+  border: 0.5px solid color-mix(in srgb, var(--divider-ink) 85%, transparent);
+}
+.cap[data-end="top"] {
+  top: 11%;
+  border-bottom: 0;
+}
+.cap[data-end="bottom"] {
+  bottom: 11%;
+  border-top: 0;
+}
+/* A soft white glow and sparkles, on the dark side of the line */
+.glow {
+  top: 0;
+  right: 12px;
+  width: 144px;
+  height: 100%;
+  opacity: 0.16;
+  background: linear-gradient(to left, #fff, transparent);
+  -webkit-mask-image: radial-gradient(100px at right, #fff, transparent);
+  mask-image: radial-gradient(100px at right, #fff, transparent);
+}
+.glowCore {
+  top: 30%;
+  right: 12px;
+  width: 36px;
+  height: 40%;
+  opacity: 0.35;
+  background: linear-gradient(to left, #fff, transparent);
+  -webkit-mask-image: radial-gradient(40px at right, #fff, transparent);
+  mask-image: radial-gradient(40px at right, #fff, transparent);
+}
+.sparks {
+  top: 12.5%;
+  right: 12px;
+  width: 40px;
+  height: 75%;
+  -webkit-mask-image: radial-gradient(100px at right, #fff, transparent);
+  mask-image: radial-gradient(100px at right, #fff, transparent);
+}
+
+/* The handle: a white square with chevrons */
+.handle {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #fff;
+  color: #000;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.22),
+    0 4px 14px rgb(0 0 0 / 0.4);
+  translate: calc(100vw - var(--cut) - 12px) -50%;
+  will-change: translate;
+  cursor: ew-resize;
+  touch-action: none;
+  transition: scale 0.2s var(--ease-out);
+}
+.handle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.handle:hover,
+.compare[data-dragging] .handle {
+  scale: 1.12;
+}
+.handle:focus-visible {
+  outline: 2px solid var(--divider-ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handle {
+    transition: none;
+  }
+}

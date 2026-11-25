@@ -1,0 +1,483 @@
+/* ==========================================================================
+   Footer: the ripple grid, a call to talk, and the closing wordmark.
+   ========================================================================== */
+
+.footer {
+  --pad-x: clamp(20px, 4vw, 56px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: clamp(48px, 8vw, 128px);
+  background-color: var(--page-bg);
+  color: var(--label);
+}
+:global(:root[data-mode="dark"]) .footer {
+  --label: #ededed;
+  --label-2: rgb(237 237 237 / 62%);
+  --label-3: rgb(237 237 237 / 38%);
+  --fill: rgb(255 255 255 / 6%);
+  --fill-2: rgb(255 255 255 / 12%);
+  --separator: rgb(255 255 255 / 9%);
+}
+
+/* The grid fills the first view and fades into the second */
+.ripple {
+  z-index: -1;
+  inset: 0;
+}
+
+/* ---- Call to talk ---- */
+
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: clamp(64px, 8vw, 112px) var(--pad-x) clamp(40px, 5vw, 64px);
+  border-top: 1px solid color-mix(in srgb, var(--label) 10%, transparent);
+}
+.ctaBody {
+  display: grid;
+  justify-items: center;
+  gap: clamp(28px, 3vw, 40px);
+  text-align: center;
+  pointer-events: none;
+}
+.ctaBody > * {
+  pointer-events: auto;
+}
+
+/* View two: the name, then the panel filling the rest of the screen */
+.closing {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.title {
+  font-size: clamp(2.5rem, 1.4rem + 3.6vw, 4.8rem);
+  font-weight: 400;
+  font-variation-settings: "wdth" 106;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  padding-bottom: 0.08em;
+  color: transparent;
+  background: linear-gradient(to bottom right, var(--label) 30%, var(--label-2)) text;
+  -webkit-background-clip: text;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Glassy pill with a solid hover state */
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border: 2px solid color-mix(in srgb, var(--label) 5%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(104deg, var(--fill) 5%, var(--fill-2)) border-box;
+  color: var(--label);
+  font-size: var(--fs-callout);
+  font-weight: 600;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.25s var(--ease-ios);
+}
+.primary:hover,
+.primary:focus-visible {
+  background: light-dark(var(--accent), rgb(255 255 255 / 90%));
+  color: light-dark(var(--on-accent), #000);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--label) 8%, transparent), 0 12px 40px -8px color-mix(in srgb, var(--label) 25%, transparent);
+}
+.primary:active {
+  transform: scale(0.97);
+}
+.arrow {
+  margin-right: -4px;
+  color: #70757e;
+  transition: color 0.2s;
+}
+.primary:hover .arrow,
+.primary:focus-visible .arrow {
+  color: inherit;
+}
+
+/* ---- The name ---- */
+
+.mark {
+  /* Auto margins in the flex column would otherwise shrink it to nothing (its SVGs are absolute) */
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: var(--pad-x);
+}
+
+/* ---- Panel: rises over the lower part of the name ---- */
+
+.panel {
+  position: relative;
+  z-index: 2;
+  /* Percentages of margin follow the footer's width, as the name's height does */
+  margin-top: -5%;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border-top: 1px solid color-mix(in srgb, var(--label) 10%, transparent);
+  background: var(--page-bg);
+}
+
+/* A light along the centre of the top edge */
+.edge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40%;
+  height: 1px;
+  translate: -50% -50%;
+  background: linear-gradient(90deg, transparent, rgb(143 143 143 / 67%) 50%, transparent);
+  pointer-events: none;
+}
+/* And a soft spotlight under it (the conic hides its upper half) */
+.spot {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 70%;
+  height: clamp(100px, 22vw, 300px);
+  translate: -50% -50%;
+  background:
+    conic-gradient(from 90deg at 50% 50%, transparent 50%, var(--page-bg) 50%),
+    radial-gradient(rgb(200 200 200 / 10%) 0%, transparent 80%);
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  width: 100%;
+  gap: 32px;
+  max-width: 1240px;
+  /* Centred in whatever height the second view leaves */
+  margin: auto;
+  padding: clamp(88px, 10vw, 144px) var(--pad-x) clamp(56px, 7vw, 96px);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 300px;
+}
+
+.address {
+  color: var(--label-2);
+  font-size: var(--fs-caption);
+  line-height: 1.45;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.socials {
+  display: flex;
+  gap: 12px;
+}
+.social {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 8%, transparent), inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent);
+  color: var(--label-2);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.social:hover,
+.social:focus-visible {
+  background: color-mix(in srgb, var(--label) 10%, transparent);
+  color: var(--label);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  padding: 8px 16px 8px 14px;
+  border-radius: 999px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--label) 4%, transparent), color-mix(in srgb, var(--label) 8%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 5%, transparent), inset 0 1px 1px color-mix(in srgb, var(--label) 5%, transparent);
+  color: var(--label);
+  font-size: var(--fs-caption);
+}
+
+.beacon {
+  position: relative;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgb(34 197 94 / 65%);
+}
+.beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: beacon-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes beacon-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  width: 100%;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0 0 8px 4px;
+  color: var(--label);
+  font-size: var(--fs-subhead);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.link {
+  display: inline-block;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--label-2);
+  font-size: var(--fs-subhead);
+  transition: color 0.15s ease-in-out;
+}
+.link:hover,
+.link:focus-visible,
+.link[aria-current="page"] {
+  color: var(--label);
+}
+.link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--label) 25%, transparent);
+  outline-offset: 0;
+}
+.link[aria-disabled] {
+  color: var(--label-3);
+}
+
+/* ---- Bottom bar ---- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  width: min(1240px - 2 * var(--pad-x), 100% - 2 * var(--pad-x));
+  margin: 0 auto;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--separator);
+  color: var(--label-3);
+  font-size: var(--fs-footnote);
+}
+.colophon {
+  flex: 1;
+}
+.top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: var(--fs-footnote);
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.top:hover {
+  background: var(--fill-2);
+  color: var(--label);
+}
+
+/* ---- Smaller screens ---- */
+
+@media (max-width: 1023px) {
+  .inner {
+    flex-direction: column;
+    gap: 48px;
+  }
+  .about {
+    min-width: 0;
+  }
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .bar {
+    justify-content: space-between;
+  }
+  .colophon {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+/* ---- QR dialog (Viber, WhatsApp) ---- */
+
+button.link {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-subhead);
+  cursor: pointer;
+}
+
+:global(html):has(.qr:modal),
+:global(html):has(.qr:modal) :global(body) {
+  overflow: hidden;
+}
+
+.qr {
+  width: min(360px, calc(100% - 32px));
+  max-width: none;
+  margin: auto;
+  padding: 16px 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--label) 9%, transparent);
+  border-radius: 28px;
+  background: light-dark(var(--bg-elevated), #0b0b0b);
+  color: var(--label);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.qr[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .qr[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+.qr::backdrop {
+  background: rgb(0 0 0 / 0.48);
+  backdrop-filter: blur(6px);
+}
+
+.qrHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 12px 8px;
+}
+.qrTitle {
+  font-size: var(--fs-headline, 17px);
+  font-weight: 600;
+}
+.qrClose {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+.qrClose:hover {
+  background: color-mix(in srgb, var(--label) 14%, transparent);
+}
+
+.qrCode {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  background: light-dark(var(--accent), #fff);
+}
+
+.qrHint {
+  margin-top: 14px;
+  color: var(--label-2);
+  font-size: var(--fs-subhead);
+  text-align: center;
+}
+
+.qrOpen {
+  display: block;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  font-size: var(--fs-subhead);
+  text-align: center;
+}
+.qrOpen:hover {
+  background: color-mix(in srgb, var(--label) 14%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon::after {
+    animation: none;
+    opacity: 0;
+  }
+  .qr {
+    transition: none;
+  }
+}

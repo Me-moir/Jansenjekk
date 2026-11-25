@@ -1,0 +1,22 @@
+{
+  "mono": true,
+  "erase": [
+    {
+      "note": "The stool seat beside the right hip, which the mask takes for part of you. Only its dark pixels go: the trousers next to it stay.",
+      "polygon": [
+        [1338, 1642],
+        [1418, 1624],
+        [1505, 1648],
+        [1505, 1745],
+        [1268, 1750],
+        [1300, 1712]
+      ]
+    }
+  ],
+  "backdropIgnore": [
+    {
+      "note": "The stool's legs, so they aren't read as backdrop.",
+      "box": [1050, 1600, 1500, 2133]
+    }
+  ]
+}

@@ -1,0 +1,593 @@
+/* ==========================================================================
+   Work landing: headline on the left, a deck of captures on the right
+   ========================================================================== */
+
+.landing {
+  --line: color-mix(in srgb, var(--label) 14%, transparent);
+  --glow: color-mix(in srgb, var(--accent) 55%, transparent);
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(20px, 2.6vw, 36px);
+  max-width: 1240px;
+  min-height: calc(100svh - clamp(100px, 9.2vw, 132px) - var(--card-inset) * 2 - clamp(14px, 3vw, 44px));
+  margin: 0 auto;
+  padding: 0 clamp(4px, 0.6vw, 8px);
+}
+
+/* A soft light behind the deck, in the theme's accent */
+.landing::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4% -6% 10% 38%;
+  background:
+    radial-gradient(closest-side, var(--glow), transparent 72%) 60% 45% / 80% 80% no-repeat;
+  filter: blur(40px);
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+/* ---- Ripple grid: spans the whole card, up through its top padding ----
+   The landing lets clicks through its empty space so they reach the cells;
+   its text and controls take the pointer back. */
+
+.ripple {
+  z-index: -2;
+  top: calc(-1 * var(--stage-pt, 0px));
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+}
+.landing {
+  pointer-events: none;
+}
+.ripple,
+.title,
+.lede,
+.stage,
+.pager,
+.scroll {
+  pointer-events: auto;
+}
+
+/* ---- Layout ---- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  min-height: 0;
+}
+
+.copy {
+  display: grid;
+  align-content: center;
+  gap: clamp(18px, 2vw, 28px);
+  min-width: 0;
+}
+
+/* ---- Headline ---- */
+
+.title {
+  font-size: clamp(3.2rem, 1.4rem + 5.6vw, 7.4rem);
+  font-weight: 400;
+  font-variation-settings: "wdth" 112;
+  line-height: 0.86;
+  letter-spacing: -0.065em;
+}
+.line {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.08em 0.1em 0;
+  margin-bottom: -0.1em;
+}
+.line > span {
+  display: block;
+}
+.title em {
+  /* Tight tracking lets the final glyph extend past the gradient's edge. */
+  padding-inline-end: 0.12em;
+  margin-inline-end: -0.12em;
+  font-style: normal;
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      var(--accent-text) 10%,
+      var(--label) 60%
+    )
+    text;
+  -webkit-background-clip: text;
+}
+
+.lede {
+  max-width: 40ch;
+  color: var(--label-2);
+  font-size: clamp(1rem, 0.94rem + 0.2vw, 1.125rem);
+  line-height: 1.55;
+}
+
+/* ---- The deck ---- */
+
+.stage {
+  --px: 0;
+  --py: 0;
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 16 / 12.4;
+  perspective: 1600px;
+  perspective-origin: 50% 30%;
+}
+
+/* Dot pager under the deck, on its right edge; the active dot stretches and fills */
+.stageWrap {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 18px);
+  min-width: 0;
+}
+
+/* On wide screens the landing is one screen tall: the deck shrinks on short
+   windows so the scroll cue stays in view. 400px is roughly everything
+   else stacked above and below it (page padding, pager, cue). */
+@media (min-width: 1024px) {
+  .stage {
+    justify-self: end;
+    width: min(100%, calc((100svh - 400px) * 16 / 12.4));
+  }
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  padding-right: 7%;
+}
+
+.pip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 0.5s var(--ease-ios);
+}
+.pip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--label) 28%, transparent);
+  transition:
+    width 0.5s var(--ease-ios),
+    background-color 0.3s;
+}
+.pip:hover::before {
+  background: color-mix(in srgb, var(--label) 55%, transparent);
+}
+.pip[data-on] {
+  width: 40px;
+}
+.pip[data-on]::before {
+  width: 30px;
+  background: color-mix(in srgb, var(--label) 22%, transparent);
+}
+.pip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 99px;
+}
+.pipFill {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 30px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--glow);
+  transform: translateY(-50%) scaleX(var(--p, 1));
+  transform-origin: left;
+}
+
+.deck {
+  position: absolute;
+  inset: 14% 7% 6% 8%;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(-11deg + var(--px) * 6deg)) rotateX(calc(5deg - var(--py) * 5deg));
+  transition: transform 0.9s var(--ease-out);
+}
+
+.card {
+  --k: 0;
+  position: absolute;
+  inset: 0;
+  z-index: calc(10 - var(--k));
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--label) 11%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(180deg, light-dark(#fff, #121212), light-dark(#f4f6fa, #0a0a0a) 38%, light-dark(#e7ebf2, #000));
+  box-shadow: var(--shadow-md);
+  transform: translate3d(calc(var(--k) * 3%), calc(var(--k) * -7%), calc(var(--k) * -100px));
+  opacity: calc(1 - var(--k) * 0.24);
+  filter: brightness(calc(1 - var(--k) * 0.2)) saturate(calc(1 - var(--k) * 0.25));
+  transition:
+    transform 1s var(--ease-ios),
+    opacity 0.8s var(--ease-out),
+    filter 0.8s var(--ease-out);
+}
+/* The card that leaves the front drops back under the deck instead of
+   sliding through it */
+.card[data-k="3"] {
+  transition:
+    transform 1s var(--ease-ios),
+    opacity 0.35s var(--ease-out),
+    filter 0.8s var(--ease-out);
+}
+
+/* Toolbar: a bar with a hairline under it, lit along the top edge
+   by a highlight in the theme colour that fades toward the corners */
+.chrome {
+  --hl: var(--accent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 10px;
+  background: linear-gradient(180deg, light-dark(#fff, #141414), light-dark(#edf0f5, #0c0c0c));
+  border-bottom: 1px solid color-mix(in srgb, var(--label) 8%, transparent);
+}
+.chrome::before,
+.chrome::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  pointer-events: none;
+}
+.chrome::before {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--hl) 55%, transparent) 30%,
+    color-mix(in srgb, var(--hl) 95%, white 5%) 50%,
+    color-mix(in srgb, var(--hl) 55%, transparent) 70%,
+    transparent
+  );
+}
+.chrome::after {
+  height: 26px;
+  background: radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--hl) 18%, transparent), transparent);
+}
+/* Cards further back keep the highlight dim */
+.card:not([data-k="0"]) .chrome::before {
+  opacity: 0.35;
+}
+.card:not([data-k="0"]) .chrome::after {
+  opacity: 0;
+}
+
+.url {
+  overflow: hidden;
+  color: var(--label-2);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  user-select: none;
+}
+
+/* A sheen sweeps the front card when it arrives */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--label) 9%, transparent) 48%, transparent 60%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.card[data-k="0"]::after {
+  animation: sheen 1.4s 0.3s var(--ease-out) both;
+}
+@keyframes sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* ---- The phone ---- */
+
+.phone {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  bottom: 0;
+  width: min(25%, 156px);
+  aspect-ratio: 10 / 21;
+  overflow: hidden;
+  border: clamp(2px, 0.32vw, 4px) solid light-dark(#c9d2df, #1a1a1c);
+  border-radius: 10% / 4.76%;
+  background: light-dark(var(--bg-sunken), #000);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--label) 18%, transparent),
+    var(--shadow-md);
+  transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -10px), 0) rotate(-3deg);
+  transition: transform 0.9s var(--ease-out);
+}
+.phone::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 3.5%;
+  left: 50%;
+  width: 26%;
+  height: 2.8%;
+  border-radius: 99px;
+  background: light-dark(var(--bg-sunken), #000);
+  transform: translateX(-50%);
+}
+.phoneShot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.7s var(--ease-out),
+    transform 1.2s var(--ease-out);
+}
+.phoneShot[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Scroll cue, centred at the bottom ---- */
+
+.foot {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  /* Sits a little into the page's bottom padding, leaving a modest gap
+     between the arrow and the bottom of the screen */
+  padding: 12px 0 0;
+  margin-bottom: -12px;
+}
+
+/* The top edge of a rounded panel, running through the middle of the mouse
+   and into its outline on both sides: hairline, with curved ends that fade
+   downward, a brighter stretch at the centre and a spotlight under it.
+   Top = the foot's padding (12px) + the cue's padding (6px) + half the
+   mouse's height (17px). */
+.foot::before,
+.foot::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 35px;
+  pointer-events: none;
+}
+
+/* The edge: broken only where the mouse sits (22px), so it meets the outline */
+.foot::before {
+  --radius: clamp(22px, 2.4vw, 32px);
+  inset-inline: 0;
+  height: var(--radius);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin-top: -0.5px;
+  background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--label) 50%, transparent) 50%,
+      transparent
+    )
+    top center / min(30%, 420px) 1px no-repeat border-box;
+  mask-image:
+    linear-gradient(#000 30%, transparent),
+    linear-gradient(
+      90deg,
+      #000 calc(50% - 11px),
+      transparent calc(50% - 11px),
+      transparent calc(50% + 11px),
+      #000 calc(50% + 11px)
+    );
+  mask-composite: intersect;
+}
+
+/* The spotlight under the centre of the edge */
+.foot::after {
+  inset-inline: 0;
+  width: min(34%, 480px);
+  height: 130px;
+  margin-inline: auto;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, color-mix(in srgb, var(--label) 9%, transparent), transparent 80%);
+}
+
+.scroll {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  color: var(--label-3);
+  transition: color 0.25s;
+}
+.scroll:hover,
+.scroll:focus-visible {
+  color: var(--label);
+}
+
+/* A mouse outline with its wheel rolling down */
+.mouse {
+  position: relative;
+  width: 22px;
+  height: 34px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+.wheel {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: wheel 1.8s var(--ease-ios) infinite;
+}
+@keyframes wheel {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  25% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.scrollLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.chev {
+  margin-top: -4px;
+  animation: nudge 1.8s var(--ease-ios) infinite;
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel,
+  .chev {
+    animation: none;
+  }
+}
+
+/* ---- Smaller screens ---- */
+
+@media (max-width: 1023px) {
+  .landing {
+    min-height: 0;
+  }
+  .landing::before {
+    inset: 30% -10% 30% -10%;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stageWrap {
+    width: min(100%, 720px);
+    justify-self: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    border-radius: 10px;
+  }
+  .chrome {
+    height: 28px;
+    padding: 0 6px;
+  }
+  .url {
+    font-size: 8px;
+  }
+}
+
+/* ---- Entrance ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .line > span {
+    animation: rise 1.1s var(--ease-ios) both;
+  }
+  .line + .line > span {
+    animation-delay: 90ms;
+  }
+  .lede,
+  .foot {
+    animation: fade 0.9s var(--ease-out) both;
+  }
+  .lede {
+    animation-delay: 220ms;
+  }
+  .foot {
+    animation-delay: 800ms;
+  }
+  .deck {
+    animation: deckIn 1.6s 0.15s var(--ease-ios) backwards;
+  }
+  .phone {
+    animation: phoneIn 1.2s 0.55s var(--ease-ios) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .deck,
+  .phone,
+  .phoneShot {
+    transition: none;
+  }
+  .card::after {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes deckIn {
+  from {
+    opacity: 0;
+    transform: rotateY(-38deg) rotateX(18deg) translateZ(-260px);
+  }
+}
+@keyframes phoneIn {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(-10deg);
+  }
+}

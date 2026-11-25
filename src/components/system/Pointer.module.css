@@ -1,0 +1,32 @@
+.pointer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10000;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--pointer);
+  will-change: translate, scale, width, height;
+  transition:
+    background-color 0.25s var(--ease-ios),
+    scale 0.2s var(--ease-ios);
+}
+.pointer[data-active="false"],
+:global(html:has(dialog:modal)) .pointer {
+  display: none;
+}
+.pointer[data-mode="highlight"] {
+  background: var(--pointer-highlight);
+}
+.pointer[data-mode="text"] {
+  background: var(--accent);
+}
+.pressed {
+  scale: 0.84;
+}
+.pointer[data-mode="highlight"].pressed {
+  scale: 0.96;
+}

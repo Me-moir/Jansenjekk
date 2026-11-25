@@ -1,0 +1,298 @@
+/* Home's second screen: where you work from and who you are, at a glance.
+   The overview on the left, the map owning the right (on tall screens: the
+   map on top, the overview below it). Same card as the hero. */
+.base {
+  /* The column's margin; the status strip lines up with it. Matches the hero. */
+  --pad-x: clamp(28px, 6.5vw, 112px);
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  padding: var(--card-inset);
+}
+
+.lift {
+  height: 100%;
+  transform-origin: 50% 35%;
+  will-change: transform, opacity;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--wb);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The map draws its own grid, so the wallpaper's steps aside. */
+.card > :global(.wallpaper)::before {
+  display: none;
+}
+/* By night the wallpaper dims so the map reads as a lit display. */
+:global(:root[data-mode="dark"]) .card > :global(.wallpaper) {
+  filter: brightness(0.5) saturate(0.85);
+}
+
+/* Wide screens: the map fades out under the overview and above the strip. */
+.map {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, transparent calc(var(--edge, 46%) - 40px), #000 calc(var(--edge, 46%) + 140px)),
+    linear-gradient(to top, transparent 0%, #000 13%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0, transparent calc(var(--edge, 46%) - 40px), #000 calc(var(--edge, 46%) + 140px)),
+    linear-gradient(to top, transparent 0%, #000 13%);
+  mask-composite: intersect;
+}
+
+/* ---- The overview ---- */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(92px, 12vh, 124px) var(--pad-x) clamp(80px, 10vh, 104px);
+  color: var(--hero-ink);
+  pointer-events: none;
+}
+
+.copy {
+  display: grid;
+  justify-items: start;
+  width: min(600px, 46%);
+  pointer-events: auto;
+}
+
+/* The title: an outline and the solid copy that fills it, in one cell */
+.title {
+  display: grid;
+  margin: 0;
+  font-size: var(--title-size, clamp(2.5rem, 4.4vw, 5rem));
+  font-weight: 780;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+.heading {
+  grid-area: 1 / 1;
+  justify-self: start;
+  width: max-content;
+  white-space: nowrap;
+}
+.word {
+  position: relative;
+  display: inline-block;
+}
+/* Spacing trails each word (not leads it), so wrapped lines start flush. */
+.word:not(:last-child) {
+  margin-right: 0.22em;
+}
+/* The outline only shows while the fill is running. */
+.outline {
+  visibility: hidden;
+}
+.base[data-fill] .outline {
+  visibility: visible;
+}
+.outline .word {
+  color: transparent;
+  -webkit-text-stroke: max(1px, 0.011em) color-mix(in srgb, var(--hero-ink) 42%, transparent);
+}
+
+/* Manila's time, as a world clock reads it to whoever's visiting */
+.clock {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  margin-top: clamp(20px, 3.2vh, 32px);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--separator);
+}
+.place,
+.time {
+  display: grid;
+  gap: 3px;
+}
+.city {
+  font-size: var(--fs-title3);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.relation {
+  font-size: var(--fs-footnote);
+  font-weight: 500;
+  color: var(--label-2);
+}
+.time {
+  justify-items: end;
+}
+.digits {
+  font-size: clamp(2.25rem, 3vw, 3rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.offset {
+  color: var(--hud-ink);
+}
+
+/* What you do, in your words */
+.statement {
+  width: 100%;
+  margin-top: clamp(16px, 2.6vh, 24px);
+  font-size: clamp(1rem, 0.3vw + 0.9rem, 1.1875rem);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  text-align: justify;
+  color: color-mix(in srgb, var(--hero-ink) 78%, transparent);
+}
+
+/* Education and practice areas */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  width: 100%;
+  margin: clamp(16px, 2.8vh, 28px) 0 0;
+}
+.fact {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 11px 0 13px;
+  border-top: 1px solid var(--separator);
+}
+.fact dt {
+  font-size: var(--fs-caption);
+  font-weight: 560;
+  color: var(--label-2);
+}
+.fact dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.value {
+  font-size: var(--fs-subhead);
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.detail {
+  font-size: var(--fs-footnote);
+  line-height: 1.35;
+  color: var(--label-2);
+}
+
+/* ---- A position fix beside the pointer, over the map ---- */
+
+.fix {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--label-2);
+  white-space: pre;
+  box-shadow: inset 0 0 0 0.5px var(--glass-edge);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.fix[data-on] {
+  opacity: 1;
+}
+
+/* ---- Short wide screens: the overview tightens up ---- */
+
+@media (min-aspect-ratio: 4/5) and (max-height: 780px) {
+  .layer {
+    padding-top: 88px;
+    padding-bottom: 76px;
+  }
+  .clock {
+    margin-top: 16px;
+    padding-bottom: 10px;
+  }
+  .statement {
+    margin-top: 12px;
+    font-size: var(--fs-callout);
+  }
+  .facts {
+    margin-top: 12px;
+  }
+  .fact {
+    padding: 8px 0 9px;
+  }
+}
+
+/* ---- Tall screens: the map in a band on top, the overview below it; the
+   screen grows to fit ---- */
+
+@media (max-aspect-ratio: 4/5) {
+  .base {
+    --pad-x: clamp(20px, 5vw, 40px);
+    height: auto;
+  }
+  .lift,
+  .card {
+    height: auto;
+  }
+  .card {
+    min-height: calc(100svh - 2 * var(--card-inset));
+  }
+  /* The script measures where Mindanao ends and the overview begins. */
+  .map {
+    bottom: auto;
+    height: var(--map-h, 50svh);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-from, 36%), transparent var(--fade-to, 52%));
+    mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-from, 36%), transparent var(--fade-to, 52%));
+  }
+  .layer {
+    position: relative;
+    inset: auto;
+    justify-content: flex-start;
+    padding-top: max(300px, 46svh);
+    padding-left: max(32px, var(--pad-x));
+    padding-bottom: clamp(92px, 12vh, 116px);
+  }
+  .copy {
+    width: 100%;
+  }
+  .title {
+    font-size: clamp(2.5rem, 11vw, 4.5rem);
+  }
+  .heading {
+    width: auto;
+    white-space: normal;
+  }
+}
+
+/* Narrow screens: left-aligned body copy and one fact to a row. */
+@media (max-width: 600px) {
+  .statement {
+    text-align: left;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Touch screens have no pointer to follow. */
+@media (pointer: coarse) {
+  .fix {
+    display: none;
+  }
+}

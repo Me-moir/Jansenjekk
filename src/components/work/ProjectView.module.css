@@ -1,0 +1,95 @@
+/* Captures: a scrolling page that switches to the phone layout when narrow */
+.scroller {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background: var(--bg-sunken);
+  scrollbar-width: thin;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .scroller {
+    scrollbar-width: auto;
+  }
+  .scroller::-webkit-scrollbar {
+    width: 1.5px;
+  }
+  .scroller::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--label-3);
+  }
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  animation: page-in 0.4s var(--ease-out);
+}
+.page[data-variant="mobile"] {
+  display: none;
+}
+@container (max-width: 639px) {
+  .page[data-variant="desktop"] {
+    display: none;
+  }
+  .page[data-variant="mobile"] {
+    display: block;
+  }
+}
+.forceMobile .page[data-variant="desktop"] {
+  display: none;
+}
+.forceMobile .page[data-variant="mobile"] {
+  display: block;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.tile {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Links in the capture: invisible until hovered (the custom pointer
+   highlights them itself when it's on) */
+.hot {
+  position: absolute;
+  border-radius: 6px;
+  transition:
+    box-shadow 0.18s,
+    background-color 0.18s;
+}
+@media (hover: hover) {
+  :global(html:not([data-pointer="on"])) .hot:hover {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  :global(html:not([data-pointer="on"])) .hot[data-in-place="false"]:hover {
+    box-shadow: 0 0 0 1.5px var(--accent);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--accent) 16%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+  }
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+  color: var(--label-2);
+  text-align: center;
+}

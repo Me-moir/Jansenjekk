@@ -1,0 +1,204 @@
+.explorer {
+  display: grid;
+  gap: 14px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+  color: var(--label-2);
+  transition:
+    background-color 0.25s var(--ease-ios),
+    color 0.2s;
+}
+.segment[aria-checked="true"] {
+  background: var(--bg-elevated);
+  color: var(--label);
+  box-shadow: var(--shadow-sm);
+}
+.pages {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.pageTab {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  color: var(--label-2);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.pageTab:hover {
+  background: var(--fill);
+}
+.pageTab[aria-selected="true"] {
+  background: var(--label);
+  color: var(--bg-elevated);
+  box-shadow: none;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(36px, 5vw, 72px) clamp(14px, 4vw, 64px);
+  border-radius: calc(var(--card-radius) - 8px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Web */
+.browser {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1180px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: light-dark(var(--bg-elevated), #0d0d10);
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    var(--shadow-lg);
+}
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 10px;
+  background: light-dark(var(--bg-sunken), #1b1b1f);
+  color: light-dark(var(--label), rgba(235, 235, 245, 0.8));
+  border-bottom: 0.5px solid light-dark(var(--separator), rgba(255, 255, 255, 0.08));
+}
+.nav {
+  display: flex;
+}
+.nav button,
+.open {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: inherit;
+  transition: background-color 0.2s;
+}
+.nav button:hover:not(:disabled),
+.open:hover {
+  background: light-dark(var(--separator), rgba(255, 255, 255, 0.08));
+}
+.nav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.address {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: light-dark(var(--fill), rgba(255, 255, 255, 0.07));
+  font-size: var(--fs-footnote);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.address > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.path {
+  margin-left: -6px;
+  color: light-dark(var(--label-2), rgba(235, 235, 245, 0.5));
+}
+.viewport {
+  position: relative;
+  height: min(72svh, 760px);
+  min-height: 420px;
+}
+
+/* Mobile */
+.phone {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 100%);
+  padding: 11px;
+  border-radius: 56px;
+  background: linear-gradient(150deg, light-dark(#eef1f6, #3a3a40), light-dark(#c6cedb, #121215) 40%, light-dark(#dae0e9, #26262b));
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px light-dark(var(--separator), rgba(255, 255, 255, 0.08)),
+    var(--shadow-lg);
+}
+.phoneScreen {
+  position: relative;
+  aspect-ratio: 9 / 19.5;
+  max-height: 76svh;
+  border-radius: 46px;
+  overflow: hidden;
+  background: light-dark(var(--bg-sunken), #070708);
+}
+.island {
+  position: absolute;
+  z-index: 2;
+  top: 11px;
+  left: 50%;
+  width: 96px;
+  height: 28px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #000;
+  pointer-events: none;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--label-2);
+}
+
+@media (max-width: 640px) {
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .segmented {
+    align-self: flex-start;
+  }
+  .viewport {
+    min-height: 360px;
+    height: 62svh;
+  }
+}

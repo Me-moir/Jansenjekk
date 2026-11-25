@@ -1,0 +1,113 @@
+.row {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  height: 92px;
+  padding-bottom: 14px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.dock {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 70px;
+  padding: 0 9px 9px;
+  border-radius: 26px;
+  pointer-events: auto;
+}
+
+.item {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 14px;
+}
+.item > .icon {
+  width: 100%;
+  height: 100%;
+  transition: filter 0.2s;
+}
+.item:active > .icon {
+  filter: brightness(0.82);
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-sm);
+  color: var(--label);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--ease-ios);
+  pointer-events: none;
+}
+.item:hover .tip,
+.item:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.dot {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--label);
+  opacity: 0.7;
+}
+.dotDim {
+  opacity: 0.3;
+}
+
+.divider {
+  align-self: center;
+  width: 1px;
+  height: 36px;
+  margin: 0 3px 4px;
+  background: var(--separator);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--label);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease-ios);
+}
+.tool:hover {
+  background: var(--fill-2);
+}
+.tool:active {
+  transform: scale(0.94);
+}
+.toolOn {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.toolOn:hover {
+  background: var(--accent);
+}

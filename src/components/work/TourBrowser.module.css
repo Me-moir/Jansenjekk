@@ -1,0 +1,851 @@
+/* ==========================================================================
+   The window: a near-black frame with a hairline outline, one toolbar lit
+   along its top edge in the theme colour. The page inside is whatever
+   the site looks like.
+   ========================================================================== */
+
+.window {
+  --chrome-2: color-mix(in srgb, var(--label) 04%, transparent); /* address field while typing */
+  --chrome-ink: light-dark(var(--label), #ededed);
+  --chrome-ink-2: light-dark(var(--label-2), #a1a1a1);
+  --chrome-ink-3: color-mix(in srgb, var(--label) 28%, transparent);
+  --chrome-line: color-mix(in srgb, var(--label) 12%, transparent);
+  --chrome-hover: color-mix(in srgb, var(--label) 07%, transparent);
+  --live: light-dark(#aa2019, #ff453a);
+  /* The highlight takes the theme's colour, in its night shade */
+  --hl: var(--accent);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: var(--browser-h, clamp(480px, 78svh, 880px));
+  border: 1px solid color-mix(in srgb, var(--label) 11%, transparent);
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  container: browser / inline-size;
+  background: linear-gradient(180deg, light-dark(#fff, #121212), light-dark(#f4f6fa, #0a0a0a) 30%, light-dark(#e7ebf2, #000));
+  color: var(--chrome-ink);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The highlight: a hairline in the theme colour, brightest at the centre, and its glow */
+.window::before,
+.window::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  pointer-events: none;
+}
+.window::before {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--hl) 50%, transparent) 28%,
+    color-mix(in srgb, var(--hl) 95%, white 5%) 50%,
+    color-mix(in srgb, var(--hl) 50%, transparent) 72%,
+    transparent
+  );
+}
+.window::after {
+  height: 40px;
+  background: radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--hl) 16%, transparent), transparent);
+}
+
+/* ---- Tab strip ---- */
+
+.tabstrip {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 260px;
+  height: 58px;
+  padding: 0 4px 0 12px;
+  background: linear-gradient(180deg, light-dark(#fff, #141414), light-dark(#edf0f5, #0c0c0c));
+  border-bottom: 1px solid color-mix(in srgb, var(--label) 08%, transparent);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.tab {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 236px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--chrome-ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.tab:not([aria-selected="true"]):hover {
+  background: var(--chrome-hover);
+  color: var(--chrome-ink);
+}
+
+/* Separators between the tabs at rest */
+.tab + .tab:not([aria-selected="true"])::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 1px;
+  background: var(--chrome-line);
+  transition: opacity 0.2s;
+}
+.tab[aria-selected="true"] + .tab::before,
+.tab:hover::before,
+.tab:hover + .tab::before {
+  opacity: 0;
+}
+
+/* The front tab is an outlined chip */
+.tab[aria-selected="true"] {
+  z-index: 1;
+  background: color-mix(in srgb, var(--label) 03%, transparent);
+  box-shadow: inset 0 0 0 1px var(--chrome-line);
+  color: var(--chrome-ink);
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tabLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The tour's progress through this project, under the front tab */
+.tabProgress {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 0.3s;
+}
+.tabProgress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease-out);
+}
+.window:not([data-mode="off"]):not([data-live="true"]) .tab[aria-selected="true"] .tabProgress {
+  opacity: 1;
+}
+
+/* Who's flying: the autopilot, or the visitor */
+.pill {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: 9px;
+  color: var(--chrome-ink-2);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pillLight {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.pill[data-state="auto"] .pillLight {
+  animation: beacon 2s ease-in-out infinite;
+}
+.pill[data-state="manual"] .pillLight {
+  background: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 24%, transparent);
+}
+/* Re-engaging: the light fills like a timer */
+.pill[data-state="resuming"] .pillLight {
+  background: conic-gradient(var(--accent) var(--sweep), color-mix(in srgb, var(--accent) 22%, transparent) 0);
+  box-shadow: none;
+  animation: sweep var(--resume, 2.4s) linear forwards;
+}
+
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes sweep {
+  to {
+    --sweep: 360deg;
+  }
+}
+
+@keyframes beacon {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+}
+
+/* ---- Toolbar ---- */
+
+.toolbar {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  height: 58px;
+  padding: 0 12px 0 4px;
+  background: linear-gradient(180deg, light-dark(#fff, #141414), light-dark(#edf0f5, #0c0c0c));
+  border-bottom: 1px solid color-mix(in srgb, var(--label) 08%, transparent);
+}
+
+/* A single site has no tabs: the toolbar takes the whole bar */
+.window[data-solo] .toolbar {
+  grid-column: 1 / -1;
+  padding-left: 12px;
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+}
+
+.nav button,
+.tool {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--chrome-ink-2);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.nav button:hover:not(:disabled),
+.nav .tool:hover {
+  background: var(--chrome-hover);
+  color: var(--chrome-ink);
+}
+.nav button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.address {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: var(--chrome-ink-2);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.25s var(--ease-out);
+}
+.address[data-editing="true"] {
+  justify-content: flex-start;
+  background: var(--chrome-2);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent) 72%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.lock {
+  color: var(--chrome-ink-2);
+}
+
+.domain {
+  flex: none;
+  font-weight: 450;
+}
+
+.path {
+  min-width: 0;
+  margin-left: -7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: light-dark(var(--label-2), rgba(161, 161, 161, 0.62));
+}
+
+.field {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.field mark {
+  padding: 1px 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: inherit;
+}
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 15px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: var(--accent);
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.liveToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px 0 12px;
+  border-radius: 9px;
+  background: light-dark(var(--bg-sunken), #000);
+  box-shadow: inset 0 0 0 1px var(--chrome-line);
+  color: var(--chrome-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.liveToggle:hover {
+  background: var(--chrome-hover);
+  color: var(--chrome-ink);
+}
+.liveLight {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--chrome-ink-3);
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.liveToggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--live) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--live) 40%, transparent);
+  color: var(--live);
+}
+.liveToggle[aria-pressed="true"] .liveLight {
+  background: var(--live);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 22%, transparent);
+  animation: on-air 1.6s ease-in-out infinite;
+}
+
+@keyframes on-air {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---- The page ---- */
+
+.viewport {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  container: viewport / inline-size;
+  background: light-dark(var(--bg-elevated), #0b0b0d);
+}
+
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: auto;
+  /* The native scrollbar is hidden: .scrollbar draws a 1.5px one in every browser */
+  scrollbar-width: none;
+}
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* The window's scrollbar, a 1.5px hairline (see ScrollThumb) */
+.scrollbar {
+  position: absolute;
+  z-index: 3;
+  top: 3px;
+  bottom: 3px;
+  right: 2px;
+  width: 1.5px;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.scrollbar[data-hidden="true"] {
+  opacity: 0;
+}
+.scrollbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(var(--view) * 100%);
+  top: calc(var(--scroll) * (1 - var(--view)) * 100%);
+  border-radius: 999px;
+  background: rgba(140, 140, 150, 0.55);
+}
+
+.page {
+  position: relative;
+  animation: page-in 0.5s var(--ease-out) both;
+}
+
+.layout {
+  position: relative;
+  width: 100%;
+}
+.layout[data-layout="mobile"] {
+  display: none;
+}
+@container viewport (width < 640px) {
+  .layout[data-layout="desktop"] {
+    display: none;
+  }
+  .layout[data-layout="mobile"] {
+    display: block;
+  }
+}
+
+.tile {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Links in the capture: invisible until hovered (the site's own pointer
+   highlights them itself when it's on). Links that open the live site
+   are hatched. */
+.hot {
+  position: absolute;
+  border-radius: 6px;
+  transition:
+    box-shadow 0.18s,
+    background-color 0.18s;
+}
+@media (hover: hover) {
+  :global(html:not([data-pointer="on"])) .hot:hover {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  :global(html:not([data-pointer="on"])) .hot[data-in-place="false"]:hover {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--accent) 16%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+  }
+}
+
+
+/* The live site sits over the recording, transparent while it loads (not
+   clipped or hidden: browsers pause hidden cross-site frames, and the site
+   should be painted by the time it shows), then rendered in by a scan line,
+   as the Home hero is. */
+.liveLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+.liveLayer[data-ready="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  animation: scan-in 0.85s var(--ease-out);
+}
+
+/* A driven site is in the window from the start: it's there, no reveal (its cover fades on its own). */
+.liveLayer[data-drive="true"] {
+  animation: none;
+}
+
+.scanline {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 18px 3px color-mix(in srgb, var(--accent) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.scanline[data-ready="true"] {
+  animation: scan-line 0.85s var(--ease-out);
+}
+
+@keyframes scan-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes scan-line {
+  0% {
+    top: 0;
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* While the live site loads, the recording steps back a little */
+.scroller {
+  transition: filter 0.45s var(--ease-out);
+}
+.viewport[data-source="linking"] .scroller {
+  filter: saturate(0.55) brightness(0.82);
+}
+
+/* While the autopilot flies, a clear pane over the page takes the first
+   touch, and lets the wheel scroll the portfolio rather than the capture. */
+.shield {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+/* Loading: a line across the top, as a browser draws one */
+.loadbar {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.loadbar[data-state="loading"] {
+  animation: load-run 1.4s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+.loadbar[data-state="done"] {
+  animation: load-done 0.5s var(--ease-out) forwards;
+}
+
+@keyframes load-run {
+  from {
+    opacity: 1;
+    transform: scaleX(0.04);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(0.74);
+  }
+}
+@keyframes load-done {
+  0% {
+    opacity: 1;
+    transform: scaleX(0.74);
+  }
+  55% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* ==========================================================================
+   The autopilot's cursor: an arrow with a name tag, as in a shared design
+   file, or a fingertip on touch screens.
+   ========================================================================== */
+
+.ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s var(--ease-out);
+  will-change: transform;
+}
+.ghost[data-shown="true"] {
+  opacity: 1;
+}
+
+.arrow {
+  display: block;
+  margin: -2px 0 0 -3px;
+  overflow: visible;
+  filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
+  transform-origin: 3px 2px;
+  transition: transform 0.14s var(--ease-out);
+}
+.ghost[data-pressed="true"] .arrow {
+  transform: scale(0.84);
+}
+
+.tag {
+  position: absolute;
+  left: 15px;
+  top: 21px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 7px;
+  border-radius: 4px 999px 999px 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.22) inset,
+    0 6px 14px -6px rgba(0, 0, 0, 0.5);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition:
+    transform 0.2s var(--ease-out),
+    opacity 0.2s;
+}
+.tag::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: beacon-dot 2s ease-in-out infinite;
+}
+.ghost[data-pressed="true"] .tag {
+  transform: translate(-2px, -2px);
+}
+
+@keyframes beacon-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.fingertip {
+  display: none;
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.22) 70%);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.92),
+    0 6px 18px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.16s,
+    scale 0.22s var(--ease-out);
+}
+.ghost[data-kind="touch"] .arrow {
+  display: none;
+}
+.ghost[data-kind="touch"] .fingertip {
+  display: block;
+}
+.ghost[data-kind="touch"] .tag {
+  left: 24px;
+  top: 14px;
+  opacity: 0;
+}
+.ghost[data-kind="touch"][data-down="true"] .fingertip {
+  opacity: 1;
+  scale: 1;
+}
+.ghost[data-kind="touch"][data-down="true"] .tag {
+  opacity: 1;
+}
+.ghost[data-kind="touch"][data-pressed="true"] .fingertip {
+  scale: 0.86;
+}
+
+.ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Narrow windows
+   ========================================================================== */
+
+@container browser (width < 760px) {
+  .tabstrip,
+  .toolbar {
+    height: 50px;
+  }
+  .tabstrip {
+    gap: 6px;
+    max-width: 170px;
+    padding-left: 8px;
+  }
+  .address {
+    justify-content: flex-start;
+    font-size: 12.5px;
+  }
+  .tab {
+    flex: 0 0 auto;
+    padding: 0 11px 2px;
+  }
+  .tab:not([aria-selected="true"]) .tabLabel {
+    display: none;
+  }
+  .tab[aria-selected="true"] {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+  .nav .forward,
+  .nav .reload {
+    display: none;
+  }
+  .pillText {
+    display: none;
+  }
+  .pill {
+    padding: 0 9px;
+  }
+}
+
+@container browser (width < 460px) {
+  .tabstrip,
+  .toolbar {
+    height: 46px;
+  }
+  .tabstrip {
+    max-width: 128px;
+    padding-left: 6px;
+  }
+  .tab {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .toolbar {
+    gap: 4px;
+    padding-right: 8px;
+  }
+  .nav button {
+    width: 26px;
+  }
+  .lock {
+    display: none;
+  }
+  .liveToggle {
+    padding: 0 10px;
+  }
+  .liveToggle .liveLight {
+    display: none;
+  }
+  .address {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost,
+  .ripple,
+  .shield {
+    display: none;
+  }
+}

@@ -1,0 +1,67 @@
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--map-x, 0px), var(--map-y, 0px), 0);
+  transition: opacity 1.2s;
+}
+
+.wrap[data-ready="true"] {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 3px;
+  color: var(--hud-ink);
+  white-space: nowrap;
+  /* A halo in the field colour keeps it legible over the lit slab. */
+  text-shadow:
+    0 0 6px var(--wb),
+    0 0 2px var(--wb);
+}
+
+.city {
+  color: var(--hero-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-subhead);
+  font-weight: 650;
+}
+
+.callout::before {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  background: var(--accent);
+  content: "";
+}
+
+.callout[data-side="right"]::before {
+  right: 100%;
+}
+
+.callout[data-side="left"] {
+  text-align: right;
+}
+
+.callout[data-side="left"]::before {
+  left: 100%;
+}

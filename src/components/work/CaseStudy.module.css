@@ -1,0 +1,403 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-inset);
+  padding: var(--card-inset);
+}
+
+/* Opening: text beside the devices, the facts in one strip underneath */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+  grid-template-areas:
+    "text stage"
+    "facts facts";
+  gap: 0 clamp(24px, 3.5vw, 56px);
+  min-width: 0;
+  padding: clamp(14px, 1.6vw, 22px);
+  border-radius: var(--card-radius);
+  background: var(--bg-elevated);
+}
+.heroText {
+  grid-area: text;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-width: 0;
+  padding: clamp(96px, 13vh, 132px) 0 clamp(32px, 5vh, 56px) clamp(10px, 3vw, 50px);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+.back:hover {
+  background: var(--fill-2);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 32px;
+}
+.kicker {
+  color: var(--label-2);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.title {
+  margin-top: 18px;
+  font-size: clamp(2.6rem, 1.2rem + 4vw, 5rem);
+  font-weight: 740;
+  font-variation-settings: "wdth" 108;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.expansion {
+  margin-top: 10px;
+  color: var(--label-2);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.summary {
+  max-width: 32em;
+  margin-top: 20px;
+  color: var(--label-2);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.heroStage {
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(360px, 42vw, 640px);
+  padding: clamp(48px, 5vw, 88px) clamp(24px, 4vw, 64px);
+  border-radius: calc(var(--card-radius) - 8px);
+  overflow: hidden;
+  isolation: isolate;
+}
+.heroStage > :last-child {
+  position: relative;
+  z-index: 1;
+}
+
+.facts {
+  grid-area: facts;
+  display: grid;
+  grid-template-columns: 1.3fr 1.3fr 0.5fr 1fr;
+  gap: 16px clamp(20px, 3vw, 40px);
+  margin-top: clamp(14px, 1.6vw, 22px);
+  padding: clamp(18px, 2vw, 26px) clamp(10px, 3vw, 50px) clamp(8px, 1vw, 14px);
+  border-top: 0.5px solid var(--separator);
+}
+.facts dt {
+  color: var(--label-2);
+  font-size: var(--fs-footnote);
+}
+.facts dd {
+  margin-top: 4px;
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Body: one centred reading column */
+.body {
+  padding: clamp(48px, 7vw, 112px) var(--gutter);
+  border-radius: var(--card-radius);
+  background: var(--bg-elevated);
+}
+.column {
+  display: grid;
+  gap: clamp(56px, 7vw, 96px);
+  width: min(100%, 42rem);
+  margin: 0 auto;
+}
+.section {
+  display: grid;
+  gap: 20px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: var(--fs-title1);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.headingNo {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  translate: 0 -0.35em;
+}
+
+.goal {
+  padding-left: 20px;
+  border-left: 3px solid var(--accent);
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
+  font-weight: 620;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.prose {
+  color: color-mix(in srgb, var(--label) 82%, transparent);
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* Approach: a numbered timeline */
+.steps {
+  display: grid;
+  margin-top: 4px;
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 18px;
+  padding-bottom: 32px;
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+/* The line joining one step to the next */
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 38px;
+  bottom: 6px;
+  left: 15.5px;
+  width: 1px;
+  background: var(--separator);
+}
+.stepNo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.step h3 {
+  margin-top: 4px;
+  font-size: var(--fs-title3);
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+.step p {
+  margin-top: 8px;
+  color: color-mix(in srgb, var(--label) 82%, transparent);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* What I built: a checklist */
+.built {
+  display: grid;
+  gap: 4px;
+}
+.built li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 12px 0;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+.built li + li {
+  border-top: 0.5px solid var(--separator);
+}
+.built li > svg {
+  margin-top: 4px;
+  color: var(--accent);
+}
+
+/* Outcome */
+.outcome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--bg-sunken);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+.outcome :global(.status-light) {
+  translate: 0 -2px;
+}
+
+/* The site, full width */
+.explore {
+  display: grid;
+  gap: 24px;
+  padding: clamp(28px, 4vw, 64px) clamp(14px, 3vw, 48px);
+  border-radius: var(--card-radius);
+  background: var(--bg-elevated);
+  scroll-margin-top: 80px;
+}
+.exploreHead {
+  display: grid;
+  gap: 8px;
+}
+.exploreLede {
+  color: var(--label-2);
+  font-size: var(--fs-callout);
+}
+.exploreActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Next project */
+.next {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 32px;
+  min-height: 420px;
+  padding: clamp(32px, 5vw, 72px);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--hero-ink);
+}
+.nextText {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+}
+.nextKicker {
+  color: var(--hud-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.nextName {
+  margin-top: 14px;
+  font-size: clamp(2.4rem, 1.2rem + 3.6vw, 4.75rem);
+  font-weight: 740;
+  font-variation-settings: "wdth" 108;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.nextTagline {
+  margin-top: 10px;
+  font-size: var(--fs-title3);
+  color: color-mix(in srgb, var(--hero-ink) 70%, transparent);
+}
+.nextGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  margin-top: 26px;
+  padding: 0 18px 0 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+  transition: transform 0.36s var(--ease-out);
+}
+.next:hover .nextGo {
+  transform: translateX(4px);
+}
+.nextDevices {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "text" "stage" "facts";
+    padding: 12px;
+  }
+  .heroText {
+    padding: 96px clamp(10px, 3vw, 40px) 32px;
+  }
+  .heroStage {
+    min-height: 0;
+    padding: 48px clamp(18px, 5vw, 56px) 36px;
+  }
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: clamp(10px, 3vw, 40px);
+  }
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .heroText {
+    padding: 88px 12px 28px;
+  }
+  .title {
+    font-size: clamp(2.1rem, 9.5vw, 3.2rem);
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 12px;
+  }
+  .actions,
+  .exploreActions {
+    width: 100%;
+  }
+  .actions > *,
+  .exploreActions > * {
+    flex: 1 1 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 10px 16px;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .heading {
+    font-size: var(--fs-title2);
+  }
+  .goal {
+    padding-left: 16px;
+  }
+  .outcome {
+    padding: 18px;
+  }
+  .next {
+    min-height: 0;
+    padding: 28px 20px;
+  }
+}

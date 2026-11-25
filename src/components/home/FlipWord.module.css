@@ -1,0 +1,142 @@
+/* A selection box, as a design tool draws one round a selected text
+   layer: a hairline frame with square handles at its corners. Sits on the
+   line's baseline like a word. */
+.flip {
+  --sel: var(--accent, #a30e20);
+  --pad-top: 0.12em;
+  --pad-bottom: 0.26em;
+  position: relative;
+  display: inline-block;
+  margin: 0 0.06em;
+  /* Snug round the word, however loose the line spacing around it */
+  line-height: 1.1;
+}
+
+/* The box: a faint tint of the selection colour, clipping the words as they
+   flip. Its width (set by the script) springs from word to word. */
+.pill {
+  position: relative;
+  display: inline-block;
+  box-sizing: content-box;
+  padding: var(--pad-top) 0.36em var(--pad-bottom);
+  margin: calc(var(--pad-top) * -1) 0 calc(var(--pad-bottom) * -1);
+  background: color-mix(in srgb, var(--sel) 22%, transparent);
+  white-space: nowrap;
+  vertical-align: baseline;
+  clip-path: inset(0);
+  transition: width 0.6s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+/* The frame lies over the box (which overhangs the line above and below) */
+.frame {
+  position: absolute;
+  inset: calc(var(--pad-top) * -1) 0 calc(var(--pad-bottom) * -1);
+  border: 1px solid var(--sel);
+  pointer-events: none;
+}
+.frame i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border: 1px solid var(--sel);
+  box-sizing: border-box;
+}
+.frame i[data-corner="tl"] {
+  top: -4px;
+  left: -4px;
+}
+.frame i[data-corner="tr"] {
+  top: -4px;
+  right: -4px;
+}
+.frame i[data-corner="bl"] {
+  bottom: -4px;
+  left: -4px;
+}
+.frame i[data-corner="br"] {
+  bottom: -4px;
+  right: -4px;
+}
+/* The width meter, beside the bottom-right corner like a design tool's
+   dimension label */
+.meter {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: calc(100% + 9px);
+  padding: 1px 5px;
+  border-radius: 0;
+  background: var(--sel);
+  color: var(--on-accent);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .meter {
+    left: auto;
+    right: 0;
+    top: calc(100% + 6px);
+  }
+}
+
+.word,
+.in,
+.out {
+  display: inline-block;
+}
+/* The incoming word drops in from above, sharpening */
+.in {
+  animation: flip-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* The outgoing word drops away below, blurring out */
+.out {
+  position: absolute;
+  left: 0.36em;
+  top: var(--pad-top);
+  animation: flip-out 0.5s cubic-bezier(0.55, 0, 0.78, 0.4) both;
+}
+@keyframes flip-in {
+  from {
+    transform: translateY(-0.7em);
+    filter: blur(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+@keyframes flip-out {
+  from {
+    transform: none;
+    filter: blur(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0.85em);
+    filter: blur(10px);
+    opacity: 0;
+  }
+}
+
+/* Every word, laid out unseen, for the pill to take its width from */
+.measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+}
+.measure > span {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}

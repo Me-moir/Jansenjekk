@@ -1,0 +1,14 @@
+.page {
+  background-color: var(--page-bg);
+  color: var(--label);
+}
+
+:global(:root[data-mode="dark"]) .page {
+  --bg-elevated: #0e0e0e;
+  --label: #ededed;
+  --label-2: rgb(237 237 237 / 70%);
+  --label-3: rgb(237 237 237 / 56%);
+  --fill: rgb(255 255 255 / 8%);
+  --fill-2: rgb(255 255 255 / 14%);
+  --separator: rgb(255 255 255 / 12%);
+}

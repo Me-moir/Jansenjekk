@@ -1,0 +1,133 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.sheet {
+  position: relative;
+  width: calc(100% - 16px);
+  max-width: 560px;
+  max-height: calc(100% - 16px);
+  margin: 0 8px 8px;
+  padding: 8px 20px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 26px;
+  background: var(--glass-bg-strong);
+  color: var(--label);
+  font-family: var(--font-sans);
+}
+
+.grabber {
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: var(--label-3);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+.headText h3 {
+  font-size: var(--fs-title3);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.headText p {
+  margin-top: 2px;
+  font-size: var(--fs-subhead);
+  line-height: 1.4;
+  color: var(--label-2);
+}
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--separator);
+}
+.facts div {
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+}
+.facts dt {
+  font-size: var(--fs-caption);
+  color: var(--label-2);
+}
+.facts dd {
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.label {
+  margin-top: 16px;
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  color: var(--label-2);
+}
+.did li {
+  position: relative;
+  padding: 5px 0 5px 18px;
+  font-size: var(--fs-subhead);
+}
+.did li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 13px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.tags li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+.cta {
+  width: 100%;
+  margin-top: 18px;
+}

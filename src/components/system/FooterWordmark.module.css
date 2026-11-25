@@ -1,0 +1,39 @@
+.root {
+  --wordmark-ink: light-dark(var(--label), white);
+  --wordmark-fill: light-dark(color-mix(in srgb, var(--label) 12%, transparent), rgb(255 255 255 / 5%));
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.svg[data-on] {
+  opacity: 1;
+}
+.svg + .svg {
+  opacity: 0;
+  transition: opacity 0.5s cubic-bezier(0, 0, 0.2, 1);
+}
+.svg + .svg[data-on] {
+  opacity: 1;
+}
+
+.glowMask {
+  mask-type: alpha;
+}
+
+.text {
+  font-family: var(--font-sans);
+  font-size: 100px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.05em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

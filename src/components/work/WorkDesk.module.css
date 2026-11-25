@@ -1,0 +1,57 @@
+.desk {
+  height: 100svh;
+  min-height: 640px;
+  padding: var(--card-inset);
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  position: absolute;
+  z-index: 0;
+  left: 28px;
+  bottom: 20px;
+  max-width: min(330px, calc(50% - 260px));
+  color: var(--hero-ink);
+}
+.head h1 {
+  font-size: var(--fs-title1);
+  font-weight: 760;
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.head p {
+  margin-top: 4px;
+  font-size: var(--fs-footnote);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--hero-ink) 68%, transparent);
+}
+
+@media (max-width: 1180px) {
+  .head p {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .head {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    max-width: none;
+    padding: 88px 22px 0;
+  }
+  .head p {
+    display: block;
+    font-size: var(--fs-subhead);
+  }
+}

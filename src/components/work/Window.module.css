@@ -1,0 +1,294 @@
+.window {
+  container: win / inline-size;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  opacity: 0;
+  box-shadow: var(--shadow-lg);
+  will-change: transform;
+  transition: box-shadow 0.3s;
+}
+.window[data-focused="false"] {
+  box-shadow: var(--shadow-md);
+}
+
+/* Title bar: translucent so the desktop shows through */
+.bar {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0 8px 0 14px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid var(--separator);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.lights {
+  display: flex;
+  gap: 8px;
+}
+.light {
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  color: transparent;
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+  transition:
+    background-color 0.2s,
+    color 0.15s;
+}
+.lights[data-focused="true"] .light[data-kind="close"] {
+  background: #ff6159;
+}
+.lights[data-focused="true"] .light[data-kind="min"] {
+  background: #ffbd2e;
+}
+.lights[data-focused="true"] .light[data-kind="zoom"] {
+  background: #29c941;
+}
+.lights:hover .light,
+.lights:focus-within .light {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+.history {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.addressWrap {
+  position: relative;
+  min-width: 0;
+}
+.address {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 12.5px;
+  font-weight: 560;
+  cursor: default;
+  transition: background-color 0.2s;
+}
+.address:not(:disabled):hover,
+.address[aria-expanded="true"] {
+  background: var(--fill-2);
+}
+.address span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.domain {
+  flex-shrink: 1;
+}
+.path {
+  flex-shrink: 2;
+  margin-left: -6px;
+  color: var(--label);
+}
+.caret {
+  opacity: 0.7;
+}
+
+/* The page menu, listing everything this preview can show */
+.menu {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  z-index: 10;
+  display: grid;
+  width: max-content;
+  min-width: 260px;
+  max-width: 340px;
+  padding: 6px;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  /* The title bar's blur would hide this one's, so it stays nearly opaque */
+  background: color-mix(in srgb, var(--bg-elevated) 97%, transparent);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: var(--fs-subhead);
+  font-weight: 560;
+  text-align: left;
+  color: var(--label);
+}
+.menuItem .hud {
+  color: var(--label-2);
+}
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--fill);
+}
+.menuItem[aria-checked="true"] {
+  color: var(--accent);
+}
+.menuLive {
+  margin-top: 4px;
+  border-top: 0.5px solid var(--separator);
+  border-radius: 0 0 9px 9px;
+  padding-top: 10px;
+  color: var(--label-2);
+  font-weight: 500;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 0.5px solid var(--separator);
+  color: var(--label-2);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.action {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--label-2);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.action:not(:disabled):hover,
+.action[aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--label);
+}
+.action:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.actions {
+  align-items: center;
+}
+
+.body {
+  container-type: inline-size;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-elevated);
+  scrollbar-width: thin;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .body {
+    scrollbar-width: auto;
+  }
+  .body::-webkit-scrollbar {
+    width: 1.5px;
+    height: 1.5px;
+  }
+  .body::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--label-3);
+  }
+}
+
+.handle {
+  position: absolute;
+  z-index: 4;
+  touch-action: none;
+}
+.handle[data-resize="e"] {
+  top: 44px;
+  right: 0;
+  bottom: 16px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.handle[data-resize="s"] {
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 8px;
+  cursor: ns-resize;
+}
+.handle[data-resize="se"] {
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+}
+
+.pick {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  transition: box-shadow 0.2s;
+}
+.pick:hover {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+/* Narrow windows shed chrome from the least to the most useful */
+@container win (max-width: 620px) {
+  .chip {
+    display: none;
+  }
+}
+@container win (max-width: 470px) {
+  .domain {
+    display: none;
+  }
+  .path {
+    margin-left: 0;
+  }
+}
+@container win (max-width: 380px) {
+  .history {
+    display: none;
+  }
+}
