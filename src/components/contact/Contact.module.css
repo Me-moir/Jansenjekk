@@ -332,6 +332,10 @@
   text-underline-offset: 3px;
 }
 
+.turnstile:empty {
+  display: none;
+}
+
 .actions {
   display: flex;
   flex-direction: row-reverse;

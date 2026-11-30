@@ -779,27 +779,27 @@ function SocialCard({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const selectFile = (next: File | null) => {
+    setFile(next);
+    setPreview(next ? URL.createObjectURL(next) : null);
+  };
+
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(file);
-    setPreview(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const pick = (next: File | null) => {
     setError(null);
     if (!next) {
-      setFile(null);
+      selectFile(null);
       return;
     }
     if (next.size > MAX_ASSET_BYTES) {
       setError("Max 3 MB.");
       return;
     }
-    setFile(next);
+    selectFile(next);
   };
 
   const onDrop = (e: DragEvent<HTMLButtonElement>) => {
@@ -819,7 +819,7 @@ function SocialCard({
       const res = await fetch(portalPath("/assets"), { method: "POST", body: data });
       const payload = await res.json();
       if (res.ok) {
-        setFile(null);
+        selectFile(null);
         if (inputRef.current) inputRef.current.value = "";
         onUploaded(socialKey, payload.message ?? "Updated.");
       } else {
@@ -911,7 +911,7 @@ function SocialCard({
               className={s.ghostBtn}
               disabled={uploading}
               onClick={() => {
-                setFile(null);
+                selectFile(null);
                 if (inputRef.current) inputRef.current.value = "";
               }}
             >

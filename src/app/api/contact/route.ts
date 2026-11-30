@@ -6,6 +6,32 @@ const REQUEST_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9
 
 const fail = (status: number) => Response.json({ ok: false }, { status });
 
+const TURNSTILE_VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+/** Server-side check of a Turnstile token; tokens are single-use and expire after 5 minutes. */
+async function verifyTurnstile(token: unknown, ip: string | null): Promise<"ok" | "rejected" | "unavailable"> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return process.env.NODE_ENV === "production" ? "unavailable" : "ok";
+  if (typeof token !== "string" || !token || token.length > 2048) return "rejected";
+  try {
+    const body = new URLSearchParams({ secret, response: token });
+    if (ip) body.set("remoteip", ip);
+    const result = await fetch(TURNSTILE_VERIFY, {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!result.ok) return "unavailable";
+    const outcome = (await result.json()) as { success?: boolean; action?: string };
+    // Real tokens carry the widget's action; Cloudflare's test keys return none.
+    const actionOk = outcome.action === undefined || outcome.action === "contact";
+    return outcome.success === true && actionOk ? "ok" : "rejected";
+  } catch {
+    console.error("Turnstile verification could not reach Cloudflare");
+    return "unavailable";
+  }
+}
+
 export async function POST(request: Request) {
   if (request.headers.get("sec-fetch-site") === "cross-site") return fail(403);
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return fail(415);
@@ -44,11 +70,16 @@ export async function POST(request: Request) {
     fields[field] = value.trim();
   }
 
-  const limit = await portfolioRateLimit("contact", clientAddress(request.headers), 6, 100);
+  const address = clientAddress(request.headers);
+  const limit = await portfolioRateLimit("contact", address, 6, 100);
   if (limit === "limited") {
     return Response.json({ ok: false }, { status: 429, headers: { "Retry-After": "600" } });
   }
   if (limit === "unavailable") return fail(503);
+
+  const human = await verifyTurnstile(payload.turnstileToken, address === "unknown" ? null : address);
+  if (human === "rejected") return fail(403);
+  if (human === "unavailable") return fail(503);
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;

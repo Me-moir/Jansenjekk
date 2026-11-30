@@ -20,6 +20,7 @@ import { Icon } from "../system/Icon";
 import { RichTextInput } from "../system/RichTextInput";
 import { SmartLink } from "../system/SmartLink";
 import { RippleGrid } from "../work/RippleGrid";
+import { Turnstile, TURNSTILE_SITE_KEY, type TurnstileHandle } from "./Turnstile";
 import s from "./Contact.module.css";
 
 const GIVEN_NAMES = site.name.split(" ").slice(0, 2).join(" ");
@@ -59,6 +60,8 @@ export function Contact({ email, linkedin }: { email: string; linkedin: string }
 
   const submissionId = useRef<string | null>(null);
   const sending = useRef(false);
+  const turnstile = useRef<TurnstileHandle>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   const [values, setValues] = useState<ContactValues>(EMPTY_CONTACT_FORM);
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -177,6 +180,11 @@ export function Contact({ email, linkedin }: { email: string; linkedin: string }
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setStatus("Checking that you’re human. Try again in a moment.");
+      return;
+    }
+
     sending.current = true;
     setPending(true);
     try {
@@ -184,10 +192,18 @@ export function Contact({ email, linkedin }: { email: string; linkedin: string }
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: submissionId.current, ...values }),
+        body: JSON.stringify({
+          id: submissionId.current,
+          ...values,
+          turnstileToken: turnstileToken ?? "",
+        }),
       });
       if (response.status === 429) {
         setStatus("Too many messages were sent recently. Your message is still here. Try again in a few minutes.");
+        return;
+      }
+      if (response.status === 403) {
+        setStatus("I couldn’t verify you’re human. Your message is still here. Complete the check and try again.");
         return;
       }
       if (!response.ok) throw new Error("Contact submission failed");
@@ -199,6 +215,8 @@ export function Contact({ email, linkedin }: { email: string; linkedin: string }
     } catch {
       setStatus("I couldn’t confirm delivery. Your message is still here so you can try again.");
     } finally {
+      // Turnstile tokens are single-use, so fetch a fresh one for the next attempt.
+      turnstile.current?.reset();
       sending.current = false;
       setPending(false);
     }
@@ -439,6 +457,7 @@ export function Contact({ email, linkedin }: { email: string; linkedin: string }
               I use your details to respond to your inquiry.{" "}
               <SmartLink href="/privacy" className={s.textLink}>Privacy Policy</SmartLink>
             </p>
+            <Turnstile ref={turnstile} className={s.turnstile} onToken={setTurnstileToken} />
             <div className={s.actions}>
               <AnimateIcon asChild animateOnHover>
                 <button type="submit" className={s.primary} disabled={pending}>

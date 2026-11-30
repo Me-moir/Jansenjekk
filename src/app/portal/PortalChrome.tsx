@@ -272,11 +272,15 @@ export function PortalNav({
 }) {
   const activeTab = useContentTab(initialTab);
   const [displayView, setDisplayView] = useState(view);
+  const [syncedView, setSyncedView] = useState(view);
+  if (syncedView !== view) {
+    setSyncedView(view);
+    setDisplayView(view);
+  }
   const primaryRef = useRef<HTMLDivElement>(null);
   const primaryPillRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    setDisplayView(view);
     if (view === "content") {
       setContentTab(initialTab);
     }

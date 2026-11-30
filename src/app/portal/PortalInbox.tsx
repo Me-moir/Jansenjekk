@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/system/Icon";
 import { cx } from "@/lib/hooks";
 import { portalPath } from "@/lib/portal-path";
@@ -83,6 +83,54 @@ function writeIdSet(key: string, values: Set<string>) {
   }
 }
 
+// localStorage-backed id sets exposed as an external store, so they hydrate
+// without a setState-in-effect pass. Snapshots are cached per key so
+// useSyncExternalStore sees a stable reference until the set changes.
+const EMPTY_IDS: Set<string> = new Set();
+const idSetCache = new Map<string, Set<string>>();
+const idSetListeners = new Set<() => void>();
+
+function subscribeIdSets(listener: () => void) {
+  idSetListeners.add(listener);
+  return () => {
+    idSetListeners.delete(listener);
+  };
+}
+
+function getIdSet(key: string): Set<string> {
+  let cached = idSetCache.get(key);
+  if (!cached) {
+    cached = readIdSet(key);
+    idSetCache.set(key, cached);
+  }
+  return cached;
+}
+
+function updateIdSet(key: string, update: (prev: Set<string>) => Set<string>) {
+  const next = update(getIdSet(key));
+  idSetCache.set(key, next);
+  writeIdSet(key, next);
+  for (const listener of idSetListeners) listener();
+}
+
+function useIdSet(key: string): Set<string> {
+  return useSyncExternalStore(
+    subscribeIdSets,
+    () => getIdSet(key),
+    () => EMPTY_IDS,
+  );
+}
+
+const noopSubscribe = () => () => {};
+
+function useTodayKey(): string {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => dayKey.format(new Date()),
+    () => "",
+  );
+}
+
 function SearchIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -143,17 +191,11 @@ export function PortalInbox({
   const [topic, setTopic] = useState<string>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
-  const [starredIds, setStarredIds] = useState<Set<string>>(() => new Set());
+  const readIds = useIdSet(READ_KEY);
+  const starredIds = useIdSet(STAR_KEY);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [today, setToday] = useState({ day: "", year: "" });
-
-  useEffect(() => {
-    setReadIds(readIdSet(READ_KEY));
-    setStarredIds(readIdSet(STAR_KEY));
-    const now = dayKey.format(new Date());
-    setToday({ day: now, year: now.slice(0, 4) });
-  }, []);
+  const todayKey = useTodayKey();
+  const today = { day: todayKey, year: todayKey.slice(0, 4) };
 
   const topics = useMemo(() => {
     const unique = new Set<string>();
@@ -178,23 +220,21 @@ export function PortalInbox({
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;
 
   const markRead = (ids: string[], read: boolean) => {
-    setReadIds((prev) => {
+    updateIdSet(READ_KEY, (prev) => {
       const next = new Set(prev);
       for (const id of ids) {
         if (read) next.add(id);
         else next.delete(id);
       }
-      writeIdSet(READ_KEY, next);
       return next;
     });
   };
 
   const toggleStar = (id: string) => {
-    setStarredIds((prev) => {
+    updateIdSet(STAR_KEY, (prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
-      writeIdSet(STAR_KEY, next);
       return next;
     });
   };
