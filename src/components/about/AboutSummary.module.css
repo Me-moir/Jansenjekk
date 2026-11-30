@@ -232,10 +232,44 @@
 .entries { list-style: none; }
 .entry + .entry { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--separator); }
 .entryHeading { display: flex; justify-content: space-between; align-items: baseline; gap: 5px 14px; }
-.entry h4 { font-size: var(--fs-title3); font-weight: 600; letter-spacing: -0.025em; line-height: 1.25; }
+.entry {
+  --entry-title-line-height: 1.25;
+  --entry-organization-gap: 6px;
+}
+.entry h4 { font-size: var(--fs-title3); font-weight: 600; letter-spacing: -0.025em; line-height: var(--entry-title-line-height); }
 .period { color: var(--label-2); font: 450 var(--fs-footnote)/1.4 var(--font-mono); white-space: nowrap; }
-.organization { margin-top: 6px; color: var(--label-2); font-weight: 550; }
+.organization { margin-top: var(--entry-organization-gap); color: var(--label-2); font-weight: 550; }
 .detail { margin-top: 6px; }
+
+.entry[data-issuer-logo] {
+  --logo-size: calc(var(--fs-title3) * var(--entry-title-line-height) + var(--entry-organization-gap) + 1lh);
+  display: grid;
+  grid-template-columns: var(--logo-size) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "logo title period"
+    "logo issuer issuer"
+    ". detail detail";
+  align-items: start;
+  column-gap: 14px;
+}
+.issuerLogo, .entry[data-issuer-logo="palantir"]::before {
+  grid-area: logo;
+  align-self: center;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+}
+.issuerLogo { object-fit: contain; }
+.entry[data-issuer-logo="palantir"]::before {
+  content: "";
+  background-color: var(--label);
+  mask: url("/skills/palantir.svg") center / contain no-repeat;
+}
+.entry[data-issuer-logo] .entryHeading { display: contents; }
+.entry[data-issuer-logo] h4 { grid-area: title; align-self: baseline; }
+.entry[data-issuer-logo] .period { grid-area: period; align-self: baseline; }
+.entry[data-issuer-logo] .organization { grid-area: issuer; }
+.entry[data-issuer-logo] .detail { grid-area: detail; }
 
 @media (width > 480px) {
   .skill:nth-child(2) { border-top: 1px solid var(--separator); }
@@ -246,6 +280,15 @@
 @media (max-width: 900px) {
   .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .entryHeading { flex-wrap: wrap; }
+  .entry[data-issuer-logo] {
+    grid-template-columns: var(--logo-size) minmax(0, 1fr);
+    grid-template-areas:
+      "logo title"
+      "logo issuer"
+      ". period"
+      ". detail";
+  }
+  .entry[data-issuer-logo] .period:not(:empty) { margin-top: 6px; }
 }
 @media (max-width: 700px) {
   .navigation { align-items: flex-start; flex-direction: column; gap: 6px; padding-bottom: 6px; }

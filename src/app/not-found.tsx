@@ -3,7 +3,7 @@ import s from "./not-found.module.css";
 
 export default function NotFound() {
   return (
-    <main tabIndex={-1} className={s.page}>
+    <main id="main" tabIndex={-1} className={s.page}>
       <div className={s.card}>
         <div className="wallpaper" />
         <div className={`glass ${s.panel}`}>

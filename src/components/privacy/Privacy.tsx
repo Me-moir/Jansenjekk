@@ -57,7 +57,7 @@ const STORAGE_MANIFEST: {
   },
 ];
 
-export function Privacy() {
+export function Privacy({ email }: { email: string }) {
   const root = useRef<HTMLDivElement>(null);
   const layoutRef = useRef<HTMLDivElement>(null);
   const railStickyRef = useRef<HTMLDivElement>(null);
@@ -68,7 +68,6 @@ export function Privacy() {
   const [emailCopied, setEmailCopied] = useState(false);
   const [storageNotice, setStorageNotice] = useState<string | null>(null);
 
-  const email = site.email;
 
   useEffect(() => {
     return () => {
@@ -202,7 +201,7 @@ export function Privacy() {
       <div className={s.shell}>
         {/* Two-column reading layout */}
         <div ref={layoutRef} className={s.layout}>
-          <aside className={s.rail} aria-label="On this page" data-in>
+          <aside className={s.rail} aria-label="On this page">
             <div ref={railStickyRef} className={s.railSticky}>
               <p className={cx("hud", s.railHeading)}>CONTENTS</p>
               <nav className={s.toc}>
@@ -245,9 +244,8 @@ export function Privacy() {
                   reach out directly.
                 </p>
                 <p>
-                  The site is intentionally built without user accounts, behavioral cookies,
-                  or third-party analytics SDKs. Most interactions happen entirely inside
-                  your browser.
+                  Public visitors can browse without an account. The private owner portal
+                  uses Google sign-in and session cookies to keep the owner signed in.
                 </p>
               </div>
             </section>
@@ -270,6 +268,11 @@ export function Privacy() {
                 <p>
                   I retain inquiries and correspondence for as long as needed to handle the inquiry
                   and any related follow-up, or longer when required by law.
+                </p>
+                <p>
+                  To limit abusive submissions, the site uses short-lived, keyed identifiers
+                  derived from connection information. The rate-limit records do not store
+                  your raw IP address.
                 </p>
               </div>
             </section>
@@ -378,21 +381,15 @@ export function Privacy() {
                 </div>
                 <div className={s.contactActions}>
                   {email ? (
-                    <>
-                      <a href={`mailto:${email}?subject=Privacy%20Inquiry`} className={s.primaryBtn}>
-                        <span>Email {site.shortName}</span>
-                        <Icon name="chevronRight" size={15} strokeWidth={2.2} />
-                      </a>
-                      <button
-                        type="button"
-                        className={s.secondaryBtn}
-                        onClick={() => void copyEmail()}
-                        aria-label={`Copy ${email} to clipboard`}
-                      >
-                        <Icon name={emailCopied ? "check" : "copy"} size={14} strokeWidth={2} />
-                        <span>{emailCopied ? "Copied email" : email}</span>
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      className={s.secondaryBtn}
+                      onClick={() => void copyEmail()}
+                      aria-label={`Copy ${email} to clipboard`}
+                    >
+                      <Icon name={emailCopied ? "check" : "copy"} size={14} strokeWidth={2} />
+                      <span>{emailCopied ? "Copied email" : email}</span>
+                    </button>
                   ) : (
                     <SmartLink href="/contact" className={s.primaryBtn}>
                       <span>Use contact page</span>

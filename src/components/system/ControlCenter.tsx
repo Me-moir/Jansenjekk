@@ -153,7 +153,10 @@ export function ControlCenter({
                       className={s.swatch}
                       onClick={(event) => withThemeTransition(() => prefs.setTheme(t.id), originFromEvent(event))}
                     >
-                      <span className={s.chip} style={themeSwatch(t.preview)} />
+                      <span
+                        className={cx(s.chip, t.id === "obsidian" && s.chipJet)}
+                        style={t.id === "obsidian" ? undefined : themeSwatch(t.preview)}
+                      />
                       <span className={s.swatchLabel}>{t.label}</span>
                     </button>
                   ))}

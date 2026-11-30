@@ -45,8 +45,6 @@ type Drive = "off" | "connecting" | "on" | "failed";
 type Entry = { stack: string[]; index: number };
 type Histories = Record<ProjectSlug, Entry>;
 
-/** Viewports narrower than this show the phone capture, as a real browser would. */
-const LAYOUT_BREAK = 640;
 /** How long to wait for a live page's `load` before revealing it anyway (sites streaming media fire it late). */
 const LIVE_REVEAL_BY = 3500;
 /** How long after the pointer leaves before the autopilot takes back over. */
@@ -61,9 +59,8 @@ const DRIVE_ANSWER_AFTER_LOAD = 5000;
 const DRIVE_SPLASH = 15000;
 /** How long to wait for a page the autopilot opened to arrive. */
 const DRIVE_ROUTE = 7000;
-/** The CSS widths the live site is laid out at. */
+/** The CSS width the live site is laid out at (always desktop view, scaled to fit). */
 const DESKTOP_W = 1280;
-const PHONE_W = 390;
 /** On a touch screen without the live site, how long without a touch before the autopilot takes back over. */
 const TOUCH_IDLE = 9000;
 
@@ -109,8 +106,8 @@ function toCaptured(h: Histories, slug: ProjectSlug): Histories {
   return { ...h, [slug]: { stack: [homeOf(slug)], index: 0 } };
 }
 
-function firstTile(slug: ProjectSlug, path: string, mobile: boolean) {
-  return capturesFor(slug).find((p) => p.path === path)?.[mobile ? "mobile" : "desktop"].tiles[0]?.src;
+function firstTile(slug: ProjectSlug, path: string) {
+  return capturesFor(slug).find((p) => p.path === path)?.desktop.tiles[0]?.src;
 }
 
 /** Fetches and decodes an image so the page it starts appears at once. Gives up after a moment. */
@@ -160,7 +157,6 @@ export function TourBrowser({
   const [live, setLive] = useState(false);
   /** The live frame that has finished loading, by key. */
   const [liveReady, setLiveReady] = useState<string | null>(null);
-  const [mobile, setMobile] = useState(false);
   const [revealed, setRevealed] = useState(() => typeof document !== "undefined" && !isBooting());
   const [reloads, setReloads] = useState(0);
   const [drive, setDrive] = useState<Drive>("off");
@@ -227,7 +223,6 @@ export function TourBrowser({
     active,
     path,
     page,
-    mobile,
     fine,
     showLive,
     liveOn,
@@ -245,7 +240,6 @@ export function TourBrowser({
       active,
       path,
       page,
-      mobile,
       fine,
       showLive,
       liveOn,
@@ -271,15 +265,6 @@ export function TourBrowser({
   useEffect(() => {
     const sites = latest.current.solo ? [projectBySlug[latest.current.active]] : projects;
     for (const p of sites) if (p.embed) preconnect(new URL(liveUrl(p.slug)).origin);
-  }, []);
-
-  // The phone capture shows when the viewport is phone-sized.
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const observer = new ResizeObserver(([item]) => setMobile(item.contentRect.width < LAYOUT_BREAK));
-    observer.observe(viewport);
-    return () => observer.disconnect();
   }, []);
 
   // A page opens where it was left, or at the top the first time.
@@ -316,13 +301,13 @@ export function TourBrowser({
 
   const navigate = useCallback(
     async (to: string) => {
-      const { active: slug, mobile: phone, path: from } = latest.current;
+      const { active: slug, path: from } = latest.current;
       if (to === from) {
         scrollerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
       ui.set({ loading: "loading" });
-      await warm(firstTile(slug, to, phone));
+      await warm(firstTile(slug, to));
       const done = settled();
       setHistories((h) => {
         const e = h[slug];
@@ -337,10 +322,10 @@ export function TourBrowser({
 
   const openTab = useCallback(
     async (slug: ProjectSlug) => {
-      const { mobile: phone, onActive: show } = latest.current;
+      const { onActive: show } = latest.current;
       const home = startOf(slug);
       ui.set({ loading: "loading" });
-      await warm(firstTile(slug, home, phone));
+      await warm(firstTile(slug, home));
       for (const key of Array.from(scrollMemory.current.keys())) {
         if (key.startsWith(`${slug}:`)) scrollMemory.current.delete(key);
       }
@@ -476,8 +461,7 @@ export function TourBrowser({
   /** The scrollbar's place for the live site, whose viewport is the window's, at the width the site is laid out at. */
   const liveScroll = useCallback((y: number, max: number) => {
     const vp = viewportRef.current;
-    const frameW = latest.current.mobile ? PHONE_W : DESKTOP_W;
-    const k = vp ? Math.min(1, vp.clientWidth / frameW) : 1;
+    const k = vp ? Math.min(1, vp.clientWidth / DESKTOP_W) : 1;
     const viewH = vp ? vp.clientHeight / k : 0;
     return { scroll: max > 0 ? y / max : 0, view: max > 0 && viewH > 0 ? viewH / (viewH + max) : 1 };
   }, []);
@@ -608,7 +592,7 @@ export function TourBrowser({
       const vp = viewportRef.current;
       const k = vp && l.vw ? Math.min(1, vp.clientWidth / l.vw) : 1;
       return {
-        layout: l.vw < LAYOUT_BREAK ? "mobile" : "desktop",
+        layout: "desktop",
         path: l.path,
         links: l.links,
         pageW: l.vw,
@@ -680,8 +664,8 @@ export function TourBrowser({
       const now = latest.current;
       const sc = scrollerRef.current;
       if (!now.page || !sc) return null;
-      const layout = now.mobile ? "mobile" : "desktop";
-      const variant = now.page[layout];
+      const layout = "desktop" as const;
+      const variant = now.page.desktop;
       const k = sc.clientWidth / variant.w;
       if (!k) return null;
       return {
@@ -715,7 +699,7 @@ export function TourBrowser({
       },
       can: (to) => hasPage(latest.current.active, to),
       go: (to) => navigate(to),
-      preload: (to) => void warm(firstTile(latest.current.active, to, latest.current.mobile)),
+      preload: (to) => void warm(firstTile(latest.current.active, to)),
     };
   }, [navigate]);
 
@@ -972,7 +956,7 @@ export function TourBrowser({
     if (!revealed) return;
     const timer = window.setTimeout(() => {
       const warmUp = latest.current.solo ? [projectBySlug[latest.current.active]] : projects;
-      for (const p of warmUp) void warm(firstTile(p.slug, homeOf(p.slug), latest.current.mobile), 4000);
+      for (const p of warmUp) void warm(firstTile(p.slug, homeOf(p.slug)), 4000);
     }, 3500);
     return () => window.clearTimeout(timer);
   }, [revealed]);
@@ -1003,7 +987,7 @@ export function TourBrowser({
       observer.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entryKey, reloads, source, mobile]);
+  }, [entryKey, reloads, source]);
 
   const onScroll = () => {
     const scroller = scrollerRef.current;
@@ -1183,7 +1167,7 @@ export function TourBrowser({
               key={liveKey}
               src={liveSrc}
               title={`${project.name}, live`}
-              width={mobile ? PHONE_W : DESKTOP_W}
+              width={DESKTOP_W}
               cover={driveFrame || !page}
               readyAfter={LIVE_REVEAL_BY}
               onReady={driveFrame ? undefined : () => onLiveReady(liveKey)}
@@ -1219,9 +1203,7 @@ export function TourBrowser({
 
 /* ---- Pieces ---- */
 
-const LAYOUTS = ["desktop", "mobile"] as const;
-
-/** A captured page in both layouts (CSS shows the one that fits), with its links laid over it. */
+/** A captured page in its desktop layout, with its links laid over it. */
 const CaptureView = memo(function CaptureView({
   project,
   page,
@@ -1233,55 +1215,51 @@ const CaptureView = memo(function CaptureView({
   ui: TourUi;
   onLink: (event: MouseEvent<HTMLAnchorElement>, href: string) => void;
 }) {
+  const v = page.desktop;
   return (
     <div className={s.page}>
-      {LAYOUTS.map((layout) => {
-        const v = page[layout];
-        return (
-          <div key={layout} className={s.layout} data-layout={layout} style={{ aspectRatio: `${v.w} / ${v.h}` }}>
-            {v.tiles.map((tile, i) => (
-              // Pre-cut WebP captures skip the image optimiser.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={tile.src}
-                src={tile.src}
-                alt={i === 0 ? `${project.name}: ${page.label} (${layout} layout, captured)` : ""}
-                width={v.w}
-                height={tile.h}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className={s.tile}
-              />
-            ))}
-            {v.links.map(([x, y, w, h, href], i) =>
-              // Copies parked off the page (marquees) aren't reachable.
-              x < 0 || x + w > v.w + 1 ? null : (
-                <a
-                  key={i}
-                  href={project.url + href}
-                  target="_blank"
-                  rel="noreferrer"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  className={s.hot}
-                  data-in-place={hasPage(project.slug, href)}
-                  style={{ left: pct(x, v.w), top: pct(y, v.h), width: pct(w, v.w), height: pct(h, v.h) }}
-                  onClick={(event) => onLink(event, href)}
-                  onMouseEnter={() =>
-                    ui.set({
-                      status: `${project.domain}${href}${
-                        hasPage(project.slug, href) ? "" : project.embed ? "  ·  opens live" : "  ·  opens in a new tab"
-                      }`,
-                    })
-                  }
-                  onMouseLeave={() => ui.set({ status: null })}
-                />
-              ),
-            )}
-          </div>
-        );
-      })}
+      <div className={s.layout} data-layout="desktop" style={{ aspectRatio: `${v.w} / ${v.h}` }}>
+        {v.tiles.map((tile, i) => (
+          // Pre-cut WebP captures skip the image optimiser.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={tile.src}
+            src={tile.src}
+            alt={i === 0 ? `${project.name}: ${page.label} (desktop layout, captured)` : ""}
+            width={v.w}
+            height={tile.h}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className={s.tile}
+          />
+        ))}
+        {v.links.map(([x, y, w, h, href], i) =>
+          // Copies parked off the page (marquees) aren't reachable.
+          x < 0 || x + w > v.w + 1 ? null : (
+            <a
+              key={i}
+              href={project.url + href}
+              target="_blank"
+              rel="noreferrer"
+              tabIndex={-1}
+              aria-hidden="true"
+              className={s.hot}
+              data-in-place={hasPage(project.slug, href)}
+              style={{ left: pct(x, v.w), top: pct(y, v.h), width: pct(w, v.w), height: pct(h, v.h) }}
+              onClick={(event) => onLink(event, href)}
+              onMouseEnter={() =>
+                ui.set({
+                  status: `${project.domain}${href}${
+                    hasPage(project.slug, href) ? "" : project.embed ? "  ·  opens live" : "  ·  opens in a new tab"
+                  }`,
+                })
+              }
+              onMouseLeave={() => ui.set({ status: null })}
+            />
+          ),
+        )}
+      </div>
     </div>
   );
 });

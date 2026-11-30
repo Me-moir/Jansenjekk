@@ -184,7 +184,7 @@ export const site = {
   coordinates: { lat: 14.5995, lon: 120.9842 },
 
   /** Public email address for direct inquiries and privacy requests. */
-  email: "johncenjekktesnado@gmail.com" as string | null,
+  email: "contact@jansenjekk.com" as string | null,
   /** Public Viber and WhatsApp numbers in international format. The footer links them once configured. */
   viber: null as string | null,
   whatsapp: null as string | null,
@@ -239,7 +239,7 @@ export const site = {
     github: { username: "@Me-moir", avatar: "/socials/github-avatar.jpg" },
     instagram: { username: "@saint_jsa", avatar: "/socials/instagram-avatar.jpg" },
     discord: { username: "@jansenjekk", avatar: "/profile.jpg" },
-    gmail: { username: "johncenjekktesnado@gmail.com", avatar: "/socials/gmail-avatar.jpg" },
+    gmail: { avatar: "/socials/gmail-avatar.jpg" },
   },
   copyrightYear: 2026,
 
@@ -288,6 +288,8 @@ export const site = {
   /** Taken from what the two live projects run on. */
   stack: ["Next.js", "React", "Supabase", "Cloudflare R2", "Vercel"],
 } as const;
+
+export const givenNames = site.name.split(" ").slice(0, 2).join(" ");
 
 export type CapabilityIcon = (typeof site.capabilities)[number]["icon"];
 export type PracticeArea = (typeof site.practiceAreas)[number];

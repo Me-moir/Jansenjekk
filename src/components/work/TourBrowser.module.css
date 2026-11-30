@@ -35,7 +35,8 @@
   -webkit-user-select: none;
 }
 
-/* The highlight: a hairline in the theme colour, brightest at the centre, and its glow */
+/* The highlight: a hairline in the theme colour, brightest at the centre, and its glow
+   (Obsidian's splits into a spectrum round a bright core) */
 .window::before,
 .window::after {
   content: "";
@@ -48,18 +49,24 @@
 }
 .window::before {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--hl) 50%, transparent) 28%,
-    color-mix(in srgb, var(--hl) 95%, white 5%) 50%,
-    color-mix(in srgb, var(--hl) 50%, transparent) 72%,
-    transparent
+  background: var(
+    --edge-light,
+    linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--hl) 50%, transparent) 28%,
+      color-mix(in srgb, var(--hl) 95%, white 5%) 50%,
+      color-mix(in srgb, var(--hl) 50%, transparent) 72%,
+      transparent
+    )
   );
 }
 .window::after {
   height: 40px;
-  background: radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--hl) 16%, transparent), transparent);
+  background: var(
+    --edge-glow,
+    radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--hl) 16%, transparent), transparent)
+  );
 }
 
 /* ---- Tab strip ---- */
@@ -467,17 +474,6 @@
   position: relative;
   width: 100%;
 }
-.layout[data-layout="mobile"] {
-  display: none;
-}
-@container viewport (width < 640px) {
-  .layout[data-layout="desktop"] {
-    display: none;
-  }
-  .layout[data-layout="mobile"] {
-    display: block;
-  }
-}
 
 .tile {
   display: block;
@@ -839,6 +835,23 @@
   .address {
     padding: 0 10px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 899px) {
+  .window {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+  .viewport {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 640px) {
+  .window {
+    border-radius: 14px;
   }
 }
 

@@ -11,7 +11,6 @@ import s from "./HomeBase.module.css";
 
 const TITLE = "Base of operations";
 const KM = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-const STATEMENT = site.statement.replace(/'/g, "’");
 
 type Fact = { label: string; value?: string; detail: ReactNode };
 
@@ -103,7 +102,7 @@ function Heading({ copy }: { copy: "outline" | "solid" }) {
  * visitor, your statement, education, and practice areas.
  * Over the map, the pointer reads its latitude, longitude and distance from Manila.
  */
-export function HomeBase() {
+export function HomeBase({ statement }: { statement: string }) {
   const root = useRef<HTMLElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const fix = useRef<HTMLSpanElement>(null);
@@ -288,7 +287,7 @@ export function HomeBase() {
                 </p>
               </div>
 
-              <p className={s.statement}>{STATEMENT}</p>
+              <p className={s.statement}>{statement}</p>
 
               <dl className={s.facts}>
                 {FACTS.map(({ label, value, detail }) => (

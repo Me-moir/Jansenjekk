@@ -1,303 +1,161 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { site } from "@/content/site";
+import { givenNames } from "@/content/site";
 import { BOOT_SEEN_KEY, revealBoot } from "@/lib/boot";
-import { gsap } from "@/lib/gsap";
-import { formatCoordinates, formatDtg } from "@/lib/hud";
-import { MODE_LABELS, THEMES } from "@/lib/prefs";
 import { prefersReducedMotion, setScrollLocked } from "@/lib/smoother";
-import { RippleGrid } from "../work/RippleGrid";
+import { startFlare, type Flare } from "./flare";
 import s from "./BootScreen.module.css";
 
-type StepId = "clock" | "position" | "theme" | "type" | "interface";
-
-/**
- * The boot log, in order. Every line waits for something real and then
- * reports it; each finished check also lands as a contact on the scope.
- */
-const STEPS: { id: StepId; label: string; bearing: number; range: number }[] = [
-  { id: "clock", label: "Clock", bearing: 34, range: 0.64 },
-  { id: "position", label: "Position", bearing: 116, range: 0.42 },
-  { id: "theme", label: "Theme", bearing: 204, range: 0.74 },
-  { id: "type", label: "Typefaces", bearing: 258, range: 0.5 },
-  { id: "interface", label: "Interface", bearing: 322, range: 0.3 },
-];
-
-/** Scope geometry, in viewBox units around a centre of 0,0. */
-const R = 190;
-const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
-const BEARINGS = [0, 90, 180, 270];
-const RINGS = [R * 0.25, R * 0.5, R * 0.75];
-const GAP = 56;
-const COORDS = formatCoordinates(site.coordinates);
+/** Once the light has passed, the site fades up out of the dark. */
+const FADE: KeyframeAnimationOptions = {
+  duration: 800,
+  easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+  fill: "forwards",
+};
+/** The grid goes out with the light, so the screen ends all black. */
+const DIM: Pick<KeyframeAnimationOptions, "easing" | "fill"> = {
+  easing: "cubic-bezier(0.45, 0, 0.55, 1)",
+  fill: "forwards",
+};
+/** A beat of darkness after the light has gone, before the site appears. */
+const HOLD_MS = 120;
+/** The longest the dark waits for the page to finish loading. */
+const LOAD_GRACE_MS = 1200;
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-const within = (promise: Promise<unknown>, ms: number) => Promise.race([promise.then(() => undefined), wait(ms)]);
-
-/** Seconds from navigation to the load event, as the browser measured it. */
-function loadSeconds() {
-  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  const ms = nav && nav.loadEventStart > 0 ? nav.loadEventStart : performance.now();
-  return (ms / 1000).toFixed(2);
-}
-
-function reading(id: StepId): string {
-  const root = document.documentElement;
-  switch (id) {
-    case "clock":
-      return formatDtg(Date.now(), site.timeZone, site.zoneLetter);
-    case "position":
-      return COORDS;
-    case "theme": {
-      const theme = THEMES.find((t) => t.id === root.dataset.theme) ?? THEMES[0];
-      return `${theme.label}, ${MODE_LABELS[root.dataset.mode === "dark" ? "dark" : "light"].toLowerCase()}`;
-    }
-    case "type":
-      return "Geist, Geist Mono";
-    case "interface":
-      return `Loaded in ${loadSeconds()} s`;
-  }
-}
-
-function ready(id: StepId): Promise<void> {
-  if (id === "type") return within(document.fonts?.ready ?? Promise.resolve(), 3000);
-  if (id === "interface") {
-    if (document.readyState === "complete") return Promise.resolve();
-    return within(new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true })), 6000);
-  }
-  return Promise.resolve();
-}
 
 /**
- * The first thing the site shows, once per tab: a scope acquiring the
- * page while a boot log checks the clock, position, theme, typefaces and
- * load. Once everything reports in, the reticle locks and the view zooms
- * through the scope onto the site. Click, tap or press Escape to skip.
+ * The boot screen: in the dark, the given names stand unseen in the middle
+ * of the screen over a faint round grid, and a light passes through them
+ * like a flare, catching the letters' fine lines and scattering rays from
+ * them through the dark and over the grid. It glides out past the last
+ * letter and goes out with the grid, all black, and the site fades up.
+ *
+ * The dark, the grid and the name are CSS, there from the first paint. The
+ * light is a shader on a canvas laid over them (see ./flare), started here
+ * and run off the page's thread where the browser allows, so it keeps its
+ * pace while the page hydrates. This component dims the grid as the light
+ * leaves, and waits for it to go and for the page to load before opening
+ * onto the site; a click or a key skips it. Without WebGL2 there is no
+ * light, and the screen just opens.
  */
 export function BootScreen() {
   const root = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const html = document.documentElement;
     const el = root.current;
-    if (!el || html.dataset.boot !== "show") return;
-    const scope = el.querySelector<HTMLElement>("[data-scope]");
-    const sweep = el.querySelector<HTMLElement>("[data-sweep]");
-    const pct = el.querySelector<HTMLElement>("[data-pct]");
-    const bar = el.querySelector<HTMLElement>("[data-bar]");
-    if (!scope || !sweep || !pct || !bar) return;
+    const name = nameRef.current;
+    const field = fieldRef.current;
+    const grid = gridRef.current;
+    const html = document.documentElement;
+    if (!el || !name || !field || !grid || html.dataset.boot !== "show") return;
 
     html.dataset.boot = "run";
     setScrollLocked(true);
-    const reduce = prefersReducedMotion();
-    const ctx = gsap.context(() => {}, el);
-    const progress = { v: 0 };
-    let cancelled = false;
+    const listeners = new AbortController();
+    const motion: Animation[] = [];
+    let flare: Flare | undefined;
     let exiting = false;
-    let finished = false;
+    let disposed = false;
 
-    const drawProgress = () => {
-      pct.textContent = String(Math.round(progress.v * 100)).padStart(3, "0");
-      bar.style.transform = `scaleX(${progress.v})`;
-    };
+    // A canvas of its own each time: a canvas handed to a worker can't be
+    // handed over again.
+    const canvas = document.createElement("canvas");
+    canvas.className = s.flare;
+    el.append(canvas);
 
-    const finish = () => {
-      finished = true;
+    function finish() {
       html.dataset.boot = "done";
       setScrollLocked(false);
-    };
+      flare?.dispose();
+    }
 
-    const markSeen = () => {
+    /** Fades the screen out, once; the site's entrances begin under it. */
+    function exit(options: KeyframeAnimationOptions) {
+      if (disposed || exiting || !el) return;
+      exiting = true;
       try {
         sessionStorage.setItem(BOOT_SEEN_KEY, "1");
       } catch {
-        /* storage can be unavailable in private windows */
+        // The intro can still finish when storage is unavailable.
       }
-    };
-
-    /* ---- Lock on, then zoom through the scope onto the site ---- */
-    const exit = () => {
-      if (exiting || cancelled) return;
-      exiting = true;
-      markSeen();
-      if (reduce) {
-        revealBoot();
+      revealBoot();
+      if (prefersReducedMotion()) {
         finish();
         return;
       }
-      ctx.add(() => {
-        el.dataset.phase = "lock";
-        const rect = scope.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        // Inner edge of the bezel, in screen px.
-        const rim = (rect.width / 2) * (R / 200) * 0.985;
-        const far = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
-        el.style.setProperty("--hx", `${cx}px`);
-        el.style.setProperty("--hy", `${cy}px`);
-        const zoom = { scale: 1, hole: 0 };
-        // The hole always matches the bezel, so the rim reads as the edge of the lens.
-        const apply = () => {
-          scope.style.transform = `scale(${zoom.scale})`;
-          el.style.setProperty("--hole", `${zoom.hole * zoom.scale}px`);
-        };
-        gsap
-          .timeline({ onComplete: finish })
-          .to(sweep, { opacity: 0, duration: 0.25, ease: "power1.out" }, 0)
-          .fromTo(
-            "[data-bracket]",
-            { opacity: 0, scale: 1.9, transformOrigin: "50% 50%" },
-            { opacity: 1, scale: 1, duration: 0.42, ease: "expo.out", stagger: 0.035 },
-            0,
-          )
-          .call(
-            () => {
-              el.dataset.phase = "open";
-              revealBoot();
-            },
-            [],
-            0.5,
-          )
-          .to(zoom, { hole: rim, duration: 0.42, ease: "power2.out", onUpdate: apply }, 0.5)
-          .to("[data-fade]", { opacity: 0, duration: 0.3, ease: "power1.out" }, 0.5)
-          .to(zoom, { scale: (far / rim) * 1.06, duration: 0.95, ease: "power3.in", onUpdate: apply }, 0.7);
-      });
-    };
+      const fade = el.animate([{ opacity: 1 }, { opacity: 0 }], options);
+      motion.push(fade);
+      fade.finished.then(finish, () => {});
+    }
 
-    /* ---- Run the checks in order; each waits for the real thing ---- */
-    const run = async () => {
-      await wait(reduce ? 0 : 450);
-      for (const [i, step] of STEPS.entries()) {
-        if (cancelled || exiting) return;
-        const line = el.querySelector<HTMLElement>(`[data-step="${step.id}"]`);
-        if (line) line.dataset.state = "active";
-        await Promise.all([ready(step.id), wait(reduce ? 40 : 300)]);
-        if (cancelled || exiting) return;
-        const value = line?.querySelector<HTMLElement>("[data-value]");
-        if (value) value.textContent = reading(step.id);
-        if (line) line.dataset.state = "done";
-        ctx.add(() => {
-          const target = (i + 1) / STEPS.length;
-          if (reduce) {
-            progress.v = target;
-            drawProgress();
-            gsap.set(`[data-blip="${step.id}"]`, { opacity: 1 });
+    const skip = () => exit({ duration: 220, easing: "ease-out", fill: "forwards" });
+
+    function onKey(event: KeyboardEvent) {
+      if (exiting) return;
+      if (event.key === "Tab") {
+        skip();
+      } else if (["Escape", "Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        skip();
+      }
+    }
+
+    if (prefersReducedMotion()) {
+      skip();
+    } else {
+      const loaded =
+        document.readyState === "complete"
+          ? Promise.resolve()
+          : new Promise<void>((resolve) =>
+              window.addEventListener("load", () => resolve(), { once: true, signal: listeners.signal }),
+            );
+      const fadeOut = () => exit(FADE);
+      const dim = (seconds: number) => {
+        motion.push(field.animate([{ opacity: 1 }, { opacity: 0 }], { ...DIM, duration: seconds * 1000 }));
+      };
+      startFlare(canvas, { root: el, name, field, grid }, { leaving: dim })
+        .then((started) => {
+          if (disposed || exiting) {
+            started.dispose();
             return;
           }
-          gsap.to(progress, { v: target, duration: 0.45, ease: "power2.out", overwrite: true, onUpdate: drawProgress });
-          gsap.fromTo(
-            `[data-blip="${step.id}"]`,
-            { opacity: 0, scale: 0, transformOrigin: "50% 50%" },
-            { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(3)" },
-          );
-          gsap.fromTo(
-            `[data-ping="${step.id}"]`,
-            { opacity: 0.9, scale: 1, transformOrigin: "50% 50%" },
-            { opacity: 0, scale: 4.5, duration: 1.1, ease: "power2.out" },
-          );
-        });
-      }
-      await wait(reduce ? 250 : 380);
-      exit();
-    };
-    void run();
+          flare = started;
+          return started.done;
+        })
+        .then(() => document.fonts?.ready)
+        .then(() => Promise.race([Promise.all([loaded, wait(HOLD_MS)]), wait(LOAD_GRACE_MS)]))
+        .then(fadeOut, fadeOut);
+    }
 
-    /* ---- Skip: click, tap, or Escape / Enter / Space ---- */
-    const onPointer = () => exit();
-    const onKey = (e: KeyboardEvent) => {
-      // Once the boot is on its way out, leave these keys to the page (dialogs, buttons, scrolling)
-      if (exiting) return;
-      if (["Escape", "Enter", " "].includes(e.key)) {
-        e.preventDefault();
-        exit();
-      }
-    };
-    el.addEventListener("pointerdown", onPointer);
-    window.addEventListener("keydown", onKey);
-
+    el.addEventListener("pointerdown", skip, { signal: listeners.signal });
+    window.addEventListener("keydown", onKey, { signal: listeners.signal });
     return () => {
-      cancelled = true;
-      el.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("keydown", onKey);
-      ctx.revert();
-      // Unmounted before it opened (e.g. a development remount): start over next time.
-      if (!finished) {
+      disposed = true;
+      listeners.abort();
+      motion.forEach((animation) => animation.cancel());
+      flare?.dispose();
+      canvas.remove();
+      if (html.dataset.boot === "run") {
         html.dataset.boot = "show";
         setScrollLocked(false);
-        delete el.dataset.phase;
-        el.querySelectorAll<HTMLElement>("[data-step]").forEach((line) => {
-          delete line.dataset.state;
-        });
       }
     };
   }, []);
 
   return (
-    <div ref={root} className={s.boot} aria-hidden="true">
-      <RippleGrid className={s.ripple} />
-
-      <div className={s.scope} data-scope>
-        <div className={s.sweep} data-sweep />
-        <svg className={s.svg} viewBox="-200 -200 400 400" aria-hidden="true">
-          {RINGS.map((r) => (
-            <circle key={r} className={s.ring} r={r} />
-          ))}
-          <path
-            className={s.cross}
-            d={`M ${-R} 0 H ${-GAP} M ${GAP} 0 H ${R} M 0 ${-R} V ${-GAP} M 0 ${GAP} V ${R}`}
-          />
-          {TICKS.map((a) => (
-            <line
-              key={a}
-              className={a % 30 === 0 ? s.tickMajor : s.tick}
-              x1="0"
-              y1={-R}
-              x2="0"
-              y2={a % 30 === 0 ? -R + 12 : -R + 6}
-              transform={`rotate(${a})`}
-            />
-          ))}
-          {BEARINGS.map((a) => (
-            <g key={a} transform={`rotate(${a})`}>
-              <text className={s.bearing} x="0" y={-R + 26} transform={`rotate(${-a} 0 ${-R + 26})`}>
-                {String(a).padStart(3, "0")}
-              </text>
-            </g>
-          ))}
-          <circle className={s.bezel} r={R} />
-          {STEPS.map((step) => (
-            <g key={step.id} transform={`rotate(${step.bearing})`}>
-              <circle className={s.ping} data-ping={step.id} cx="0" cy={-R * step.range} r="3.5" />
-              <circle className={s.blip} data-blip={step.id} cx="0" cy={-R * step.range} r="3.5" />
-            </g>
-          ))}
-          <path className={s.bracket} data-bracket d="M -78 -50 V -78 H -50" />
-          <path className={s.bracket} data-bracket d="M 50 -78 H 78 V -50" />
-          <path className={s.bracket} data-bracket d="M 78 50 V 78 H 50" />
-          <path className={s.bracket} data-bracket d="M -50 78 H -78 V 50" />
-        </svg>
-        <div className={s.hub}>
-          <span className={`hud ${s.pct}`} data-pct>
-            000
-          </span>
-        </div>
+    <div ref={root} className={s.boot} data-boot-screen="" aria-hidden="true">
+      {/* The grid the light falls on */}
+      <div ref={fieldRef} className={s.field}>
+        <div ref={gridRef} className={s.grid} />
       </div>
-
-      <ol className={`hud ${s.log}`} data-fade>
-        {STEPS.map((step) => (
-          <li key={step.id} className={s.line} data-step={step.id}>
-            <i className={s.light} />
-            <span className={s.label}>{step.label}</span>
-            <span className={s.leader} />
-            <span className={s.value} data-value>
-              Waiting
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      <span className={s.bar} data-bar data-fade />
+      <span ref={nameRef} className={s.name}>
+        {givenNames}
+      </span>
     </div>
   );
 }

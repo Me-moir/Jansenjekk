@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { capturesFor } from "@/content/captures";
-import { projects } from "@/content/projects";
+import type { Project, ProjectSlug } from "@/content/projects";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { ensureSmoother, prefersReducedMotion, scrollToTarget } from "@/lib/smoother";
 import { Icon } from "../system/Icon";
@@ -17,13 +17,16 @@ const HOLD_MS = 5600;
 const SNAP_AFTER = 90;
 
 /** First capture tile of a project's opening page, desktop and phone. */
-function shotsFor(slug: (typeof projects)[number]["slug"]) {
+function shotsFor(slug: ProjectSlug) {
   const page = capturesFor(slug)[0];
   return { desktop: page?.desktop.tiles[0]?.src, mobile: page?.mobile.tiles[0]?.src };
 }
 
 /** The Work page opener pairs the headline with a rotating deck of project captures. */
-export function WorkLanding() {
+export function WorkLanding({ projects, firstSlug }: {
+  projects: Pick<Project, "slug" | "name" | "domain" | "livePath">[];
+  firstSlug: string;
+}) {
   const [active, setActive] = useState(0);
   const [held, setHeld] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -56,7 +59,7 @@ export function WorkLanding() {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [held, active]);
+  }, [held, active, projects.length]);
 
   // Between the landing and the first project the page never rests halfway:
   // scrolling down past a small threshold glides on to the first project
@@ -65,7 +68,7 @@ export function WorkLanding() {
   // phones the landing is taller than the screen and is read by scrolling.
   useEffect(() => {
     const el = root.current;
-    const target = document.getElementById(`project-${projects[0].slug}`);
+    const target = document.getElementById(`project-${firstSlug}`);
     if (!el || !target || prefersReducedMotion()) return;
     ensureSmoother();
     const mm = gsap.matchMedia();
@@ -102,7 +105,7 @@ export function WorkLanding() {
       };
     });
     return () => mm.revert();
-  }, []);
+  }, [firstSlug]);
 
   // The deck leans toward the pointer.
   useEffect(() => {
@@ -153,8 +156,7 @@ export function WorkLanding() {
             </span>
           </h1>
           <p className={s.lede}>
-            University platforms for global rankings, the evidence behind them and student elections, plus the public
-            site for Notus Regalia.
+            Browse selected projects and read the case studies behind them.
           </p>
         </div>
 
@@ -227,7 +229,7 @@ export function WorkLanding() {
       </div>
 
       <div className={s.foot}>
-        <SmartLink href={`#project-${projects[0].slug}`} className={s.scroll}>
+        <SmartLink href={`#project-${firstSlug}`} className={s.scroll}>
           <span className={s.mouse} aria-hidden="true">
             <span className={s.wheel} />
           </span>

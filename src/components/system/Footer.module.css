@@ -2,17 +2,20 @@
    Footer: the ripple grid, a call to talk, and the closing wordmark.
    ========================================================================== */
 
-.footer {
+.footer,
+.closing {
   --pad-x: clamp(20px, 4vw, 56px);
-
+  background-color: var(--page-bg);
+  color: var(--label);
+}
+.footer {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   margin-top: clamp(48px, 8vw, 128px);
-  background-color: var(--page-bg);
-  color: var(--label);
 }
-:global(:root[data-mode="dark"]) .footer {
+:global(:root[data-mode="dark"]) .footer,
+:global(:root[data-mode="dark"]) .closing {
   --label: #ededed;
   --label-2: rgb(237 237 237 / 62%);
   --label-3: rgb(237 237 237 / 38%);

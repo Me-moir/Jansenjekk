@@ -92,49 +92,62 @@
 .actions { flex-wrap: wrap; gap: 10px; }
 .intro .actions { margin-top: 26px; }
 
-.figure { min-width: 0; }
-.art {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1.22;
-  border: 1px solid var(--separator);
-  border-radius: 20px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 57% 45%, light-dark(color-mix(in srgb, var(--accent) 18%, white), color-mix(in srgb, var(--accent) 42%, #29292d)), light-dark(#edf0f5, #202024) 70%, light-dark(#e4e8f0, #141416));
+/* The portrait has no frame: it fills the card's right half, top to bottom,
+   and the card's rounded edge crops it. */
+.figure {
+  position: absolute;
+  z-index: 0;
+  inset-block: 0;
+  right: 0;
+  width: 50%;
+  min-width: 0;
 }
-.art::before, .drawing::before {
+.intro, .readouts { position: relative; z-index: 1; }
+.art {
+  position: absolute;
+  isolation: isolate;
+  inset: 0;
+  /* Fade the legs out before the readouts row so the links stay legible. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 90%);
+}
+.art::before {
   content: "";
   position: absolute;
-  width: 63%;
+  z-index: -1;
+  width: min(58%, 52vh);
   aspect-ratio: 1;
-  top: 11%;
-  left: 22%;
-  border: 1px solid color-mix(in srgb, var(--accent) 37%, transparent);
+  top: 12%;
+  left: 44%;
+  translate: calc(-50% + var(--px, 0px) * -0.55) calc(var(--py, 0px) * -0.55 - var(--sy, 0px) * 0.45);
   border-radius: 50%;
-  box-shadow: 0 0 0 18px var(--fill), 0 0 0 19px var(--separator);
-  translate: calc(var(--px, 0px) * -0.55) calc(var(--py, 0px) * -0.55 - var(--sy, 0px) * 0.45);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 68%);
   will-change: translate;
 }
+.photo, .drawing {
+  position: absolute;
+  inset: 0;
+}
+.photo { clip-path: inset(0 0 0 var(--split)); }
+.drawing { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
 .subject {
   position: absolute;
-  width: 88%;
-  height: auto;
   top: 7%;
-  left: -1%;
+  right: 6%;
+  width: auto;
+  height: 104%;
+  aspect-ratio: 1453 / 2012;
   translate: var(--px, 0px) calc(var(--py, 0px) + var(--sy, 0px));
   will-change: translate;
   pointer-events: none;
   user-select: none;
 }
-.drawing {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 calc(100% - var(--split)) 0 0);
-  background-color: color-mix(in srgb, var(--accent) 11%, light-dark(#fff, #111316));
-  background-image: linear-gradient(var(--separator) 1px, transparent 1px),
-    linear-gradient(90deg, var(--separator) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-position: calc(var(--px, 0px) * -0.4) calc(var(--py, 0px) * -0.4 - var(--sy, 0px) * 0.35);
+/* The line study is white-on-transparent art; used as a mask it takes the
+   label colour, so it reads in both themes. */
+.lines {
+  background: var(--label);
+  -webkit-mask: var(--lines) center / 100% 100% no-repeat;
+  mask: var(--lines) center / 100% 100% no-repeat;
 }
 .divider {
   position: absolute;
@@ -186,7 +199,7 @@
   cursor: ew-resize;
   touch-action: pan-y;
 }
-.art:has(.scrubber:focus-visible) { outline: 2px solid var(--label); outline-offset: 3px; }
+.art:has(.scrubber:focus-visible) { outline: 2px solid var(--label); outline-offset: -2px; }
 
 .readouts {
   grid-column: 1 / -1;
@@ -341,8 +354,21 @@
   .heroInner { gap: 28px; padding-block: 98px 14px; }
   .intro h1 { font-size: clamp(3.3rem, 11vw, 5.2rem); }
   .bio { text-align: left; }
-  .art { aspect-ratio: 1.55; }
-  .figure { width: 100%; }
+  .figure {
+    position: relative;
+    inset: auto;
+    width: calc(100% + 2 * var(--gutter));
+    --h: min(118vw, 620px);
+    height: var(--h);
+    margin: -28px calc(-1 * var(--gutter)) 0;
+  }
+  .subject {
+    top: 4%;
+    right: auto;
+    left: calc(50% - var(--h) * 1453 / 2012 / 2);
+    width: calc(var(--h) * 1453 / 2012);
+    height: auto;
+  }
   .readouts { row-gap: 3px; }
   .location { min-height: 38px; }
   .profileLink:first-child .profileTooltip {

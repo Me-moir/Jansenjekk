@@ -162,9 +162,6 @@
   .copy {
     padding: 0 10px;
   }
-  .work {
-    --browser-h: clamp(460px, 74svh, 640px);
-  }
   .summary {
     text-align: left;
   }

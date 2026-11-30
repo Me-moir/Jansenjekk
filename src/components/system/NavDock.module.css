@@ -90,9 +90,10 @@
 
 .route[aria-current="page"] {
   padding: 0 16px 0 13px;
-  background: var(--accent);
+  background-color: var(--accent);
+  background-image: var(--gloss);
   color: var(--on-accent);
-  box-shadow: 0 6px 18px -8px var(--accent);
+  box-shadow: var(--bevel), 0 6px 18px -8px var(--accent);
 }
 .route[aria-current="page"] .routeLabel {
   grid-template-columns: 1fr;

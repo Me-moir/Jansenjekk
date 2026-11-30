@@ -26,12 +26,12 @@ import s from "./Hero.module.css";
 const MAG = 1.32;
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
-/** Your name as a masthead: the given names on a line above the surname. */
-const CUT = site.name.lastIndexOf(" ");
-const GIVEN = CUT > 0 ? site.name.slice(0, CUT) : "";
-const SURNAME = CUT > 0 ? site.name.slice(CUT + 1) : site.name;
+/** Your name as a masthead: the given names alone, set large (no surname). */
+const GIVEN = "";
+const SURNAME = "JANSEN JEKK";
 /** What the lens reads in place of "Jansen": an easter egg only the magnifier shows. */
-const LENS_GIVEN = GIVEN.replace("Jansen", "Johncen");
+const LENS_SURNAME = SURNAME.replace("JANSEN", "JOHNCEN");
+const LENS_GIVEN = GIVEN;
 /** Your tagline, quoted, line by line (tall screens wrap a line if they must). */
 const TAGLINE = site.tagline.map((line) => line.split(" "));
 const QUOTE = `“${site.tagline.join(" ")}”`;
@@ -346,7 +346,7 @@ function Title({ copy, dims }: { copy: Copy; dims?: Dims }) {
           <span className={s.word} aria-hidden="true">
             <span className={s.anchor} data-anchor />
             <span className={s.xProbe} data-x-probe />
-            <Chars text={SURNAME} />
+            <Words text={draft ? LENS_SURNAME : SURNAME} />
             {draft && (
               <>
                 <span className={s.capGuide} data-label="Cap height" />
@@ -380,47 +380,6 @@ function Title({ copy, dims }: { copy: Copy; dims?: Dims }) {
         )}
         <Role className={s.roleMast} real={solid} />
       </div>
-    </div>
-  );
-}
-
-/**
- * You: the photograph, or traced as line art, for the entrance (lines) and
- * for the lens (schematic).
- */
-function Subject({
-  variant,
-  dims,
-}: {
-  variant: "photo" | "lines" | "schematic";
-  dims?: Dims;
-}) {
-  const photo = variant === "photo";
-  return (
-    <div
-      className={s.subject}
-      data-subject={variant}
-      aria-hidden={photo ? undefined : true}
-    >
-      {photo ? (
-        <Image
-          src={portrait.src}
-          alt={`Portrait of ${site.name}`}
-          width={portrait.width}
-          height={portrait.height}
-          sizes="(max-aspect-ratio: 4/5) 60vh, 86vh"
-          preload
-          draggable={false}
-          className={s.photo}
-        />
-      ) : (
-        <span className={s.lines} />
-      )}
-      {variant === "schematic" && dims && (
-        <span className={cx("hud", s.subjectSpec)}>
-          Portrait {Math.round(dims.subject.w)} × {Math.round(dims.subject.h)}
-        </span>
-      )}
     </div>
   );
 }
@@ -531,7 +490,6 @@ function Blueprint({ dims }: { dims: Dims }) {
     <div className={s.blueprint} aria-hidden="true">
       <div className={s.grid} />
       <Title copy="draft" dims={dims} />
-      <Subject variant="schematic" dims={dims} />
       <Copy variant="blueprint" />
     </div>
   );
@@ -958,9 +916,6 @@ export function Hero() {
         // Your name, then your tagline: each drafted in its own run.
         const name = [glyphs(draftEl, "title"), glyphs(renderEl, "title")];
         const words = [glyphs(draftEl, "tagline"), glyphs(renderEl, "tagline")];
-        const linesEl = draftEl.querySelector<HTMLElement>(
-          '[data-subject="lines"]',
-        );
         const rest =
           parseFloat(getComputedStyle(surnameEl).getPropertyValue("--wdth")) ||
           100;
@@ -1038,21 +993,11 @@ export function Hero() {
             { scaleY: 1, duration: 1, ease: "expo.out" },
             0.1,
           )
-          // ...your name and your words are drafted in outline, and you in line art...
+          // ...your name and your words are drafted in outline...
           .fromTo(name[0], drafted(), settled(0.022), 0.2)
           .fromTo(name[1], drafted(), settled(0.022), 0.2)
           .fromTo(words[0], drafted(), settled(0.011), 0.4)
           .fromTo(words[1], drafted(), settled(0.011), 0.4)
-          .fromTo(
-            linesEl,
-            { clipPath: "inset(0% 0% 100% 0%)" },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              duration: 1.1,
-              ease: "power2.inOut",
-            },
-            0.3,
-          )
           // ...and a scan runs down the card, rendering it all.
           .fromTo(
             renderEl,
@@ -1136,12 +1081,10 @@ export function Hero() {
           {/* The blueprint the entrance starts from: shown only while it plays. */}
           <div className={s.scene} data-scene="draft" aria-hidden="true">
             <Title copy="ghost" />
-            <Subject variant="lines" />
             <Copy variant="ghost" />
           </div>
           <div className={s.scene} data-scene="render">
             <Title copy="solid" />
-            <Subject variant="photo" />
             <div className={s.floor} aria-hidden="true" />
             <Copy variant="real" />
           </div>

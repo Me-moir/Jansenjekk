@@ -5,21 +5,23 @@ import Image from "next/image";
 import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronDown } from "@/components/animate-ui/icons/chevron-down";
 import { portrait } from "@/content/portrait";
+import type { PublishedAbout } from "@/lib/portfolio-content";
 import { site } from "@/content/site";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { formatTime, useNow } from "@/lib/hooks";
 import { ensureSmoother, prefersReducedMotion } from "@/lib/smoother";
+import { FormattedText } from "../system/FormattedText";
 import { Icon } from "../system/Icon";
 import { SmartLink } from "../system/SmartLink";
 import { AboutSummary, type BackgroundTab } from "./AboutSummary";
 import s from "./About.module.css";
 
-const profiles = [
-  { name: "LinkedIn", href: site.linkedin, icon: "linkedin", ...site.profileTooltips.linkedin },
-  { name: "GitHub", href: site.profiles.github, icon: "github", ...site.profileTooltips.github },
-  { name: "Instagram", href: site.profiles.instagram, icon: "instagram", ...site.profileTooltips.instagram },
-  { name: "Discord", href: site.profiles.discord, icon: "discord", ...site.profileTooltips.discord },
-  { name: "Gmail", href: site.email && `mailto:${site.email}`, icon: "gmail", ...site.profileTooltips.gmail },
+const profileLinks = [
+  { key: "linkedin", name: "LinkedIn", icon: "linkedin" },
+  { key: "github", name: "GitHub", icon: "github" },
+  { key: "instagram", name: "Instagram", icon: "instagram" },
+  { key: "discord", name: "Discord", icon: "discord" },
+  { key: "gmail", name: "Email", icon: "gmail" },
 ] as const;
 
 function tiltTooltip(event: ReactPointerEvent<HTMLAnchorElement>) {
@@ -96,17 +98,18 @@ function PortraitStudy() {
   return (
     <figure ref={figureRef} className={s.figure} style={{ "--split": `${split}%` } as CSSProperties}>
       <div ref={artRef} className={s.art}>
-        <Image className={s.subject} src={portrait.src} width={portrait.width} height={portrait.height}
-          sizes="(max-width: 760px) 90vw, 44vw" alt={`Studio portrait of ${site.name}`} preload />
+        <div className={s.photo}>
+          <Image className={s.subject} src={portrait.src} width={portrait.width} height={portrait.height}
+            sizes="(max-width: 760px) 90vw, 50vw" alt={`Studio portrait of ${site.name}`} preload />
+        </div>
         <div className={s.drawing} aria-hidden="true">
-          <Image className={s.subject} src={portrait.lines} width={portrait.width} height={portrait.height}
-            sizes="(max-width: 760px) 90vw, 44vw" alt="" loading="eager" />
+          <div className={`${s.subject} ${s.lines}`} style={{ "--lines": `url(${portrait.lines})` } as CSSProperties} />
         </div>
         <div className={s.divider} aria-hidden="true">
           <span><Icon name="chevronRight" size={13} /><Icon name="chevronRight" size={13} /></span>
         </div>
         <span id="portrait-comparison-hint" className={s.dragHint} data-side={split > 50 ? "left" : "right"}>
-          Drag to compare
+          Drag icon
         </span>
         <input className={s.scrubber} data-resize="e" type="range" min="0" max="100" value={split}
           aria-label="Portrait comparison" aria-describedby="portrait-comparison-hint" aria-valuetext={`${split}% line study`}
@@ -116,7 +119,15 @@ function PortraitStudy() {
   );
 }
 
-export function About() {
+export function About({ content }: { content: PublishedAbout }) {
+  const profiles = profileLinks.map(({ key, name, icon }) => ({
+    name, icon,
+    href: key === "gmail" ? (content.email ? `mailto:${content.email}` : "") : content.socials[key].url,
+    username: content.socials[key].username || (key === "gmail" ? content.email : name),
+    avatar: content.files[key] ? `/media/${key}` : site.profileTooltips[key].avatar,
+    uploaded: Boolean(content.files[key]),
+    isEmail: key === "gmail",
+  }));
   const [activeTab, setActiveTab] = useState<BackgroundTab>("Profile");
   const lastSpace = site.name.lastIndexOf(" ");
 
@@ -129,8 +140,8 @@ export function About() {
               {site.name.slice(0, lastSpace)}{" "}
               <strong>{site.name.slice(lastSpace + 1)}</strong>
             </h1>
-            <p className={s.role}>{site.role}</p>
-            <p className={s.bio}>{site.statement}</p>
+            <p className={s.role}><FormattedText text={content.about.role} /></p>
+            <p className={s.bio}><FormattedText text={content.about.statement} /></p>
             <div className={s.actions}>
               <AnimateIcon asChild animateOnHover>
                 <SmartLink href="#profile" className="btn btn-primary" onClick={() => setActiveTab("Profile")}>
@@ -147,13 +158,13 @@ export function About() {
               <span className={s.clock} aria-label="Manila local time"><LocalTime /></span>
             </p>
             <div className={s.profiles}>
-              {profiles.map(({ name, href, icon, username, avatar }) => href && (
+              {profiles.map(({ name, href, icon, username, avatar, uploaded, isEmail }) => href && (
                 <a
                   key={name}
                   className={s.profileLink}
                   href={href}
-                  target={name === "Gmail" ? undefined : "_blank"}
-                  rel={name === "Gmail" ? undefined : "noreferrer"}
+                  target={isEmail ? undefined : "_blank"}
+                  rel={isEmail ? undefined : "noreferrer"}
                   aria-label={`${name} (${username})`}
                   onPointerMove={tiltTooltip}
                   onPointerLeave={resetTooltipTilt}
@@ -165,6 +176,7 @@ export function About() {
                       <Image
                         className={s.tooltipAvatarImg}
                         src={avatar}
+                        unoptimized={uploaded}
                         alt=""
                         width={72}
                         height={72}
@@ -183,7 +195,7 @@ export function About() {
       </header>
 
       <div className={s.content} id="story">
-        <AboutSummary activeTab={activeTab} onTabChange={setActiveTab} />
+        <AboutSummary content={content} activeTab={activeTab} onTabChange={setActiveTab} />
       </div>
     </div>
   );

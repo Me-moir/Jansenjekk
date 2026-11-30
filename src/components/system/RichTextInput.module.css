@@ -1,0 +1,57 @@
+.richInput {
+  cursor: text;
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.singleLine {
+  display: flex;
+  align-items: center;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.singleLine::-webkit-scrollbar {
+  display: none;
+}
+
+.multiline {
+  overflow: auto;
+}
+
+.richInput:empty::before {
+  content: attr(data-placeholder);
+  color: var(--p-ink-3, var(--label-3));
+  pointer-events: none;
+}
+
+.richInput strong,
+.richInput b {
+  font-weight: 700;
+}
+
+.richInput em,
+.richInput i {
+  font-style: italic;
+}
+
+.richInput a {
+  color: var(--accent-text, currentColor);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.richInput[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+:global(fieldset:disabled) .richInput {
+  opacity: 0.6;
+  pointer-events: none;
+}

@@ -4,10 +4,13 @@ import { AnimateIcon } from "@animate-ui/react/icons";
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Download } from "@/components/animate-ui/icons/download";
+import type { PublishedAbout } from "@/lib/portfolio-content";
+import type { PortfolioEntry } from "@/lib/portfolio-schema";
 import { resume } from "@/content/resume";
 import { site } from "@/content/site";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/smoother";
+import { FormattedText } from "../system/FormattedText";
 import { RoleSheet } from "./RoleSheet";
 import s from "./AboutSummary.module.css";
 
@@ -16,35 +19,58 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
 const pages = ["Profile", "Skills", "Experience", "Education", "Projects", "Seminars"] as const;
 export type BackgroundTab = (typeof pages)[number];
 
-type Entry = {
-  title: string;
-  period: string;
-  organization?: string;
-  detail?: string;
-};
+function groupExperience(entries: PortfolioEntry[]) {
+  const groups = new Map<string, PortfolioEntry[]>();
+  for (const entry of entries) {
+    const heading = entry.group || "Experience";
+    const group = groups.get(heading);
+    if (group) group.push(entry);
+    else groups.set(heading, [entry]);
+  }
+  return [...groups];
+}
 
-function EntryList({ entries }: { entries: readonly Entry[] }) {
+const issuerLogos = new Map([
+  ["palantir technologies", "palantir"],
+  ["university of santo tomas · college of information and computing sciences", "ust-cics"],
+  ["university of santo tomas · faculty of pharmacy", "ust-pharmacy"],
+  ["university of santo tomas · senior high school", "ust-shs"],
+]);
+
+function EntryList({ entries, showIssuerLogos = false }: {
+  entries: readonly PortfolioEntry[];
+  showIssuerLogos?: boolean;
+}) {
   return (
     <ul className={s.entries} role="list">
-      {entries.map(({ title, period, organization, detail }) => (
-        <li key={title} className={s.entry}>
-          <div className={s.entryHeading}>
-            <h4>{title}</h4>
-            <span className={s.period}>{period}</span>
-          </div>
-          {organization && <p className={s.organization}>{organization}</p>}
-          {detail && <p className={s.detail}>{detail}</p>}
-        </li>
-      ))}
+      {entries.map(({ id, title, period, organization, detail }) => {
+        const logo = showIssuerLogos ? issuerLogos.get(organization.trim().toLowerCase()) : undefined;
+
+        return (
+          <li key={id} className={s.entry} data-issuer-logo={logo}>
+            {logo && logo !== "palantir" && (
+              <Image className={s.issuerLogo} src={`/education/${logo}.webp`} width={56} height={56} alt="" unoptimized />
+            )}
+            <div className={s.entryHeading}>
+              <h4>{title}</h4>
+              <span className={s.period}>{period}</span>
+            </div>
+            {organization && <p className={s.organization}><FormattedText text={organization} /></p>}
+            {detail && <p className={s.detail}><FormattedText text={detail} /></p>}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 function PageContent({
+  content,
   page,
   selectedRoleIndex,
   onSelectRole,
 }: {
+  content: PublishedAbout;
   page: BackgroundTab;
   selectedRoleIndex: number | null;
   onSelectRole: (index: number, trigger: HTMLButtonElement) => void;
@@ -58,22 +84,13 @@ function PageContent({
               <h3 className={s.profileName}>{resume.name}</h3>
               <p className={s.profileAlias}>Also known as {site.name}</p>
             </header>
-            <p className={s.profileBio}>
-              I am a third-year student studying <strong>Information Systems</strong> with a major in Business Analytics at the{" "}
-              <strong><a href="https://www.ust.edu.ph/" target="_blank" rel="noreferrer">{site.education.school}</a></strong>
-              {" "}and founded{" "}
-              <strong><a href="https://www.notusregalia.tech/" target="_blank" rel="noreferrer">Notus Regalia</a></strong>,
-              a defense technology startup. I build AI-driven web applications with TypeScript, React,
-              Next.js, Python, and LLM APIs, and hold <strong>Palantir Foundry</strong> and <strong>AIP certifications</strong>.
-              My background also includes university election administration, student leadership,
-              communications, and three years of Medical Technology studies.
-            </p>
+            <p className={s.profileBio}><FormattedText text={content.about.bio} /></p>
           </div>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Practice areas</h3>
             <ul className={s.roles} role="list" aria-label="Practice areas">
-              {site.practiceAreas.map((role, index) => (
-                <li key={role.title}>
+              {content.practiceAreas.map((role, index) => (
+                <li key={role.id}>
                   <button
                     type="button"
                     className={s.rolePill}
@@ -90,15 +107,11 @@ function PageContent({
           </section>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Student elections and campus communications</h3>
-            <p>
-              I serve as an executive secretary for{" "}
-              <strong><a href="https://web.facebook.com/USTCentralCOMELEC" target="_blank" rel="noreferrer">UST Central COMELEC</a></strong>,
-              where I handle correspondence and records and coordinate with university offices. I’ve also worked on the creative side of campus life, including coordinating publicity for Paskuhan and Agape across student organizations.
-            </p>
+            <p><FormattedText text={content.about.campus} /></p>
           </section>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Clarity when it counts</h3>
-            <p>I think about what someone needs to know, what they need to do next, and what happens if something goes wrong. Those questions matter to me just as much when I’m designing an interface as when I’m building the system behind it.</p>
+            <p><FormattedText text={content.about.approach} /></p>
           </section>
         </>
       );
@@ -123,7 +136,7 @@ function PageContent({
         </dl>
       );
     case "Experience":
-      return resume.experience.map(({ heading, entries }) => (
+      return groupExperience(content.entries.experience).map(([heading, entries]) => (
         <section key={heading} className={s.spread} data-panel-item>
           <h3 className={s.groupTitle}>{heading}</h3>
           <EntryList entries={entries} />
@@ -138,13 +151,13 @@ function PageContent({
                 <Image src="/hero/ust-seal.webp" width={52} height={52} alt="" />
                 <h3>{site.education.school}</h3>
               </header>
-              <p className={s.educationIntro}>I spent three years studying Medical Technology at UST before moving into Information Systems. I now major in Business Analytics, where I get to bring together data, software, and how people make decisions.</p>
+              <p className={s.educationIntro}><FormattedText text={content.about.education} /></p>
             </div>
-            <EntryList entries={resume.education} />
+            <EntryList entries={content.entries.education} showIssuerLogos />
           </section>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Certifications</h3>
-            <EntryList entries={resume.certifications} />
+            <EntryList entries={content.entries.certifications} showIssuerLogos />
           </section>
         </>
       );
@@ -153,11 +166,11 @@ function PageContent({
         <>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Hackathons</h3>
-            <EntryList entries={resume.projects} />
+            <EntryList entries={content.entries.projects} />
           </section>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Startup Projects</h3>
-            <EntryList entries={resume.startupProjects} />
+            <EntryList entries={content.entries.startupProjects} />
           </section>
         </>
       );
@@ -165,7 +178,7 @@ function PageContent({
       return (
         <section className={s.spread} data-panel-item>
           <h3 className={s.groupTitle}>Training & seminars</h3>
-          <EntryList entries={resume.seminars} />
+          <EntryList entries={content.entries.seminars} />
         </section>
       );
   }
@@ -190,7 +203,8 @@ function resetPanel(panel: HTMLDivElement) {
   }
 }
 
-export function AboutSummary({ activeTab, onTabChange }: {
+export function AboutSummary({ content, activeTab, onTabChange }: {
+  content: PublishedAbout;
   activeTab: BackgroundTab;
   onTabChange: (tab: BackgroundTab) => void;
 }) {
@@ -421,12 +435,12 @@ export function AboutSummary({ activeTab, onTabChange }: {
         </div>
         <div className={s.downloads}>
           <AnimateIcon asChild animateOnHover>
-            <a href="/documents/Tesnado_Resume_ATS.pdf" download>
+            <a href={content.files.resume ? "/media/resume" : "/documents/Tesnado_Resume_ATS.pdf"} download>
               <Download size={16} strokeWidth={2} /> Résumé
             </a>
           </AnimateIcon>
           <AnimateIcon asChild animateOnHover>
-            <a href="/documents/Tesnado_CV.pdf" download aria-label="Download curriculum vitae">
+            <a href={content.files.cv ? "/media/cv" : "/documents/Tesnado_CV.pdf"} download aria-label="Download curriculum vitae">
               <Download size={16} strokeWidth={2} /> CV
             </a>
           </AnimateIcon>
@@ -452,6 +466,7 @@ export function AboutSummary({ activeTab, onTabChange }: {
               tabIndex={selected ? 0 : -1}
             >
               <PageContent
+                content={content}
                 page={page}
                 selectedRoleIndex={selectedRoleIndex}
                 onSelectRole={(roleIdx, trigger) => {
@@ -466,7 +481,7 @@ export function AboutSummary({ activeTab, onTabChange }: {
 
       {selectedRoleIndex !== null && (
         <RoleSheet
-          roles={site.practiceAreas}
+          roles={content.practiceAreas}
           index={selectedRoleIndex}
           onSelectIndex={setSelectedRoleIndex}
           onClose={() => {

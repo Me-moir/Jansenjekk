@@ -257,18 +257,24 @@
 }
 .chrome::before {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--hl) 55%, transparent) 30%,
-    color-mix(in srgb, var(--hl) 95%, white 5%) 50%,
-    color-mix(in srgb, var(--hl) 55%, transparent) 70%,
-    transparent
+  background: var(
+    --edge-light,
+    linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--hl) 55%, transparent) 30%,
+      color-mix(in srgb, var(--hl) 95%, white 5%) 50%,
+      color-mix(in srgb, var(--hl) 55%, transparent) 70%,
+      transparent
+    )
   );
 }
 .chrome::after {
   height: 26px;
-  background: radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--hl) 18%, transparent), transparent);
+  background: var(
+    --edge-glow,
+    radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--hl) 18%, transparent), transparent)
+  );
 }
 /* Cards further back keep the highlight dim */
 .card:not([data-k="0"]) .chrome::before {

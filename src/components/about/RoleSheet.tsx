@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import type { PracticeArea } from "@/content/site";
+import type { PracticeArea } from "@/lib/portfolio-schema";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion, setScrollLocked } from "@/lib/smoother";
 import { Icon } from "../system/Icon";
@@ -128,84 +128,56 @@ export function RoleSheet({
           <Icon name="chevronDown" size={18} strokeWidth={2.4} />
         </button>
 
-        <div ref={bodyRef} className={s.grid}>
-          <div className={s.visualColumn}>
-            <div className={s.showcase}>
-              <div className={s.showcaseTop}>
-                <span className={s.iconBadge} aria-hidden="true">
-                  <Icon name={role.icon} size={20} strokeWidth={1.9} />
-                </span>
-                <span className={s.counterBadge}>
-                  {formatIndex(index + 1)} / {formatIndex(total)}
-                </span>
-              </div>
-
-              <div className={s.highlightsBlock}>
-                <p className={s.showcaseLabel}>Key focus</p>
-                <ul className={s.highlights} role="list">
-                  {role.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <ul className={s.tools} role="list" aria-label="Tools and technologies">
-                {role.tools.map((tool) => (
-                  <li key={tool}>{tool}</li>
-                ))}
-              </ul>
-            </div>
-
-            <nav className={s.pager} aria-label="Browse practice areas">
-              <button
-                type="button"
-                className={s.navBtn}
-                data-pointer="highlight"
-                onClick={() => step(-1)}
-                aria-label="Previous practice area"
-              >
-                <Icon name="chevronLeft" size={16} strokeWidth={2.1} />
-              </button>
-              <span className={s.pageNum}>{formatIndex(index + 1)}</span>
-              <span className={s.pageRule} aria-hidden="true" />
-              <span className={s.pageTotal}>{formatIndex(total)}</span>
-              <button
-                type="button"
-                className={s.navBtn}
-                data-pointer="highlight"
-                onClick={() => step(1)}
-                aria-label="Next practice area"
-              >
-                <Icon name="chevronRight" size={16} strokeWidth={2.1} />
-              </button>
-            </nav>
-          </div>
-
-          <div className={s.detailColumn}>
+        <div ref={bodyRef} className={s.body}>
+          <div className={s.header}>
             <p className={s.kicker}>{role.category}</p>
             <h3 id="role-sheet-title" className={s.title}>
               {role.title}
             </h3>
-
-            <dl className={s.metaGrid}>
-              <div>
-                <dt>Focus</dt>
-                <dd>{role.focus}</dd>
-              </div>
-              <div>
-                <dt>Applied in</dt>
-                <dd>{role.appliedIn}</dd>
-              </div>
-            </dl>
-
-            <div className={s.capabilities}>
-              <p className={s.metaLabel}>Core Capabilities</p>
-              <p className={s.metaValue}>{role.capabilities}</p>
-            </div>
-
-            <p className={s.description}>{role.description}</p>
           </div>
+
+          <dl className={s.metaGrid}>
+            <div>
+              <dt>Focus</dt>
+              <dd>{role.focus}</dd>
+            </div>
+            <div>
+              <dt>Applied in</dt>
+              <dd>{role.appliedIn}</dd>
+            </div>
+          </dl>
+
+          <div className={s.capabilities}>
+            <p className={s.metaLabel}>Core Capabilities</p>
+            <p className={s.metaValue}>{role.capabilities}</p>
+          </div>
+
+          <p className={s.description}>{role.description}</p>
         </div>
+
+        <nav className={s.pager} aria-label="Browse practice areas">
+          <button
+            type="button"
+            className={s.navBtn}
+            data-pointer="highlight"
+            onClick={() => step(-1)}
+            aria-label="Previous practice area"
+          >
+            <Icon name="chevronLeft" size={16} strokeWidth={2.1} />
+          </button>
+          <span className={s.pageNum}>{formatIndex(index + 1)}</span>
+          <span className={s.pageRule} aria-hidden="true" />
+          <span className={s.pageTotal}>{formatIndex(total)}</span>
+          <button
+            type="button"
+            className={s.navBtn}
+            data-pointer="highlight"
+            onClick={() => step(1)}
+            aria-label="Next practice area"
+          >
+            <Icon name="chevronRight" size={16} strokeWidth={2.1} />
+          </button>
+        </nav>
       </div>
     </div>,
     document.body,

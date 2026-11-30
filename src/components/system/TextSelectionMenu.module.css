@@ -1,0 +1,227 @@
+.menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 196px;
+  padding: 5px;
+  border-radius: 14px;
+  font-family: var(--font-sans);
+  user-select: none;
+  transform-origin: top left;
+  animation: menuIn 0.16s var(--ease-ios) both;
+}
+
+.menu[data-surface="site"] {
+  background: var(--glass-bg-strong);
+  color: var(--label);
+  border: 1px solid color-mix(in srgb, var(--label) 12%, transparent);
+  box-shadow: var(--shadow-lg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  --tsm-hover: var(--fill);
+  --tsm-active: var(--fill-2);
+  --tsm-muted: var(--label-2);
+  --tsm-sep: var(--separator);
+  --tsm-input-bg: color-mix(in srgb, var(--label) 6%, transparent);
+  --tsm-accent-bg: var(--accent);
+  --tsm-accent-ink: var(--on-accent);
+}
+
+.menu[data-surface="portal"] {
+  color-scheme: light;
+  background: #ffffff;
+  color: #0a0a0a;
+  border: 1px solid rgba(10, 10, 10, 0.09);
+  box-shadow:
+    0 2px 6px rgba(10, 10, 10, 0.06),
+    0 18px 40px -12px rgba(10, 10, 10, 0.22);
+  --tsm-hover: #f3f4f8;
+  --tsm-active: #e8ebf2;
+  --tsm-muted: #64687a;
+  --tsm-sep: #eceef3;
+  --tsm-input-bg: #f7f8fa;
+  --tsm-accent-bg: #0a0a0a;
+  --tsm-accent-ink: #ffffff;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.item:hover:not(:disabled),
+.item:focus-visible:not(:disabled) {
+  background: var(--tsm-hover);
+  outline: none;
+}
+
+.item:active:not(:disabled) {
+  background: var(--tsm-active);
+}
+
+.item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.itemIcon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--tsm-muted);
+}
+
+.item:hover:not(:disabled) .itemIcon,
+.item:focus-visible:not(:disabled) .itemIcon,
+.itemActive .itemIcon {
+  color: currentColor;
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.itemCheck {
+  display: grid;
+  place-items: center;
+  color: var(--tsm-muted);
+}
+
+.separator {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--tsm-sep);
+}
+
+/* ---- Inline Insert Link view ---- */
+
+.linkForm {
+  display: grid;
+  gap: 8px;
+  width: 264px;
+  padding: 6px;
+}
+
+.linkHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.linkTitle {
+  font-size: 0.78125rem;
+  font-weight: 600;
+  color: var(--tsm-muted);
+  letter-spacing: -0.005em;
+}
+
+.linkInput {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--tsm-sep);
+  border-radius: 9px;
+  background: var(--tsm-input-bg);
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.84375rem;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+.linkInput:focus {
+  border-color: currentColor;
+}
+
+.linkActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.linkCancel,
+.linkSubmit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.linkCancel {
+  background: transparent;
+  color: var(--tsm-muted);
+}
+
+.linkCancel:hover {
+  background: var(--tsm-hover);
+  color: inherit;
+}
+
+.linkSubmit {
+  background: var(--tsm-accent-bg);
+  color: var(--tsm-accent-ink);
+}
+
+.linkSubmit:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.linkSubmit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}

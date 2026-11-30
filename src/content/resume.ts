@@ -3,7 +3,7 @@ export const resume = {
   skills: [
     {
       title: "Programming & web",
-      tools: "TypeScript, JavaScript, Python, Java, C#, React, Next.js, Vue.js, Node.js, Tailwind CSS",
+      tools: "TypeScript, JavaScript, Python, Java, C#, React, Next.js, Vue.js, Nuxt.js, Node.js, Tailwind CSS",
       logos: [
         { name: "TypeScript", icon: "typescript" },
         { name: "JavaScript", icon: "javascript" },
@@ -13,6 +13,7 @@ export const resume = {
         { name: "React", icon: "react" },
         { name: "Next.js", icon: "nextjs" },
         { name: "Vue.js", icon: "vuejs" },
+        { name: "Nuxt.js", icon: "nuxtjs" },
         { name: "Node.js", icon: "nodejs" },
         { name: "Tailwind CSS", icon: "tailwindcss" },
       ],

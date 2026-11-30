@@ -5,19 +5,17 @@ import { appearanceThemeColors } from "./theme-script";
 
 export type Mode = "light" | "dark" | "system";
 export type Resolved = "light" | "dark";
-export type ThemeName = "crimson" | "sonar" | "olive" | "amber" | "riel" | "stealth";
+export type ThemeName = "obsidian" | "crimson" | "sonar" | "riel";
 
 /** Palettes borrowed from instruments and field gear. */
 export const THEMES: { id: ThemeName; label: string; note: string; preview: [string, string, string] }[] = [
+  { id: "obsidian", label: "Obsidian", note: "Black glass and chrome", preview: ["#eceef2", "#1b1c20", "#000000"] },
   { id: "crimson", label: "Crimson", note: "Crimson on graphite", preview: ["#a30e20", "#7a0c18", "#16161a"] },
   { id: "sonar", label: "Sonar", note: "Naval sonar cyan", preview: ["#3ee0cf", "#0c5a6e", "#06223c"] },
-  { id: "olive", label: "Olive", note: "Field olive drab", preview: ["#c2cf73", "#55632a", "#2a2f19"] },
-  { id: "amber", label: "Amber", note: "Cockpit display amber", preview: ["#ffb000", "#8a5a06", "#2a1d08"] },
   { id: "riel", label: "Riel", note: "Sakura pink", preview: ["#ffb7c5", "#b8607a", "#2c121b"] },
-  { id: "stealth", label: "Stealth", note: "Low-visibility graphite", preview: ["#e5e5ea", "#5b5e66", "#18191c"] },
 ];
 
-export const DEFAULT_THEME: ThemeName = "crimson";
+export const DEFAULT_THEME: ThemeName = "obsidian";
 
 export const MODES: Mode[] = ["light", "dark", "system"];
 

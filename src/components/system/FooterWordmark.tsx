@@ -65,24 +65,28 @@ export function FooterWordmark({ text }: { text: string }) {
       else raf = 0;
     };
 
+    const moveLight = (x: number, y: number) => {
+      const now = performance.now();
+      glows.forEach((g) => {
+        g.setAttribute("cx", x.toFixed(1));
+        g.setAttribute("cy", y.toFixed(1));
+      });
+      if (reduced) return;
+      if (last) {
+        const dt = Math.max(8, now - last.t);
+        // Speed in SVG units per ms, kept within reason.
+        vx = Math.max(-1, Math.min(1, ((x - last.x) / dt) * 0.35));
+        vy = Math.max(-1, Math.min(1, ((y - last.y) / dt) * 0.35));
+        if (!raf) raf = requestAnimationFrame(settle);
+      }
+      last = { x, y, t: now };
+    };
+
     const onMove = (e: PointerEvent) => {
       const ctm = svg.getScreenCTM();
       if (!ctm) return;
       const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
-      glows.forEach((g) => {
-        g.setAttribute("cx", p.x.toFixed(1));
-        g.setAttribute("cy", p.y.toFixed(1));
-      });
-      if (reduced) return;
-      const now = performance.now();
-      if (last) {
-        const dt = Math.max(8, now - last.t);
-        // Speed in SVG units per ms, kept within reason.
-        vx = Math.max(-1, Math.min(1, ((p.x - last.x) / dt) * 0.35));
-        vy = Math.max(-1, Math.min(1, ((p.y - last.y) / dt) * 0.35));
-        if (!raf) raf = requestAnimationFrame(settle);
-      }
-      last = { x: p.x, y: p.y, t: now };
+      moveLight(p.x, p.y);
     };
     const onLeave = () => (last = null);
 
@@ -94,10 +98,10 @@ export function FooterWordmark({ text }: { text: string }) {
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
     };
-  }, [box]);
+  }, []);
 
   const viewBox = `${box.x} ${box.y} ${box.w} ${box.h}`;
-  const cx = box.x + box.w / 2;
+  const cx = box.x + box.w * 0.5;
   const cy = box.y + box.h / 2;
   const word = (props: React.SVGProps<SVGTextElement>) => (
     <text x={0} y={0} className={s.text} {...props}>
@@ -119,7 +123,7 @@ export function FooterWordmark({ text }: { text: string }) {
         {word({ ref: measure, fill: "var(--wordmark-fill)" })}
       </svg>
 
-      {/* The light, shown while the pointer is over the word */}
+      {/* The light that follows the pointer */}
       <svg
         ref={overlay}
         className={s.svg}

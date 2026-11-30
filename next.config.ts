@@ -27,11 +27,28 @@ const csp = [
   "object-src 'none'",
 ].join("; ");
 
+// An https PORTAL_ORIGIN puts the owner portal at the root of its own host
+// (src/proxy.ts maps it onto app/portal); locally it stays under /portal.
+const portalHost = (() => {
+  const origin = process.env.PORTAL_ORIGIN;
+  if (!origin || !URL.canParse(origin)) return "";
+  const url = new URL(origin);
+  return url.protocol === "https:" ? url.hostname : "";
+})();
+const portfolioUrl = [
+  process.env.NEXT_PUBLIC_SITE_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
+].find((value): value is string => Boolean(value && URL.canParse(value)));
+
 const allowedDevOrigins = (process.env.ALLOWED_DEV_ORIGINS ?? "")
   .split(/[\s,]+/)
   .filter(Boolean);
 
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_PORTAL_HOST: portalHost,
+    NEXT_PUBLIC_PORTFOLIO_URL: portfolioUrl ? new URL(portfolioUrl).origin : "",
+  },
   cacheComponents: true,
   partialPrefetching: true,
   // Pin the workspace root so a stray lockfile higher up isn't picked up.
@@ -48,6 +65,14 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        source: "/portal/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
         ],
       },
     ];

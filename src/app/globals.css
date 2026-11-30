@@ -68,6 +68,9 @@
   /* Readouts and the plotting grid take their colour from the wallpaper ink */
   --hud-ink: color-mix(in srgb, var(--hero-ink) 64%, transparent);
   --grid-line: color-mix(in srgb, var(--hero-ink) 6.5%, transparent);
+  /* Materials for accent fills: flat unless a theme has its own (Obsidian) */
+  --gloss: none;
+  --bevel: 0 0 #0000;
 }
 
 :root[data-mode="dark"] {
@@ -107,7 +110,94 @@
    `--accent-night` is the night accent in either appearance, for scenes that
    use the night accent independently of the root palette. */
 
+/* Obsidian, the default: polished black glass and liquid chrome. Colour
+   only appears where light catches an edge and splits, as it does on real
+   obsidian: a thin spectrum on a glint or a lit rim, never as a fill. */
 :root,
+:root[data-theme="obsidian"] {
+  --accent: #0b0b0d;
+  --on-accent: #ffffff;
+  --accent-night: #eceef2;
+  --on-accent-night: #000000;
+  --wb: #eceef2;
+  --w1: #ffffff;
+  --w2: #d3d6dc;
+  --w3: #f7f8fa;
+  --w4: #e2e5ea;
+}
+:root[data-theme="obsidian"][data-mode="dark"] {
+  --page-bg: #000000;
+  --bg: #000000;
+  --bg-elevated: #121214;
+  --bg-sunken: #070708;
+  --glass-bg: rgba(16, 16, 19, 0.58);
+  --glass-bg-strong: rgba(22, 22, 26, 0.86);
+  --glass-rim: rgba(255, 255, 255, 0.36);
+  --accent: #eceef2;
+  --on-accent: #000000;
+  --wb: #000000;
+  --w1: #1b1c20;
+  --w2: #0b0b0d;
+  --w3: #26272c;
+  --w4: #121215;
+}
+
+/* Obsidian's materials. By day the accent is a black glass pill and its
+   edges show chromatic fringes; by night it is chrome and edges catch a
+   spectrum around a white core. */
+:root[data-theme="obsidian"] {
+  --gloss: linear-gradient(180deg, #4a4b51 0%, #1f2024 44%, #08080a 56%, #1b1c20 100%);
+  --bevel:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 1px 1px rgb(0 0 0 / 0.3);
+  --edge-light: linear-gradient(
+    90deg,
+    transparent,
+    rgb(122 92 255 / 0.45) 24%,
+    rgb(20 160 230 / 0.6) 38%,
+    rgb(11 11 13 / 0.85) 50%,
+    rgb(240 150 40 / 0.6) 62%,
+    rgb(235 60 110 / 0.45) 76%,
+    transparent
+  );
+  --edge-glow: radial-gradient(50% 100% at 50% 0%, rgb(11 11 13 / 0.045), transparent);
+  --sheen: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgb(150 120 255 / 0.26) 43%,
+    rgb(255 255 255 / 0.3) 50%,
+    rgb(255 196 120 / 0.26) 57%,
+    transparent 70%
+  );
+}
+:root[data-theme="obsidian"][data-mode="dark"] {
+  --gloss: linear-gradient(180deg, #ffffff 0%, #eceef2 42%, #c3c6cd 58%, #f0f1f4 100%);
+  --bevel:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgb(0 0 0 / 0.14),
+    0 0 0 0.5px rgb(255 255 255 / 0.5);
+  --edge-light: linear-gradient(
+    90deg,
+    transparent,
+    rgb(164 140 255 / 0.5) 22%,
+    rgb(111 211 255 / 0.75) 37%,
+    rgb(255 255 255 / 0.95) 50%,
+    rgb(255 210 122 / 0.75) 63%,
+    rgb(255 122 160 / 0.5) 78%,
+    transparent
+  );
+  --edge-glow: radial-gradient(50% 100% at 50% 0%, rgb(255 255 255 / 0.1), transparent);
+  --sheen: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgb(111 211 255 / 0.42) 44%,
+    rgb(255 255 255 / 0.9) 50%,
+    rgb(255 196 120 / 0.42) 56%,
+    transparent 70%
+  );
+}
+
 :root[data-theme="crimson"] {
   --accent: #a30e20;
   --on-accent: #ffffff;
@@ -156,48 +246,6 @@
   --w4: #0d2236;
 }
 
-:root[data-theme="olive"] {
-  --accent: #45581c;
-  --on-accent: #ffffff;
-  --accent-night: #c2cf73;
-  --on-accent-night: #1a1f05;
-  --wb: #dfe2d0;
-  --w1: #c2c898;
-  --w2: #8e9965;
-  --w3: #d8d1aa;
-  --w4: #f1f2e8;
-}
-:root[data-theme="olive"][data-mode="dark"] {
-  --accent: #c2cf73;
-  --on-accent: #1a1f05;
-  --wb: #090b06;
-  --w1: #38421e;
-  --w2: #1b210f;
-  --w3: #4b4426;
-  --w4: #222715;
-}
-
-:root[data-theme="amber"] {
-  --accent: #824900;
-  --on-accent: #ffffff;
-  --accent-night: #ffb000;
-  --on-accent-night: #221600;
-  --wb: #e0e1e4;
-  --w1: #f2c368;
-  --w2: #99a0aa;
-  --w3: #efd79f;
-  --w4: #f6f7f8;
-}
-:root[data-theme="amber"][data-mode="dark"] {
-  --accent: #ffb000;
-  --on-accent: #221600;
-  --wb: #0b0905;
-  --w1: #4a3107;
-  --w2: #1d160a;
-  --w3: #5b3c06;
-  --w4: #2a2111;
-}
-
 :root[data-theme="riel"] {
   /* Sakura: blossom pink on a petal-white field */
   --accent: #a02750;
@@ -219,27 +267,6 @@
   --w2: #1f0b12;
   --w3: #6b2a40;
   --w4: #2c121b;
-}
-
-:root[data-theme="stealth"] {
-  --accent: #1c1c1e;
-  --on-accent: #ffffff;
-  --accent-night: #e5e5ea;
-  --on-accent-night: #000000;
-  --wb: #e1e2e5;
-  --w1: #c5c8ce;
-  --w2: #8d929a;
-  --w3: #f0f1f3;
-  --w4: #ffffff;
-}
-:root[data-theme="stealth"][data-mode="dark"] {
-  --accent: #e5e5ea;
-  --on-accent: #000000;
-  --wb: #050506;
-  --w1: #26272b;
-  --w2: #121315;
-  --w3: #34363b;
-  --w4: #1b1c1f;
 }
 
 /* ==========================================================================
@@ -416,6 +443,20 @@ p {
     radial-gradient(42% 52% at 24% 94%, var(--w4) 0%, transparent 72%),
     radial-gradient(34% 44% at 52% 50%, color-mix(in oklab, var(--w1) 55%, var(--w3)) 0%, transparent 70%);
 }
+/* Obsidian's wallpaper is a polished slab: light pooled along the top edge
+   and one broad reflection laid across it, instead of colour fields. */
+:root[data-theme="obsidian"] .wallpaper {
+  background-image:
+    linear-gradient(101deg, transparent 44%, rgb(255 255 255 / 0.75) 56%, rgb(255 255 255 / 0.3) 68%, transparent 80%),
+    radial-gradient(90% 70% at 50% -12%, #ffffff, transparent 72%),
+    linear-gradient(180deg, #f2f3f6, #dcdfe4);
+}
+:root[data-theme="obsidian"][data-mode="dark"] .wallpaper {
+  background-image:
+    linear-gradient(101deg, transparent 44%, rgb(255 255 255 / 0.055) 56%, rgb(255 255 255 / 0.018) 68%, transparent 80%),
+    radial-gradient(90% 70% at 50% -12%, rgb(255 255 255 / 0.1), transparent 72%),
+    linear-gradient(180deg, #0e0e11, #000000);
+}
 .wallpaper::after {
   content: "";
   position: absolute;
@@ -501,8 +542,10 @@ p {
   transform: scale(0.96);
 }
 .btn-primary {
-  background: var(--accent);
+  background-color: var(--accent);
+  background-image: var(--gloss);
   color: var(--on-accent);
+  box-shadow: var(--bevel);
 }
 .btn-secondary {
   background: var(--fill);

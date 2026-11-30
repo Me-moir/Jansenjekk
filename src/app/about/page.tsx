@@ -1,18 +1,24 @@
+import { getPublishedPortfolio } from "@/lib/portfolio-content";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { About } from "@/components/about/About";
-import { Footer } from "@/components/system/Footer";
+import { PublishedFooter } from "@/components/system/PublishedFooter";
 import s from "../graphite.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: "Critical systems analyst and developer, UI/UX architect, studying BS Information Systems at the University of Santo Tomas.",
-};
+  description:
+    "About Jansen Jekk Tesnado: critical systems analyst and developer, UI/UX architect and BS Information Systems (Business Analytics) student at the University of Santo Tomas in Manila.",
+  path: "/about",
+  type: "profile",
+});
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { about, email, entries, files, practiceAreas, socials } = await getPublishedPortfolio();
   return (
-    <main className={s.page} tabIndex={-1} data-page="about">
-      <About />
-      <Footer />
+    <main id="main" className={s.page} tabIndex={-1} data-page="about">
+      <About content={{ about, email, entries, files, practiceAreas, socials }} />
+      <PublishedFooter />
     </main>
   );
 }

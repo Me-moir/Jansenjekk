@@ -4,7 +4,7 @@ import { AnimateIcon } from "@animate-ui/react/icons";
 import { useRef } from "react";
 import { ChevronRight } from "@/components/animate-ui/icons/chevron-right";
 import { ExternalLink } from "@/components/animate-ui/icons/external-link";
-import { liveUrl, projects, type Project } from "@/content/projects";
+import type { PublishedWork } from "@/lib/portfolio-content";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { ensureSmoother, prefersReducedMotion } from "@/lib/smoother";
 import { SmartLink } from "../system/SmartLink";
@@ -18,7 +18,8 @@ import s from "./Showcase.module.css";
  * into the page at the bottom.
  * Each window is flown by an autopilot until the visitor takes the controls.
  */
-export function Showcase() {
+export function Showcase({ projects }: { projects: PublishedWork[] }) {
+  const previews = projects.flatMap(({ preview, name }) => preview ? [{ ...preview, name }] : []);
   const root = useRef<HTMLDivElement>(null);
 
   // Each window starts leaning back and comes upright as its section scrolls in.
@@ -50,7 +51,9 @@ export function Showcase() {
     <div ref={root} className={s.root}>
       <section className={s.stage} aria-labelledby="work-title">
 
-        <WorkLanding />
+        {previews.length > 0 && projects.length > 0
+          ? <WorkLanding projects={previews} firstSlug={projects[0].slug} />
+          : <header className={s.work}><h1 id="work-title" className={s.name}>Work Showcase</h1></header>}
 
         <ol className={s.list}>
           {projects.map((p) => (
@@ -62,7 +65,7 @@ export function Showcase() {
   );
 }
 
-function Work({ project: p }: { project: Project }) {
+function Work({ project: p }: { project: PublishedWork }) {
   const id = `work-${p.slug}`;
   return (
     <li id={`project-${p.slug}`} className={s.work} aria-labelledby={id}>
@@ -85,12 +88,12 @@ function Work({ project: p }: { project: Project }) {
                 <ChevronRight size={16} strokeWidth={2.2} />
               </SmartLink>
             </AnimateIcon>
-            <AnimateIcon asChild animateOnHover>
-              <a href={liveUrl(p)} target="_blank" rel="noreferrer" className="btn btn-secondary">
+            {p.visitUrl && <AnimateIcon asChild animateOnHover>
+              <a href={p.visitUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
                 Visit site<span className="visually-hidden"> of {p.name} (opens in a new tab)</span>
                 <ExternalLink size={15} strokeWidth={2} />
               </a>
-            </AnimateIcon>
+            </AnimateIcon>}
           </div>
         </div>
 
@@ -114,9 +117,9 @@ function Work({ project: p }: { project: Project }) {
         </dl>
       </div>
 
-      <div className={s.tilt}>
-        <TourBrowser active={p.slug} solo />
-      </div>
+      {p.preview && <div className={s.tilt}>
+        <TourBrowser active={p.preview.slug} solo />
+      </div>}
     </li>
   );
 }

@@ -17,6 +17,7 @@ import {
 import { cx } from "@/lib/hooks";
 import { ensureSmoother, prefersReducedMotion } from "@/lib/smoother";
 import { Icon } from "../system/Icon";
+import { RichTextInput } from "../system/RichTextInput";
 import { SmartLink } from "../system/SmartLink";
 import { RippleGrid } from "../work/RippleGrid";
 import s from "./Contact.module.css";
@@ -51,7 +52,7 @@ const QR_APPS: Qr[] = [
   },
 ];
 
-export function Contact() {
+export function Contact({ email, linkedin }: { email: string; linkedin: string }) {
   const root = useRef<HTMLElement>(null);
   const qrRef = useRef<HTMLDialogElement>(null);
   const copyTimer = useRef<number | null>(null);
@@ -67,8 +68,6 @@ export function Contact() {
   const [emailCopied, setEmailCopied] = useState(false);
   const [qr, setQr] = useState<Qr | null>(null);
 
-  const email = site.email;
-  const displayEmail = email ? `${email[0].toUpperCase()}${email.slice(1)}` : null;
   const { lastName, firstName, email: senderEmail, reason, message } = values;
 
   useEffect(() => {
@@ -187,6 +186,10 @@ export function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: submissionId.current, ...values }),
       });
+      if (response.status === 429) {
+        setStatus("Too many messages were sent recently. Your message is still here. Try again in a few minutes.");
+        return;
+      }
       if (!response.ok) throw new Error("Contact submission failed");
 
       submissionId.current = null;
@@ -220,16 +223,16 @@ export function Contact() {
             Send a message here, or reach out directly on any channel below.
           </p>
 
-          {displayEmail && (
+          {email && (
             <div className={s.emailRow} data-in>
               <span className={s.emailLabel}>Email:</span>
               <button
                 type="button"
                 className={s.emailCopy}
                 onClick={() => void copyEmail()}
-                aria-label={`Copy ${displayEmail} to clipboard`}
+                aria-label={`Copy ${email} to clipboard`}
               >
-                <span>{displayEmail}</span>
+                <span>{email}</span>
                 <Icon
                   name={emailCopied ? "check" : "copy"}
                   size={14}
@@ -240,15 +243,15 @@ export function Contact() {
           )}
 
           <div className={s.channels} data-in>
-            <a
-              href={site.linkedin}
+            {linkedin && <a
+              href={linkedin}
               target="_blank"
               rel="noreferrer"
               className={s.channel}
             >
               <Icon name="linkedin" size={16} />
               <span>LinkedIn</span>
-            </a>
+            </a>}
             {QR_APPS.filter((item) => item.href).map((item) => (
               <button
                 key={item.app}
@@ -371,23 +374,24 @@ export function Contact() {
             </div>
 
             <div className={s.field}>
-              <label
-                htmlFor="contact-reason"
+              <span
+                id="contact-reason-label"
                 className={s.label}
                 data-pointer="free"
+                onClick={() => document.getElementById("contact-reason")?.focus()}
               >
                 Reason
-              </label>
-              <input
+              </span>
+              <RichTextInput
                 id="contact-reason"
-                type="text"
                 value={reason}
                 maxLength={CONTACT_LIMITS.reason}
                 readOnly={pending}
-                onChange={(e) => updateField("reason", e.target.value)}
+                onChange={(val) => updateField("reason", val)}
                 onBlur={() => handleBlur("reason", reason)}
                 placeholder="Inquiry, project, or career offer"
                 required
+                aria-labelledby="contact-reason-label"
                 aria-invalid={Boolean(errors.reason)}
                 aria-describedby={
                   errors.reason ? "contact-reason-error" : undefined
@@ -402,21 +406,24 @@ export function Contact() {
             </div>
 
             <div className={s.field}>
-              <label
-                htmlFor="contact-message"
+              <span
+                id="contact-message-label"
                 className={s.label}
                 data-pointer="free"
+                onClick={() => document.getElementById("contact-message")?.focus()}
               >
                 Message <span className={s.optional}>optional</span>
-              </label>
-              <textarea
+              </span>
+              <RichTextInput
                 id="contact-message"
+                multiline
                 rows={4}
                 value={message}
                 maxLength={CONTACT_LIMITS.message}
                 readOnly={pending}
-                onChange={(e) => updateField("message", e.target.value)}
+                onChange={(val) => updateField("message", val)}
                 placeholder="Write your message..."
+                aria-labelledby="contact-message-label"
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={errors.message ? "contact-message-error" : undefined}
                 className={cx(s.textarea, errors.message && s.inputInvalid)}

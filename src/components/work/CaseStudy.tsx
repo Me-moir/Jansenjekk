@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { liveUrl, projects, type Project } from "@/content/projects";
+import type { PublishedWork } from "@/lib/portfolio-content";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { cx } from "@/lib/hooks";
 import { ensureSmoother, prefersReducedMotion } from "@/lib/smoother";
@@ -19,7 +19,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * then Overview → Challenge → Approach → What I built → Outcome, and the
  * browsable site at full width after the text.
  */
-export function CaseStudy({ project }: { project: Project }) {
+export function CaseStudy({ project, projects }: { project: PublishedWork; projects: PublishedWork[] }) {
   const root = useRef<HTMLDivElement>(null);
   const index = projects.findIndex((p) => p.slug === project.slug);
   const next = projects[(index + 1) % projects.length];
@@ -50,7 +50,7 @@ export function CaseStudy({ project }: { project: Project }) {
             All work
           </SmartLink>
           <div className={s.titleRow} data-open>
-            <AppIcon slug={project.slug} size={56} />
+            {project.preview && <AppIcon slug={project.preview.slug} size={56} />}
             <p className={cx("hud", s.kicker)}>
               Case study {pad(index + 1)} / {pad(projects.length)}
             </p>
@@ -67,22 +67,22 @@ export function CaseStudy({ project }: { project: Project }) {
             {project.summary}
           </p>
           <div className={s.actions} data-open>
-            <a className="btn btn-primary" href={liveUrl(project)} target="_blank" rel="noreferrer">
-              Visit {project.domain}
-              {project.livePath}
+            {project.visitUrl && <a className="btn btn-primary" href={project.visitUrl} target="_blank" rel="noreferrer">
+              Visit {project.hostname}
+              {project.preview?.livePath}
               <Icon name="external" size={15} />
-            </a>
-            <SmartLink href="#explore" className="btn btn-secondary">
+            </a>}
+            {project.preview && <SmartLink href="#explore" className="btn btn-secondary">
               Browse it here
               <Icon name="chevronDown" size={16} />
-            </SmartLink>
+            </SmartLink>}
           </div>
         </div>
 
-        <div className={s.heroStage} data-hero-devices data-devices-host>
+        {project.preview && <div className={s.heroStage} data-hero-devices data-devices-host>
           <div className="wallpaper" />
-          <Devices project={project} size="lg" />
-        </div>
+          <Devices project={project.preview} size="lg" />
+        </div>}
 
         <dl className={s.facts} data-open>
           <div>
@@ -172,7 +172,7 @@ export function CaseStudy({ project }: { project: Project }) {
         </div>
       </article>
 
-      <section id="explore" className={s.explore} aria-labelledby="explore-title">
+      {project.preview && <section id="explore" className={s.explore} aria-labelledby="explore-title">
         <div className={s.exploreHead}>
           <h2 id="explore-title" className={s.heading}>
             <span className={cx("hud", s.headingNo)}>{pad(6)}</span>
@@ -181,10 +181,10 @@ export function CaseStudy({ project }: { project: Project }) {
           <p className={s.exploreLede}>Switch layouts, pick a page and scroll inside the screen.</p>
         </div>
         <div data-reveal>
-          <SiteExplorer project={project} />
+          <SiteExplorer project={project.preview} />
         </div>
         <div className={s.exploreActions}>
-          <a className="btn btn-primary" href={liveUrl(project)} target="_blank" rel="noreferrer">
+          <a className="btn btn-primary" href={project.visitUrl} target="_blank" rel="noreferrer">
             Visit the live site
             <Icon name="external" size={15} />
           </a>
@@ -193,7 +193,7 @@ export function CaseStudy({ project }: { project: Project }) {
             Talk about a project
           </SmartLink>
         </div>
-      </section>
+      </section>}
 
       {next && next.slug !== project.slug && (
         <SmartLink href={`/work/${next.slug}`} className={s.next} data-devices-host>
@@ -208,7 +208,7 @@ export function CaseStudy({ project }: { project: Project }) {
             </span>
           </span>
           <div className={s.nextDevices} aria-hidden="true">
-            <Devices project={next} />
+            {next.preview && <Devices project={next.preview} />}
           </div>
         </SmartLink>
       )}
