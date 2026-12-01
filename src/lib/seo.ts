@@ -21,13 +21,16 @@ function resolveSiteUrl() {
 export const siteUrl = resolveSiteUrl();
 export const absoluteUrl = (path = "/") => new URL(path, siteUrl).toString();
 
-export const siteTitle = `${site.name}, ${site.role}`;
-export const siteDescription = `${site.name} is a ${site.role.toLowerCase()} and UI/UX architect in ${site.city}, ${site.country}, studying ${site.education.degree} (${site.education.major}) at the ${site.education.school}.`;
+/** Home page title, as it reads in search results and the browser tab. */
+/** Short name every inner page title ends with: "Work | Jansen Jekk". */
+export const titleSuffix = "Jansen Jekk";
+
+export const siteTitle = "Jansen Jekk: Engineering Gravitational Problems";
+export const siteDescription = `${site.name} (${site.legalName}) is a ${site.role.toLowerCase()} and UI/UX architect in ${site.city}, ${site.country}, studying ${site.education.degree} (${site.education.major}) at the ${site.education.school}.`;
 
 export const seoKeywords = [
   site.name,
-  "Jansen Jekk",
-  "Jekk Tesnado",
+  ...site.aliases,
   "portfolio",
   "systems analyst",
   "full-stack developer",
@@ -40,7 +43,7 @@ export const seoKeywords = [
 ];
 
 /** Same-as links that identify the person across the web. */
-export const sameAs = ([site.linkedin, site.profiles.github, site.profiles.instagram] as (string | null)[]).filter(
+export const sameAs = ([site.linkedin, site.profiles.github, site.profiles.instagram, site.profiles.crunchbase] as (string | null)[]).filter(
   (url): url is string => Boolean(url),
 );
 
@@ -69,12 +72,12 @@ export function pageMetadata({
       siteName: site.name,
       locale: "en_PH",
       url: path,
-      title: `${title} | ${site.name}`,
+      title: `${title} | ${titleSuffix}`,
       description,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${site.name}`,
+      title: `${title} | ${titleSuffix}`,
       description,
     },
   };
@@ -110,7 +113,10 @@ export const siteJsonLd = {
       "@type": "Person",
       "@id": personId,
       name: site.name,
-      alternateName: ["Jansen Jekk", site.shortName],
+      legalName: site.legalName,
+      givenName: "Jansen Jekk",
+      familyName: "Tesnado",
+      alternateName: [...site.aliases, site.shortName],
       url: absoluteUrl("/"),
       image: absoluteUrl("/profile.jpg"),
       jobTitle: site.role,
@@ -133,7 +139,9 @@ export const siteJsonLd = {
       "@type": "WebSite",
       "@id": websiteId,
       url: absoluteUrl("/"),
-      name: site.name,
+      // Google reads the site name shown above the URL from these two.
+      name: "Jansen Jekk",
+      alternateName: [site.name, site.legalName, "jansenjekk.com"],
       description: siteDescription,
       inLanguage: "en",
       author: { "@id": personId },

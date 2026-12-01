@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFrame } from "@/components/system/SiteFrame";
 import { site } from "@/content/site";
-import { jsonLd, seoKeywords, siteDescription, siteJsonLd, siteTitle, siteUrl } from "@/lib/seo";
+import { jsonLd, seoKeywords, siteDescription, siteJsonLd, siteTitle, siteUrl, titleSuffix } from "@/lib/seo";
 import { themeScript } from "@/lib/theme-script";
 
 /* Geist, Vercel's typeface: the voice of the whole site. */
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: siteTitle,
-    template: `%s | ${site.name}`,
+    template: `%s | ${titleSuffix}`,
   },
   description: siteDescription,
   applicationName: site.name,
@@ -50,7 +50,9 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    // "none" keeps Google from showing a thumbnail beside the search result.
+    // Share cards on LinkedIn, Messenger etc. still use the Open Graph image.
+    googleBot: { index: true, follow: true, "max-image-preview": "none", "max-snippet": -1, "max-video-preview": -1 },
   },
   ...(process.env.GOOGLE_SITE_VERIFICATION
     ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
