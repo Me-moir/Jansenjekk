@@ -1,7 +1,8 @@
 /* Home's two screens stacked into one: the base underneath, the hero over
    it, cut away right of the bar (--x, from the left edge, set by the script). */
 .compare {
-  --divider-ink: light-dark(var(--label-2), white);
+  /* White in either appearance: the hero it cuts is deep space either way. */
+  --divider-ink: white;
   /* How much of the hero is cut off on the right before the script
      measures: the card's inset plus 2.5% of the card */
   --cut: calc(var(--card-inset) + (100vw - 2 * var(--card-inset)) * 0.025);

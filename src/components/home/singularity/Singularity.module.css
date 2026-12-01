@@ -1,0 +1,33 @@
+/* The hero's sky: the black hole's canvas over black. The canvas is drawn
+   at its own resolution (see Singularity.tsx) and stretched to fill. */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Without WebGL2, a still of the same scene, framed the same way: wide, it
+   keeps the hole the same distance in from the right edge in screen
+   heights; tall, it fills the width from the top. */
+.sky[data-state="still"] {
+  background: #000 url("/hero/singularity-wide.webp") right center / auto 100% no-repeat;
+}
+.sky[data-state="still"] .canvas {
+  display: none;
+}
+@media (max-aspect-ratio: 105/100) {
+  .sky[data-state="still"] {
+    background-image: url("/hero/singularity-tall.webp");
+    background-position: center top;
+    background-size: 100% auto;
+  }
+}

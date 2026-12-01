@@ -332,6 +332,13 @@
   text-underline-offset: 3px;
 }
 
+.turnstile {
+  min-height: 65px;
+  /* A dark page scheme around Cloudflare's light-scheme iframe makes browsers paint
+     an opaque white backdrop behind it; a neutral scheme keeps the frame transparent. */
+  color-scheme: normal;
+}
+
 .turnstile:empty {
   display: none;
 }

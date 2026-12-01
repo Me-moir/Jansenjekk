@@ -1,74 +1,57 @@
-/* Home's hero: your portrait as the wallpaper, with a Lock Screen's depth
-   effect. The surname is set huge behind your head, the given names and role
-   on a line above it; what you do and the two actions sit low on the left,
-   where you're looking. */
+/* Home's hero: a black hole, ray-traced live, with your name set beside it
+   like a film's title card. The copy holds the left, the hole hangs high on
+   the right with its disk sweeping down across; the foot carries who you're
+   with and the figure's caption. It's deep space, so it's night in either
+   appearance. */
 
 .hero {
-  --accent-hot: var(--accent);
-  --guide: var(--accent-hot);
-  --guide-ink: var(--on-accent);
-  --ink: var(--label);
-  --ink-2: var(--label-2);
-  --name-opacity: 68%;
-  --shine-ink: color-mix(in srgb, var(--ink) 75%, var(--accent));
-  --stage-1: #ffffff;
-  --stage-2: #f7f8fb;
-  --stage-3: #edf0f5;
-  --stage-4: #e4e8f0;
-  --gel: 12%;
-  --subject-tone: none;
-
-  /* The type's resting width (the entrance drafts it in narrower) */
-  --wdth: 100;
+  color-scheme: dark;
+  --accent: var(--accent-night);
+  --on-accent: var(--on-accent-night);
+  --accent-hot: color-mix(in srgb, var(--accent) 60%, white);
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.64);
+  --label-3: rgba(235, 235, 245, 0.32);
+  --ink: #f5f5f7;
+  --ink-2: rgb(235 235 245 / 0.68);
+  --ink-3: rgb(235 235 245 / 0.44);
+  --fill: rgba(120, 120, 128, 0.26);
+  --separator: rgba(84, 84, 88, 0.55);
+  --bg-elevated: #121214;
+  --glass-bg: rgba(14, 14, 17, 0.46);
+  --glass-bg-strong: rgba(28, 28, 32, 0.78);
+  --glass-rim: rgba(255, 255, 255, 0.34);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4), 0 22px 48px -18px rgba(0, 0, 0, 0.85);
+  --hud-ink: rgba(255, 255, 255, 0.6);
   --pad-x: clamp(28px, 6.5vw, 112px);
-  --title-top: clamp(104px, 13.5vh, 148px);
-  --lens-size: clamp(132px, 13vw, 210px);
-  --bp-ink: var(--accent-hot);
-  --bp-bg: color-mix(in oklab, var(--stage-4) 90%, var(--accent));
-  --bp-line: color-mix(in srgb, var(--bp-ink) 18%, transparent);
-  --bp-line-2: color-mix(in srgb, var(--bp-ink) 7%, transparent);
+  /* The instrument labels grow a touch on large screens, beside a large name */
+  --mono-s: clamp(10.5px, 0.2vw + 7.6px, 12px);
+  --mono-l: clamp(12px, 0.3vw + 7.7px, 14px);
+  /* A soft dark halo, so light words hold over the brightest smoke */
+  --halo: 0 0 18px rgb(0 0 0 / 0.55), 0 0 2px rgb(0 0 0 / 0.4);
   position: relative;
   height: 100svh;
   min-height: 620px;
   padding: var(--card-inset);
 }
-:global(:root[data-mode="dark"]) .hero {
-  --accent: var(--accent-night);
-  --on-accent: var(--on-accent-night);
-  --accent-hot: color-mix(in srgb, var(--accent) 60%, white);
-  --guide-ink: #000;
-  --hero-ink: #fff;
-  --ink: #f5f5f7;
-  --ink-2: rgba(235, 235, 245, 0.74);
-  --name-opacity: 45%;
-  --shine-ink: #fff;
-  --bp-bg: color-mix(in oklab, #151518 90%, var(--accent));
-  --label: #ffffff;
-  --label-2: rgba(235, 235, 245, 0.64);
-  --label-3: rgba(235, 235, 245, 0.3);
-  --fill: rgba(120, 120, 128, 0.26);
-  --fill-2: rgba(120, 120, 128, 0.38);
-  --separator: rgba(84, 84, 88, 0.55);
-  --bg-elevated: #1c1c1e;
-  --glass-bg: rgba(38, 38, 42, 0.52);
-  --glass-bg-strong: rgba(52, 52, 56, 0.8);
-  --glass-rim: rgba(255, 255, 255, 0.32);
-  --glass-edge: rgba(255, 255, 255, 0.08);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4), 0 22px 48px -18px rgba(0, 0, 0, 0.85);
-  --hud-ink: rgba(255, 255, 255, 0.6);
-
-  --stage-1: #2d2d31;
-  --stage-2: #222225;
-  --stage-3: #18181b;
-  --stage-4: #0e0e10;
-  --gel: 30%;
-  --subject-tone: brightness(0.93);
-}
-.lift {
-  height: 100%;
-  transform-origin: 50% 35%;
-  will-change: transform, opacity;
+/* Obsidian's materials, by night whatever the appearance: the primary
+   action is lit white glass, its hover sweep the thin spectrum. */
+:global(:root[data-theme="obsidian"]) .hero {
+  --gloss: linear-gradient(180deg, #ffffff 0%, #f3f4f6 46%, #dfe1e6 100%);
+  --bevel:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 0 0 0.5px rgb(255 255 255 / 0.45);
+  --sheen: linear-gradient(
+    112deg,
+    transparent 30%,
+    rgb(111 211 255 / 0.42) 44%,
+    rgb(255 255 255 / 0.9) 50%,
+    rgb(255 196 120 / 0.42) 56%,
+    transparent 70%
+  );
 }
 
 .card {
@@ -77,344 +60,19 @@
   border-radius: var(--card-radius);
   overflow: hidden;
   isolation: isolate;
-  background: var(--stage-4);
+  background: #000;
   box-shadow: var(--shadow-sm);
   color: var(--ink);
 }
-/* The night accent is too deep for a focus ring on the dark stage. */
-.card :focus-visible {
-  outline-color: var(--accent-hot);
-}
-/* Until the script has measured the surname and stood you in front of it,
-   the scene would show at stand-in sizes, so it waits (without a script, it
-   shows as is). */
-@media (scripting: enabled) {
-  .card:not([data-ready]) .scene,
-  .card:not([data-ready]) .copy {
-    visibility: hidden;
-  }
-}
-
-/* ---- The studio ---- */
-
-.stage {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      58% 80% at calc(var(--glow-x, 56%) + 6%) calc(var(--glow-y, 40%) + 4%),
-      color-mix(in srgb, var(--accent) var(--gel), transparent) 0%,
-      color-mix(in srgb, var(--accent) calc(var(--gel) / 3), transparent) 45%,
-      transparent 75%
-    ),
-    radial-gradient(
-      70% 85% at var(--glow-x, 56%) calc(var(--glow-y, 40%) + 12%),
-      var(--stage-1) 0%,
-      var(--stage-2) 30%,
-      var(--stage-3) 62%,
-      var(--stage-4) 100%
-    );
-}
-
-/* The drafted scene and the rendered one, each the size of the card, so the
-   entrance's scan can clip them both in step. */
-.scene {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.scene[data-scene="draft"] {
-  visibility: hidden;
-}
-
-/* The floor falls into shadow under the copy and the strip; the grain lies
-   over the type and the photo alike, so they read as one print. */
-.floor {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--stage-4) 92%, transparent) 0%,
-    color-mix(in srgb, var(--stage-4) 45%, transparent) 16%,
-    transparent 36%
-  );
-}
-.floor::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.16;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-/* ---- Your name ---- */
-
-/* The measure: the surname is centred in it, at a size that fills it. */
-.titleBox {
-  position: absolute;
-  left: var(--pad-x);
-  right: var(--pad-x);
-  top: var(--title-top);
-  display: flex;
-  justify-content: center;
-  /* Centres the surname's ink rather than its box (the script measures it). */
-  translate: var(--title-shift, 0px) 0;
-}
-
-.title {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas:
-    "given role"
-    "surname surname";
-  align-items: baseline;
-  column-gap: 24px;
-  width: max-content;
-}
-
-.surname {
-  position: relative;
-  grid-area: surname;
-  font-size: var(--surname-size, clamp(4rem, 22vw, 7rem));
-  font-weight: 820;
-  line-height: 0.86;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-}
-
-/* The given names, set flush with the surname's first stem */
-.given {
-  position: relative;
-  grid-area: given;
-  margin-left: var(--given-indent, calc(var(--surname-size, 96px) * 0.02));
-  margin-bottom: calc(var(--surname-size, 96px) * 0.035);
-  font-size: clamp(22px, calc(var(--surname-size, 96px) * 0.15), 60px);
-  font-weight: 720;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-
-.word {
-  position: relative;
-  display: inline-block;
-}
-/* Spacing trails each word (not leads it), so wrapped lines start flush. */
-.word:not(:last-child) {
-  margin-right: 0.24em;
-}
-.char {
-  display: inline-block;
-  font-variation-settings: "wdth" var(--wi, var(--wdth));
-}
-.hero[data-measuring] .char {
-  --wi: var(--wdth) !important;
-}
-.hero[data-measuring] .title,
-.hero[data-measuring] .subject {
-  translate: none !important;
-}
-/* Zero-size markers: one on the baseline, and one an x-height tall */
-.anchor,
-.xProbe {
-  display: inline-block;
-  width: 0;
-  vertical-align: baseline;
-}
-.anchor {
-  height: 0;
-}
-.xProbe {
-  height: 1ex;
-}
-
-.role {
-  font-size: var(--fs-subhead);
-  font-weight: 560;
-  letter-spacing: -0.008em;
-  color: var(--label-2);
-}
-/* On the masthead line, set flush with the surname's last letter */
-.roleMast {
-  grid-area: role;
-  justify-self: end;
-  margin-right: var(--role-indent, calc(var(--surname-size, 96px) * 0.012));
-  white-space: nowrap;
-}
-
-/* Shiny text: the name sits a touch dimmed and one band of light sweeps
-   across it. Each glyph paints its slice of a single gradient laid over the
-   whole name (the script sets --shine-w and --shine-x), and is padded out so
-   overhanging ink (the O, the T) isn't clipped to its box. */
-@property --shine {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: -1.6;
-}
-.solid {
-  --shine-w: 1000px;
-  animation: shine 5s linear 2.4s infinite;
-}
-.solid .char {
-  --pad: 0.18em;
-  padding: var(--pad);
-  margin: calc(var(--pad) * -1);
-  -webkit-text-fill-color: color-mix(in srgb, currentColor var(--name-opacity), transparent);
-  background-image: linear-gradient(
-    120deg,
-    transparent 30%,
-    color-mix(in srgb, var(--shine-ink) 85%, transparent) 43%,
-    var(--shine-ink) 47%,
-    var(--shine-ink) 53%,
-    color-mix(in srgb, var(--shine-ink) 85%, transparent) 57%,
-    transparent 70%
-  );
-  background-repeat: no-repeat;
-  background-size: calc(var(--shine-w) * 2) 100%;
-  background-position: calc(var(--shine) * var(--shine-w) - var(--shine-x, 0px)) 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-@keyframes shine {
-  from {
-    --shine: -1.6;
-  }
-  to {
-    --shine: 0.6;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .solid {
-    animation: none;
-  }
-}
-
-/* ---- Obsidian: a polished black-glass stage, the name in liquid chrome ----
-   The chrome is one gradient per glyph: sky above a hard horizon through
-   the middle of the caps (caps span 20.5% to 78.7% of a glyph's box), the
-   ground's reflection below it, a bounce of light at the baseline. Every
-   nine seconds a glint crosses the name, and only its edges split into a
-   spectrum. By day the same type is black chrome on platinum. */
-:global(:root[data-theme="obsidian"]) .hero {
-  --stage-1: #ffffff;
-  --stage-2: #f5f6f8;
-  --stage-3: #eceef2;
-  --stage-4: #e2e5ea;
-  --reflection: rgb(255 255 255 / 0.8);
-  --overhead: #ffffff;
-  --rim: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.3) 24%, rgb(11 11 13 / 0.05) 60%, rgb(11 11 13 / 0.1));
-  --chrome: linear-gradient(
-    180deg,
-    #6b6f78 19%,
-    #3d4047 23%,
-    #2b2d33 31%,
-    #0e0f11 47%,
-    #b9bdc5 50%,
-    #70747d 52.5%,
-    #2a2c32 61%,
-    #0b0b0d 72%,
-    #34373d 79%,
-    #17181b 84%
-  );
-  --glint: linear-gradient(
-    115deg,
-    transparent 42%,
-    rgb(255 255 255 / 0.06) 47%,
-    rgb(130 100 255 / 0.3) 48.6%,
-    rgb(40 170 240 / 0.42) 49.1%,
-    rgb(255 255 255 / 0.88) 49.7%,
-    rgb(255 255 255 / 0.88) 50.3%,
-    rgb(250 170 60 / 0.42) 50.9%,
-    rgb(240 80 130 / 0.3) 51.4%,
-    rgb(255 255 255 / 0.06) 53%,
-    transparent 58%
-  );
-  /* What the chrome reflects besides the sky: soft lighter shapes, wide
-     across the name (black chrome only shows light) */
-  --env: linear-gradient(
-    97deg,
-    transparent 6%,
-    rgb(255 255 255 / 0.1) 17%,
-    transparent 29%,
-    transparent 57%,
-    rgb(255 255 255 / 0.08) 70%,
-    transparent 85%
-  );
-  --cta-lift: 0 12px 26px -12px rgb(0 0 0 / 0.55);
-}
-:global(:root[data-theme="obsidian"][data-mode="dark"]) .hero {
-  --stage-1: #17171b;
-  --stage-2: #0d0d10;
-  --stage-3: #060607;
-  --stage-4: #000000;
-  --reflection: rgb(255 255 255 / 0.06);
-  --overhead: rgb(255 255 255 / 0.09);
-  --rim: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.05) 28%, transparent 60%, rgb(255 255 255 / 0.05));
-  --chrome: linear-gradient(
-    180deg,
-    #c3c6cc 19%,
-    #ffffff 25%,
-    #d6d9de 38%,
-    #8a8e97 48.5%,
-    #2c2e33 50%,
-    #575b63 52.5%,
-    #a5a9b1 62%,
-    #e2e4e8 72%,
-    #ffffff 77%,
-    #989ca4 83%
-  );
-  --glint: linear-gradient(
-    115deg,
-    transparent 42%,
-    rgb(255 255 255 / 0.08) 47%,
-    rgb(160 140 255 / 0.32) 48.6%,
-    rgb(110 205 255 / 0.45) 49.1%,
-    rgb(255 255 255 / 0.95) 49.6%,
-    rgb(255 255 255 / 0.95) 50.4%,
-    rgb(255 205 120 / 0.45) 50.9%,
-    rgb(255 120 160 / 0.32) 51.4%,
-    rgb(255 255 255 / 0.08) 53%,
-    transparent 58%
-  );
-  /* Dark shapes the chrome reflects besides the sky, wide across the name */
-  --env: linear-gradient(
-    97deg,
-    transparent 6%,
-    rgb(0 0 0 / 0.2) 17%,
-    transparent 29%,
-    transparent 57%,
-    rgb(0 0 0 / 0.14) 70%,
-    transparent 85%
-  );
-  --cta-lift: 0 10px 28px -10px rgb(255 255 255 / 0.3);
-}
-
-/* The slab: light pooled along the top edge and one broad reflection laid
-   across the glass, the way a softbox shows in polished stone. */
-:global(:root[data-theme="obsidian"]) .stage {
-  background:
-    linear-gradient(
-      101deg,
-      transparent 49%,
-      var(--reflection) 49.4%,
-      color-mix(in srgb, var(--reflection) 55%, transparent) 58%,
-      color-mix(in srgb, var(--reflection) 18%, transparent) 70%,
-      transparent 82%
-    ),
-    radial-gradient(80% 60% at 50% -10%, var(--overhead), transparent 70%),
-    linear-gradient(180deg, var(--stage-2), var(--stage-4) 78%);
-}
-/* A bevelled rim round the card, brightest along the top edge */
-:global(:root[data-theme="obsidian"]) .card::after {
+/* A hairline rim round the card, brightest along its top edge */
+.card::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 6;
   padding: 1px;
   border-radius: inherit;
-  background: var(--rim);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 28%, transparent 62%, rgb(255 255 255 / 0.05));
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -422,148 +80,123 @@
   mask-composite: exclude;
   pointer-events: none;
 }
+.card :focus-visible {
+  outline-color: var(--accent-hot);
+}
 
-:global(:root[data-theme="obsidian"]) .solid {
-  animation: glint 9s cubic-bezier(0.55, 0, 0.25, 1) 2.4s infinite;
-}
-:global(:root[data-theme="obsidian"]) .solid .char {
-  -webkit-text-fill-color: transparent;
-  background-image: var(--glint), var(--env), var(--chrome);
-  background-size:
-    calc(var(--shine-w) * 2) 100%,
-    var(--shine-w) 100%,
-    100% 100%;
-  background-position:
-    calc(var(--shine) * var(--shine-w) - var(--shine-x, 0px)) 0,
-    calc(var(--shine-x, 0px) * -1) 0,
-    0 0;
-}
-@keyframes glint {
-  0% {
-    --shine: -1.6;
-  }
-  32%,
-  100% {
-    --shine: 0.6;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :global(:root[data-theme="obsidian"]) .solid {
-    animation: none;
+/* Until the arrival begins, everything that arrives waits unseen (without a
+   script, it all simply shows). */
+@media (scripting: enabled) {
+  .card:not([data-entered]) :is([data-enter], [data-char]) {
+    opacity: 0;
   }
 }
 
-:global(:root[data-theme="obsidian"]) .cta:not(.secondary) {
-  --cta-hover-shadow: var(--bevel), var(--cta-lift);
-}
-
-/* The outline drafted in for the entrance */
-.ghost .char {
-  color: transparent;
-  -webkit-text-stroke: max(1px, 0.011em) color-mix(in srgb, var(--ink) 80%, transparent);
-}
-.ghost .roleMast {
-  visibility: hidden;
-}
-
-/* ---- You ---- */
-
-.subject {
+/* The dark the copy sits in: deepest behind the words, and along the foot */
+.veil {
   position: absolute;
-  left: var(--subject-x, 30%);
-  top: var(--subject-y, 6%);
-  width: var(--subject-w, auto);
-  min-width: 0;
-  height: var(--subject-h, 118%);
-  aspect-ratio: var(--portrait-ratio);
-  -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade-from, 100%), transparent var(--fade-to, 100%));
-  mask-image: linear-gradient(to bottom, #000 var(--fade-from, 100%), transparent var(--fade-to, 100%));
-  user-select: none;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 78% at 13% 50%, rgb(0 0 0 / 0.66), rgb(0 0 0 / 0.28) 52%, transparent 76%),
+    linear-gradient(to top, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.22) 20%, transparent 32%);
 }
-.photo {
+
+/* ---- The copy ---- */
+
+.copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad-x);
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: min(50%, 720px);
+  padding: clamp(96px, 13vh, 136px) 0 clamp(128px, 19vh, 184px);
+}
+
+/* Your name: thin capitals, spaced wide, the way a film sets its title.
+   Each letter is its own box so they can track in. */
+.name {
+  margin: 0 0 clamp(16px, 2.4vh, 24px) -0.07em;
+  font-size: clamp(40px, min(6.1vw, 11.5vh), 118px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  color: #fff;
+}
+.char {
+  display: inline-block;
+}
+
+/* The boot screen's light, passing through the name every so often, with
+   a faint prism lens flare (see ../system/flare). Its light adds to the
+   scene beneath, so the black it is drawn on shows nothing. */
+.flare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: block;
   width: 100%;
   height: 100%;
-  filter: var(--subject-tone);
-  -webkit-user-drag: none;
-}
-/* The line art: a mask, so it takes whatever ink it's given */
-.lines {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--ink) 72%, transparent);
-  -webkit-mask: var(--lines) center / 100% 100% no-repeat;
-  mask: var(--lines) center / 100% 100% no-repeat;
-}
-
-/* ---- Your tagline, and what to do next ---- */
-
-.copy {
-  --avatar-size: clamp(24px, 1.9vw, 30px);
-  position: absolute;
-  z-index: 3;
-  left: var(--pad-x);
-  right: var(--pad-x);
-  bottom: clamp(88px, 12vh, 124px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: minmax(calc(2 * var(--avatar-size) + 8px), auto) auto;
-  column-gap: 20px;
-  justify-items: start;
-  color: var(--ink);
   pointer-events: none;
+  mix-blend-mode: plus-lighter;
 }
 
-/* Your words, quoted: a step down from your name, line by line */
-/* Your words on the left with the two actions under them; the avatars
-   stack on the right. */
-.tagline {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: end;
-  font-size: clamp(22px, min(2.7vw, 4.6vh), 46px);
-  font-weight: 740;
-  line-height: 1.5;
-  letter-spacing: -0.035em;
-}
-.tagLine {
-  display: block;
+/* What you do, decoding into each of your roles in turn */
+.role {
+  min-height: 1.4em;
+  font-family: var(--font-mono);
+  font-size: var(--mono-l);
+  font-weight: 450;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
   white-space: nowrap;
+  color: var(--ink-2);
+  text-shadow: var(--halo);
 }
-/* The opening mark hangs in the margin, so the words sit flush. */
+
+/* Your words, quoted, on one line, the opening mark hung in the margin */
+.tagline {
+  position: relative;
+  margin-top: clamp(28px, 4.6vh, 44px);
+  white-space: nowrap;
+  font-size: clamp(20px, min(1.95vw, 3.4vh), 31px);
+  font-weight: 300;
+  line-height: 1.34;
+  letter-spacing: -0.018em;
+  color: rgb(255 255 255 / 0.9);
+  text-shadow: var(--halo);
+}
 .hang {
   position: absolute;
   top: 0;
   right: 100%;
-  margin-right: 0.04em;
+  margin-right: 0.06em;
 }
-/* The outline drafted in for the entrance: the tagline only */
-.copy[data-copy="ghost"] .char {
-  color: transparent;
-  -webkit-text-stroke: max(1px, 0.014em) color-mix(in srgb, var(--ink) 80%, transparent);
-}
-.copy[data-copy="ghost"] .role,
-.copy[data-copy="ghost"] .actions {
-  visibility: hidden;
+.word {
+  display: inline;
 }
 
 .actions {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: start;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
-  margin-top: clamp(22px, 3.6vh, 32px);
+  margin-top: clamp(26px, 4.6vh, 44px);
 }
 .cta {
   --cta-hover-bg: color-mix(in srgb, var(--accent) 94%, var(--on-accent));
-  --cta-hover-shadow: var(--bevel), 0 8px 20px -7px color-mix(in srgb, var(--accent) 62%, transparent);
+  --cta-hover-shadow: var(--bevel), 0 10px 28px -10px rgb(255 255 255 / 0.32);
   --cta-sheen: var(--sheen, linear-gradient(112deg, transparent 25%, rgb(255 255 255 / 0.24) 50%, transparent 75%));
   position: relative;
   overflow: clip;
-  pointer-events: auto;
   transition:
     transform 0.38s var(--ease-out),
     background-color 0.28s var(--ease-out),
@@ -572,17 +205,15 @@
 .secondary {
   --cta-hover-bg: var(--glass-bg-strong);
   --cta-hover-shadow: inset 0 0 0 0.5px var(--glass-rim), var(--shadow-md);
-  --cta-sheen: linear-gradient(112deg, transparent 25%, rgb(255 255 255 / 0.24) 50%, transparent 75%);
+  --cta-sheen: linear-gradient(112deg, transparent 25%, rgb(255 255 255 / 0.2) 50%, transparent 75%);
   color: var(--label);
 }
-
 @media (hover: hover) {
   .cta:is(:hover, :focus-visible) {
     background-color: var(--cta-hover-bg);
     box-shadow: var(--cta-hover-shadow);
   }
 }
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .cta:is(:hover, :focus-visible):not(:active) {
     transform: translateY(-3px);
@@ -597,7 +228,6 @@
     pointer-events: none;
   }
 }
-
 @keyframes cta-sheen {
   from {
     transform: translateX(-100%);
@@ -607,36 +237,55 @@
   }
 }
 
-.avatarGroups {
-  position: relative;
-  grid-area: 1 / 2 / 3 / 3;
-  place-self: end;
-  display: grid;
-  gap: 28px;
-  margin: 0;
-  isolation: isolate;
+/* ---- The foot: who you're with, and the figure's caption ---- */
+
+.foot {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  bottom: clamp(26px, 4.8vh, 48px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  pointer-events: none;
+}
+.foot > * {
   pointer-events: auto;
 }
-/* Each group: its label over its avatars, flush right */
-.avatarRow {
+
+.avatarGroups {
+  --avatar-size: clamp(26px, 1.9vw, 30px);
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: flex-end;
-  gap: 7px;
+  gap: clamp(24px, 3.2vw, 48px);
+  margin: 0;
+  isolation: isolate;
 }
-/* Set like the role on the masthead line */
+.avatarRow {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+/* Labelled like the kicker */
 .avatarRow dt {
-  font-size: var(--fs-footnote);
-  font-weight: 560;
-  letter-spacing: -0.008em;
-  color: var(--label-2);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 .avatarStack {
   display: flex;
+  align-items: center;
   margin: 0;
 }
-/* Avatars: plain discs in the hero's own palette, each ringed in the
-   stage colour so overlapping ones read as cut out of each other. */
+/* Avatars: plain discs, each ringed in black so overlapping ones read as
+   cut out of each other. */
 .avatar {
   position: relative;
   z-index: 0;
@@ -654,8 +303,8 @@
   place-items: center;
   overflow: hidden;
   border-radius: inherit;
-  background: var(--stage-2);
-  box-shadow: 0 0 0 2px var(--stage-4);
+  background: #1b1c20;
+  box-shadow: 0 0 0 2px #000;
   color: var(--ink);
   font-size: calc(var(--avatar-size) * 0.26);
   font-weight: 650;
@@ -673,11 +322,12 @@
 /* The rest of the following, as a plain count */
 .avatarCount {
   align-self: center;
-  margin-left: 8px;
+  margin-left: 10px;
   color: var(--ink-2);
-  font-size: var(--fs-caption);
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -700,7 +350,7 @@
   transform: scale(1.12);
 }
 .avatar:focus-visible .avatarDisc {
-  box-shadow: 0 0 0 2px var(--stage-4), 0 0 0 4px var(--accent);
+  box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--accent);
 }
 
 /* The tooltip, after Aceternity's animated tooltip: a black card centred
@@ -715,8 +365,8 @@
   gap: 2px;
   padding: 8px 16px;
   border-radius: 6px;
-  background: light-dark(var(--bg-elevated), #000);
-  box-shadow: var(--shadow-md);
+  background: #000;
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14), var(--shadow-md);
   text-align: center;
   white-space: nowrap;
   opacity: 0;
@@ -761,6 +411,7 @@
   opacity: 1;
   transform: translateX(calc(-50% + var(--tilt, 0) * 14px)) translateY(0) scale(1) rotate(calc(var(--tilt, 0) * 12deg));
 }
+
 @media (prefers-reduced-motion: reduce) {
   .avatarDisc,
   .avatarName {
@@ -774,404 +425,69 @@
   }
 }
 
-/* ---- Tall screens: the masthead stacks, the copy runs full width, and you
-   fade out above it ---- */
+/* ---- Tall screens: the hole whole above, the copy below it ---- */
 
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 105/100) {
   .hero {
-    --pad-x: clamp(18px, 5vw, 40px);
-    --title-top: clamp(92px, 12vh, 132px);
+    --pad-x: clamp(20px, 5.6vw, 48px);
+    /* The foot's height, which the copy sits above */
+    --foot-h: 64px;
   }
-  .title {
-    grid-template-columns: auto;
-    grid-template-areas:
-      "given"
-      "surname";
-  }
-  /* No room for the role on the masthead line, and above the tagline it
-     would echo it: the second screen's overview carries it instead. */
-  .roleMast {
-    display: none;
+  .veil {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.7) 34%, rgb(0 0 0 / 0.2) 50%, transparent 58%);
   }
   .copy {
+    top: auto;
     right: var(--pad-x);
-    bottom: clamp(76px, 10vh, 100px);
+    bottom: calc(clamp(26px, 4.8vh, 48px) + var(--foot-h, 64px) + clamp(28px, 4.4vh, 44px));
+    width: auto;
+    justify-content: flex-end;
+    padding: 0;
   }
+  .name {
+    font-size: clamp(30px, 9.2vw, 76px);
+    letter-spacing: 0.12em;
+  }
+  /* Sized to keep the sentence on one line across the width */
   .tagline {
-    font-size: clamp(24px, 6.4vw, 44px);
-  }
-  /* Narrow phones: a line may wrap rather than overrun. */
-  .tagLine {
-    white-space: normal;
+    font-size: min(28px, 3.7vw);
   }
 }
 
-/* Narrow screens: stack tagline full-width above actions and a compact avatar bar. */
+/* Phones: one line won't fit at a size you can read, so the tagline
+   breaks into two even lines; the caption gives way, the actions share
+   the width */
 @media (max-width: 600px) {
   .hero {
     min-height: 640px;
   }
-  .copy {
-    --avatar-size: 24px;
-    bottom: clamp(28px, 4.8vh, 48px);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    column-gap: 0;
+  .role {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
   }
   .tagline {
-    font-size: clamp(24px, 7.2vw, 34px);
-    line-height: 1.44;
-  }
-  .tagLine {
+    margin-top: 22px;
+    font-size: clamp(19px, 5.2vw, 24px);
     white-space: normal;
+    text-wrap: balance;
   }
+  /* Clear of the flip word's width meter, which hangs below its box here */
   .actions {
     width: 100%;
     gap: 8px 10px;
-    margin-top: 18px;
+    margin-top: 34px;
   }
   .cta {
-    height: 42px;
-    padding: 0 16px;
+    flex: 1 1 0;
+    height: 44px;
+    padding: 0 14px;
     font-size: var(--fs-footnote);
   }
   .avatarGroups {
-    grid-area: 3 / 1 / 4 / 2;
-    place-self: stretch;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px 16px;
-    width: 100%;
-    margin: 20px 0 0;
-  }
-  .avatarRow {
-    gap: 6px;
-  }
-  .avatarRow:first-child {
-    align-items: flex-start;
+    --avatar-size: 24px;
+    gap: 22px;
   }
   .avatarRow dt {
-    font-size: var(--fs-caption);
-  }
-}
-
-/* ---- Entrance: construction lines and the render scan ---- */
-
-.guides {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-.guide {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: color-mix(in srgb, var(--accent-hot) 62%, transparent);
-  opacity: 0;
-  transform-origin: 0 50%;
-}
-/* The surname's margin line */
-.axis {
-  position: absolute;
-  width: 1px;
-  background: color-mix(in srgb, var(--accent-hot) 45%, transparent);
-  opacity: 0;
-  transform-origin: 50% 0;
-}
-
-.scan {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 100%;
-  height: 2px;
-  margin-top: -1px;
-  opacity: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--accent-hot) 10%, var(--accent-hot) 90%, transparent);
-  box-shadow: 0 0 24px 3px color-mix(in srgb, var(--accent-hot) 50%, transparent);
-}
-.scan::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 120px;
-  background: linear-gradient(to top, color-mix(in srgb, var(--accent-hot) 14%, transparent), transparent);
-}
-
-/* ---- The blueprint (only visible through the lens) ---- */
-
-.blueprint {
-  position: absolute;
-  inset: 0;
-  color: var(--bp-ink);
-}
-.grid {
-  position: absolute;
-  inset: 0;
-  background-color: var(--bp-bg);
-  background-image:
-    linear-gradient(var(--bp-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bp-line) 1px, transparent 1px),
-    linear-gradient(var(--bp-line-2) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bp-line-2) 1px, transparent 1px);
-  background-size:
-    80px 80px,
-    80px 80px,
-    16px 16px,
-    16px 16px;
-}
-
-/* The name, drafted: outlined glyphs in their boxes, with its guides */
-.draft {
-  color: var(--bp-ink);
-}
-.draft .surname {
-  outline: 1.5px solid var(--bp-ink);
-}
-.draft .char {
-  color: transparent;
-  -webkit-text-stroke: max(1px, 0.005em) var(--bp-ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bp-ink) 28%, transparent);
-}
-.draft .given .char {
-  -webkit-text-stroke-width: 0.7px;
-}
-.blueprint .tagline .char {
-  color: transparent;
-  -webkit-text-stroke: max(1px, 0.008em) var(--bp-ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bp-ink) 28%, transparent);
-}
-.blueprint .tagline {
-  outline: 1px solid color-mix(in srgb, var(--bp-ink) 55%, transparent);
-  outline-offset: 6px;
-}
-.blueprint .role {
-  color: transparent;
-  -webkit-text-stroke: 0.6px var(--bp-ink);
-  outline: 1px solid color-mix(in srgb, var(--bp-ink) 55%, transparent);
-  outline-offset: 5px;
-  border-radius: 1px;
-}
-
-.capGuide,
-.xGuide,
-.baseGuide {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  vertical-align: baseline;
-}
-.baseGuide {
-  height: 0;
-}
-.xGuide {
-  height: 1ex;
-}
-.capGuide {
-  height: 0.7em;
-}
-.capGuide::before,
-.xGuide::before,
-.baseGuide::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -300vw;
-  width: 600vw;
-  height: 1px;
-  background: var(--guide);
-  opacity: 0.7;
-}
-.capGuide::after,
-.xGuide::after,
-.baseGuide::after {
-  content: attr(data-label);
-  position: absolute;
-  top: 4px;
-  left: 14px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--guide);
-  color: var(--guide-ink);
-  font-size: 11px;
-  font-weight: 600;
-  font-variation-settings: normal;
-  letter-spacing: 0;
-  white-space: nowrap;
-  -webkit-text-stroke: 0;
-}
-
-.handle {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid var(--bp-ink);
-  background: var(--bp-bg);
-}
-.handle[data-corner="tl"] {
-  left: -5px;
-  top: -5px;
-}
-.handle[data-corner="tr"] {
-  right: -5px;
-  top: -5px;
-}
-.handle[data-corner="bl"] {
-  left: -5px;
-  bottom: -5px;
-}
-.handle[data-corner="br"] {
-  right: -5px;
-  bottom: -5px;
-}
-.dims,
-.spec,
-.subjectSpec {
-  position: absolute;
-  padding: 3px 8px;
-  border-radius: 5px;
-  white-space: pre;
-  -webkit-text-stroke: 0;
-}
-.dims {
-  left: 50%;
-  top: calc(100% + 10px);
-  transform: translateX(-50%);
-  background: var(--bp-ink);
-  color: var(--guide-ink);
-}
-.spec {
-  right: 0;
-  top: calc(100% + 10px);
-  border: 1px dashed var(--bp-ink);
-  color: var(--bp-ink);
-}
-
-/* You, as line art in your layout box */
-.subject[data-subject="schematic"] {
-  outline: 1px dashed color-mix(in srgb, var(--bp-ink) 50%, transparent);
-  outline-offset: -1px;
-}
-.subject[data-subject="schematic"] .lines {
-  background: var(--bp-ink);
-}
-.subjectSpec {
-  left: 10px;
-  bottom: 10px;
-  border: 1px dashed var(--bp-ink);
-  color: var(--bp-ink);
-}
-
-/* Buttons as wireframes: same boxes, no paint */
-.wire {
-  background: transparent;
-  color: transparent;
-  -webkit-text-stroke: 0.6px var(--bp-ink);
-  outline: 1px dashed var(--bp-ink);
-  outline-offset: -1px;
-}
-.wire svg {
-  color: var(--bp-ink);
-}
-
-/* ---- The lens: appears under the pointer, on screens that have one ---- */
-
-.lens {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 4;
-  width: var(--lens-size);
-  height: var(--lens-size);
-  pointer-events: none;
-  will-change: transform;
-}
-.pop {
-  width: 100%;
-  height: 100%;
-}
-.lensBody {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  overflow: hidden;
-  will-change: transform;
-  box-shadow:
-    0 26px 50px -18px rgba(0, 0, 0, 0.7),
-    0 4px 12px rgba(0, 0, 0, 0.3);
-}
-.lensCounter {
-  position: absolute;
-  inset: 0;
-}
-.lensInner {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--card-w, 100vw);
-  height: var(--card-h, 100vh);
-  transform-origin: 0 0;
-}
-.rim {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background:
-    radial-gradient(90% 60% at 32% 10%, rgba(255, 255, 255, 0.3), transparent 48%),
-    radial-gradient(60% 36% at 66% 96%, rgba(255, 255, 255, 0.14), transparent 60%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    inset 0 2px 1px rgba(255, 255, 255, 0.75),
-    inset 0 -12px 24px -10px rgba(0, 0, 0, 0.4),
-    inset 0 14px 26px -12px rgba(255, 255, 255, 0.45),
-    inset 0 0 34px rgba(255, 255, 255, 0.1);
-}
-
-/* A scope reticle: crosshairs with a clear centre and mil ticks */
-.reticle {
-  --c: color-mix(in srgb, var(--bp-ink) 80%, transparent);
-  --gap: 13%;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, var(--c) 0 calc(50% - var(--gap)), transparent 0 calc(50% + var(--gap)), var(--c) 0) center / 100% 1px no-repeat,
-    linear-gradient(180deg, var(--c) 0 calc(50% - var(--gap)), transparent 0 calc(50% + var(--gap)), var(--c) 0) center / 1px 100% no-repeat,
-    repeating-linear-gradient(90deg, var(--c) 0 1px, transparent 1px 9%) center / 100% 7px no-repeat,
-    repeating-linear-gradient(180deg, var(--c) 0 1px, transparent 1px 9%) center / 7px 100% no-repeat,
-    radial-gradient(circle, var(--c) 0 1.5px, transparent 2px) center / 100% 100% no-repeat;
-  -webkit-mask-image: radial-gradient(circle, #000 0 58%, transparent 72%);
-  mask-image: radial-gradient(circle, #000 0 58%, transparent 72%);
-}
-
-.lensReadout {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 12px);
-  transform: translateX(-50%);
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--label-2);
-  white-space: pre;
-  box-shadow: inset 0 0 0 0.5px var(--glass-edge);
-}
-
-/* Touch screens have nothing to follow, so no lens. */
-@media (pointer: coarse) {
-  .lens {
-    display: none;
+    font-size: 9.5px;
   }
 }

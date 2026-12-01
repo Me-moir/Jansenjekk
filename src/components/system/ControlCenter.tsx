@@ -64,7 +64,7 @@ export function ControlCenter({
     () => false,
   );
   const [open, setOpen] = useState(false);
-  const { mode, theme, pointer } = usePrefs();
+  const { mode, theme, cursor, pointer } = usePrefs();
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)", false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -161,17 +161,31 @@ export function ControlCenter({
                     </button>
                   ))}
                 </div>
-                <p className={s.themeNote}>{THEMES.find((t) => t.id === theme)?.note}</p>
               </div>
 
               {finePointer && (
-                <div className={cx(s.group, s.row)}>
-                  <div>
-                    <p className={s.rowTitle}>Magnetic pointer</p>
-                    <p className={s.rowHint}>Snaps onto buttons as you move</p>
+                <>
+                  <div className={cx(s.group, s.row)}>
+                    <div>
+                      <p className={s.rowTitle}>Custom cursor</p>
+                      <p className={s.rowHint}>Use the site’s cursor instead of the browser’s</p>
+                    </div>
+                    <Switch checked={cursor} onChange={prefs.setCursor} label="Custom cursor" />
                   </div>
-                  <Switch checked={pointer} onChange={prefs.setPointer} label="Magnetic pointer" />
-                </div>
+
+                  <div className={cx(s.group, s.row, !cursor && s.rowDisabled)}>
+                    <div>
+                      <p className={s.rowTitle}>Magnetic pointer</p>
+                      <p className={s.rowHint}>Snaps onto buttons as you move</p>
+                    </div>
+                    <Switch
+                      checked={cursor && pointer}
+                      onChange={prefs.setPointer}
+                      disabled={!cursor}
+                      label="Magnetic pointer"
+                    />
+                  </div>
+                </>
               )}
             </div>
           </>,

@@ -9,11 +9,13 @@ export function Switch({
   checked,
   onChange,
   label,
+  disabled,
   className,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
+  disabled?: boolean;
   className?: string;
 }) {
   return (
@@ -22,6 +24,7 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       className={cx(s.switch, className)}
       onClick={() => onChange(!checked)}
     >

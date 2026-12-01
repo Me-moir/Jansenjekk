@@ -23,7 +23,8 @@
 }
 
 .work {
-  --browser-h: clamp(460px, 72svh, 760px);
+  --content-w: 1080px;
+  --browser-h: clamp(480px, 82svh, 880px);
   display: grid;
   justify-items: center;
   gap: clamp(22px, 2.6vw, 36px);
@@ -62,7 +63,7 @@
   align-items: start;
   gap: clamp(24px, 4vw, 64px);
   width: 100%;
-  max-width: 1080px;
+  max-width: var(--content-w);
 }
 
 .story {
@@ -133,10 +134,12 @@
 
 /* The window fades into the page at the bottom. */
 .tilt {
-  --fade-height: min(42%, 320px);
+  --fade-height: min(60%, 640px);
   --shadow-lg: 0 0 #0000;
   position: relative;
   width: 100%;
+  /* Same width as the story and facts above, so the window's sides line up with them */
+  max-width: var(--content-w);
   min-width: 0;
   /* The alpha ramp is dithered to break up visible bands near black. */
   mask:
@@ -147,9 +150,11 @@
 /* ---- Smaller screens ---- */
 
 @media (max-width: 1023px) {
+  .work {
+    --content-w: 680px;
+  }
   .copy {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 680px;
   }
 }
 
@@ -159,7 +164,8 @@
     padding-right: 8px;
   }
   .id,
-  .copy {
+  .copy,
+  .tilt {
     padding: 0 10px;
   }
   .summary {

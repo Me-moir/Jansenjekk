@@ -7,10 +7,10 @@ import { prefersReducedMotion, setScrollLocked } from "@/lib/smoother";
 import { startFlare, type Flare } from "./flare";
 import s from "./BootScreen.module.css";
 
-/** Once the light has passed, the site fades up out of the dark. */
+/** Once the light has gone, the site fades up out of the dark, unhurried. */
 const FADE: KeyframeAnimationOptions = {
-  duration: 800,
-  easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+  duration: 1100,
+  easing: "cubic-bezier(0.6, 0, 0.3, 1)",
   fill: "forwards",
 };
 /** The grid goes out with the light, so the screen ends all black. */
@@ -18,26 +18,36 @@ const DIM: Pick<KeyframeAnimationOptions, "easing" | "fill"> = {
   easing: "cubic-bezier(0.45, 0, 0.55, 1)",
   fill: "forwards",
 };
-/** A beat of darkness after the light has gone, before the site appears. */
-const HOLD_MS = 120;
+/** A beat of all black after the light has gone, before the site appears. */
+const HOLD_MS = 350;
 /** The longest the dark waits for the page to finish loading. */
 const LOAD_GRACE_MS = 1200;
+
+/** What the counter says it's doing, by how far along it is */
+const STAGES = [
+  { from: 0, word: "Building..." },
+  { from: 25, word: "Unraveling..." },
+  { from: 50, word: "Vivid dreaming..." },
+  { from: 75, word: "Awakening..." },
+] as const;
+const stageAt = (percent: number) => STAGES.findLast((stage) => percent >= stage.from)?.word ?? STAGES[0].word;
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 /**
- * The boot screen: in the dark, the given names stand unseen in the middle
- * of the screen over a faint round grid, and a light passes through them
- * like a flare, catching the letters' fine lines and scattering rays from
+ * The boot screen: in the dark, over a faint round grid, a light passes
+ * slowly through the name like a flare, finding the capitals' fine lines,
+ * which run out partway as the Next.js mark's do, and scattering rays from
  * them through the dark and over the grid. It glides out past the last
- * letter and goes out with the grid, all black, and the site fades up.
+ * letter and goes out with the grid, all black for a beat, and the site
+ * fades up.
  *
  * The dark, the grid and the name are CSS, there from the first paint. The
  * light is a shader on a canvas laid over them (see ./flare), started here
  * and run off the page's thread where the browser allows, so it keeps its
  * pace while the page hydrates. This component dims the grid as the light
  * leaves, and waits for it to go and for the page to load before opening
- * onto the site; a click or a key skips it. Without WebGL2 there is no
+ * onto the site. It can't be skipped. Without WebGL2 there is no
  * light, and the screen just opens.
  */
 export function BootScreen() {
@@ -45,6 +55,8 @@ export function BootScreen() {
   const fieldRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+  const stageRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -93,20 +105,11 @@ export function BootScreen() {
       fade.finished.then(finish, () => {});
     }
 
-    const skip = () => exit({ duration: 220, easing: "ease-out", fill: "forwards" });
-
-    function onKey(event: KeyboardEvent) {
-      if (exiting) return;
-      if (event.key === "Tab") {
-        skip();
-      } else if (["Escape", "Enter", " "].includes(event.key)) {
-        event.preventDefault();
-        skip();
-      }
-    }
+    /** With reduced motion there is no intro: the site opens straight away. */
+    const open = () => exit({ duration: 220, easing: "ease-out", fill: "forwards" });
 
     if (prefersReducedMotion()) {
-      skip();
+      open();
     } else {
       const loaded =
         document.readyState === "complete"
@@ -118,7 +121,13 @@ export function BootScreen() {
       const dim = (seconds: number) => {
         motion.push(field.animate([{ opacity: 1 }, { opacity: 0 }], { ...DIM, duration: seconds * 1000 }));
       };
-      startFlare(canvas, { root: el, name, field, grid }, { leaving: dim })
+      // The counter follows the intro, a whole percent at a time
+      const progress = (share: number) => {
+        const percent = Math.round(share * 100);
+        if (countRef.current) countRef.current.textContent = `${percent}%`;
+        if (stageRef.current) stageRef.current.textContent = stageAt(percent);
+      };
+      startFlare(canvas, { root: el, name, field, grid }, { leaving: dim, progress })
         .then((started) => {
           if (disposed || exiting) {
             started.dispose();
@@ -132,8 +141,6 @@ export function BootScreen() {
         .then(fadeOut, fadeOut);
     }
 
-    el.addEventListener("pointerdown", skip, { signal: listeners.signal });
-    window.addEventListener("keydown", onKey, { signal: listeners.signal });
     return () => {
       disposed = true;
       listeners.abort();
@@ -155,6 +162,13 @@ export function BootScreen() {
       </div>
       <span ref={nameRef} className={s.name}>
         {givenNames}
+      </span>
+      {/* How far through the intro it is */}
+      <span className={s.count}>
+        <span ref={stageRef}>{STAGES[0].word}</span>
+        <span ref={countRef} className={s.percent}>
+          0%
+        </span>
       </span>
     </div>
   );

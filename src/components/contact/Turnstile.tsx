@@ -8,6 +8,7 @@ type TurnstileOptions = {
   action?: string;
   theme?: "light" | "dark" | "auto";
   appearance?: "always" | "execute" | "interaction-only";
+  size?: "normal" | "flexible" | "compact";
   callback?: (token: string) => void;
   "expired-callback"?: () => void;
   "error-callback"?: () => void;
@@ -30,7 +31,7 @@ export type TurnstileHandle = { reset: () => void };
 
 /**
  * Cloudflare Turnstile, rendered explicitly so it can be reset after each submit
- * (tokens are single-use). It stays invisible unless Cloudflare needs an interaction.
+ * (tokens are single-use). Always shown, full width of the form.
  */
 export function Turnstile({
   ref,
@@ -55,7 +56,8 @@ export function Turnstile({
       sitekey: TURNSTILE_SITE_KEY,
       action: TURNSTILE_ACTION,
       theme: document.documentElement.dataset.mode === "dark" ? "dark" : "light",
-      appearance: "interaction-only",
+      appearance: "always",
+      size: "flexible",
       callback: (token) => onTokenRef.current(token),
       "expired-callback": () => onTokenRef.current(null),
       "error-callback": () => onTokenRef.current(null),
@@ -69,13 +71,26 @@ export function Turnstile({
     },
   }));
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Turnstile fixes its theme at render time, so redraw it when the site's mode flips.
+    const root = document.documentElement;
+    let mode = root.dataset.mode;
+    const observer = new MutationObserver(() => {
+      if (root.dataset.mode === mode) return;
+      mode = root.dataset.mode;
+      if (!widgetId.current) return;
+      window.turnstile?.remove(widgetId.current);
+      widgetId.current = null;
+      onTokenRef.current(null);
+      render();
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["data-mode"] });
+    return () => {
+      observer.disconnect();
       if (widgetId.current) window.turnstile?.remove(widgetId.current);
       widgetId.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   if (!TURNSTILE_SITE_KEY) return null;
   return (

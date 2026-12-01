@@ -573,6 +573,13 @@ html[data-pointer="on"] [data-resize="se"] {
   cursor: nwse-resize !important;
 }
 
+/* No pointer at all while the boot screen plays: it can't be skipped, and
+   nothing on it answers the pointer */
+html:is([data-boot="show"], [data-boot="run"]),
+html:is([data-boot="show"], [data-boot="run"]) * {
+  cursor: none !important;
+}
+
 /* ==========================================================================
    Theme change: the new appearance grows from the click point
    ========================================================================== */

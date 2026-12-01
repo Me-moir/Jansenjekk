@@ -5,6 +5,10 @@
  */
 export const site = {
   name: "Jansen Jekk Tesnado",
+  /** Legal name; search engines are told both names are the same person. */
+  legalName: "Johncen Jekk Tesnado",
+  /** Every name people search for. All point at this site. */
+  aliases: ["Jansen Jekk", "Johncen Jekk Tesnado", "Johncen Jekk", "Jekk Tesnado"],
   /** What the site calls you in conversation, e.g. the Contact thread. */
   shortName: "Jekk",
   /**
@@ -174,7 +178,12 @@ export const site = {
     },
   ],
   /** The hero cycles through these. */
-  roles: ["Critical systems analyst & developer", "UI/UX architect", "Information systems, UST"],
+  roles: [
+    "UI/UX Architect",
+    "Full-Stack Web & App Developer",
+    "Critical Systems Analyst",
+    "Student at University of Santo Tomas",
+  ],
 
   city: "Manila",
   country: "Philippines",
@@ -232,6 +241,8 @@ export const site = {
     github: "https://github.com/Me-moir",
     instagram: "https://www.instagram.com/saint_jsa/",
     discord: null as string | null,
+    // Not shown on the site; only tells search engines it is the same person.
+    crunchbase: "https://www.crunchbase.com/person/jansen-jekk-tesnado",
   },
   // Username and avatar shown in the About hero's social link tooltips.
   profileTooltips: {

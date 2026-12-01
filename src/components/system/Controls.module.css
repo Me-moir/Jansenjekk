@@ -12,6 +12,10 @@
 .switch[aria-checked="true"] {
   background: var(--green);
 }
+.switch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .knob {
   position: absolute;
   top: 2px;

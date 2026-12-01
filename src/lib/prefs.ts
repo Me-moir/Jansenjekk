@@ -9,7 +9,7 @@ export type ThemeName = "obsidian" | "crimson" | "sonar" | "riel";
 
 /** Palettes borrowed from instruments and field gear. */
 export const THEMES: { id: ThemeName; label: string; note: string; preview: [string, string, string] }[] = [
-  { id: "obsidian", label: "Obsidian", note: "Black glass and chrome", preview: ["#eceef2", "#1b1c20", "#000000"] },
+  { id: "obsidian", label: "Space Obsidian", note: "Black glass and chrome", preview: ["#eceef2", "#1b1c20", "#000000"] },
   { id: "crimson", label: "Crimson", note: "Crimson on graphite", preview: ["#a30e20", "#7a0c18", "#16161a"] },
   { id: "sonar", label: "Sonar", note: "Naval sonar cyan", preview: ["#3ee0cf", "#0c5a6e", "#06223c"] },
   { id: "riel", label: "Riel", note: "Sakura pink", preview: ["#ffb7c5", "#b8607a", "#2c121b"] },
@@ -27,12 +27,13 @@ export type Prefs = {
   mode: Mode;
   resolved: Resolved;
   theme: ThemeName;
+  cursor: boolean;
   pointer: boolean;
 };
 
-const SERVER_PREFS: Prefs = { mode: "system", resolved: "light", theme: DEFAULT_THEME, pointer: true };
+const SERVER_PREFS: Prefs = { mode: "system", resolved: "light", theme: DEFAULT_THEME, cursor: true, pointer: true };
 
-const KEY = { mode: "pf:mode", theme: "pf:theme", pointer: "pf:pointer" } as const;
+const KEY = { mode: "pf:mode", theme: "pf:theme", cursor: "pf:cursor", pointer: "pf:pointer" } as const;
 
 let state: Prefs | null = null;
 const listeners = new Set<() => void>();
@@ -53,13 +54,15 @@ function readFromDocument(): Prefs {
   const themeAttr = root.dataset.theme as ThemeName | undefined;
   const mode = modeAttr && MODES.includes(modeAttr) ? modeAttr : "system";
   const theme = themeAttr && THEME_IDS.includes(themeAttr) ? themeAttr : DEFAULT_THEME;
+  let cursor = true;
   let pointer = true;
   try {
+    cursor = localStorage.getItem(KEY.cursor) !== "off";
     pointer = localStorage.getItem(KEY.pointer) !== "off";
   } catch {
     /* storage can be unavailable in private windows */
   }
-  return { mode, resolved: resolve(mode), theme, pointer };
+  return { mode, resolved: resolve(mode), theme, cursor, pointer };
 }
 
 function init(): Prefs {
@@ -82,6 +85,7 @@ function apply(next: Prefs) {
   try {
     localStorage.setItem(KEY.mode, next.mode);
     localStorage.setItem(KEY.theme, next.theme);
+    localStorage.setItem(KEY.cursor, next.cursor ? "on" : "off");
     localStorage.setItem(KEY.pointer, next.pointer ? "on" : "off");
   } catch {
     /* ignore */
@@ -111,6 +115,7 @@ const getServerSnapshot = () => SERVER_PREFS;
 export const prefs = {
   setMode: (mode: Mode) => update({ mode }),
   setTheme: (theme: ThemeName) => update({ theme }),
+  setCursor: (cursor: boolean) => update({ cursor }),
   setPointer: (pointer: boolean) => update({ pointer }),
   get: () => (typeof window === "undefined" ? SERVER_PREFS : init()),
 };

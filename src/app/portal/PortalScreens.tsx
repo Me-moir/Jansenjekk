@@ -34,6 +34,7 @@ export function PortalSignIn({ alert, ready }: { alert: string | null; ready: bo
       <main className={s.loginMain} id="main" tabIndex={-1}>
         <div className={s.loginFrame}>
           <section className={s.loginCard} aria-labelledby="sign-in-title">
+            <span className={s.loginCardEdge} aria-hidden="true" />
             <div className={s.loginCardBody}>
               <div className={s.loginHead}>
                 <span className={s.kicker}>Restricted Access</span>
@@ -84,6 +85,7 @@ export function PortalWorkspace({
 }) {
   return (
     <div className={s.workspace}>
+      <RippleGrid className={s.workspaceGrid} />
       <aside className={s.sidebar} aria-label="Portal">
         <div className={s.sidebarHead}>
           <Link href={portalPath()} className={s.brand}>

@@ -1,31 +1,32 @@
 /* ==========================================================================
-   Boot screen: the given names stand unseen in the dark, centred over a
-   faint round grid, and a light passes along them like a flare: it catches
-   the letters' outlines, and their light scatters through the dark in rays
-   streaming away from it, over the grid. Then the site comes up.
+   Boot screen: in the dark, over a faint round grid, a light passes slowly
+   through the name like a flare. The capitals are hollow, drawn only in
+   fine lines that run out partway, as the Next.js mark's do, and they are
+   there only where the light finds them; their light scatters through the
+   dark in rays streaming away from it. It glides out past the last letter
+   and the screen goes all black before the site comes up.
 
-   The dark, the grid and the name are CSS, there from the first paint. The
-   light is drawn on the GPU on a canvas laid over them (see ./flare), off
-   the page's thread where it can be, so it keeps its pace however busy the
-   page underneath is while it hydrates.
+   The dark and the grid are CSS, there from the first paint; the name here
+   is only measured, never seen. The light and the letters are drawn on the
+   GPU on a canvas laid over them (see ./flare), off the page's thread where
+   it can be, so they keep their pace however busy the page is underneath.
    ========================================================================== */
 
 .boot {
   /* The light's path across the screen, in percent of its height: a little
      above the middle, where the eye puts the centre */
   --horizon: 48;
-  /* The middle of the letters, from the top of the name's 1em line: the
+  /* The middle of the capitals, from the top of the name's 1em line: the
      name is centred on the path there */
-  --middle: 0.55em;
+  --middle: 0.5em;
 
   /* The grid behind the name: round, about a fifth of the screen, fading out
      from the middle. It is ruled from the type: Geist's capitals are 0.71em
-     tall on a baseline 0.854em down the line, so rows a capital tall put a
-     line under the name and one along the tops of its capitals. Its columns
-     run out from the middle. */
+     tall, so its cells are two and a half capitals tall, and the name sits
+     centred in one row, between its lines. Its columns run out from the
+     middle. */
   --field: 76vmin;
-  --cell: 0.71em;
-  --baseline: 0.854em;
+  --cell: 1.775em;
   /* Its lines are hairlines, as fine as a Retina pixel. Each is one device
      pixel wide; on a standard screen, whose pixels are twice as wide, it is
      drawn at half strength, as much of the pixel as so fine a line covers.
@@ -47,9 +48,14 @@
   /* The ink the light draws with in the light appearance */
   color: var(--label);
   font-family: var(--font-sans);
-  font-size: clamp(2.5rem, 7.4vw, 8.25rem);
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  /* The name is set as the home page's masthead is, so the one hands over
+     to the other */
+  font-size: clamp(2.25rem, 6.4vw, 7.25rem);
+  font-weight: 820;
+  /* Open tracking, so each letter's lines and rays have room of their own
+     (the last letter's trailing space is taken back when centring) */
+  --track: 0.08em;
+  letter-spacing: var(--track);
   line-height: 1;
   white-space: nowrap;
   touch-action: none;
@@ -103,10 +109,10 @@
   --d: var(--field);
   --left: calc(50cqw - var(--d) / 2);
   --top: calc(var(--horizon) * 1cqh - var(--d) / 2);
-  /* Where a column and a row cross: the middle of the screen, on the
-     name's baseline */
+  /* Where a column and a row cross: the middle of the screen, half a cell
+     below the middle of the capitals, so the name is centred in its row */
   --axis-x: 50cqw;
-  --axis-y: calc(var(--horizon) * 1cqh + var(--baseline) - var(--middle));
+  --axis-y: calc(var(--horizon) * 1cqh + var(--cell) / 2);
   --vignette: radial-gradient(
     closest-side,
     #000 30%,
@@ -132,7 +138,7 @@
    pixels and they all look alike. */
 @supports (width: round(1.5cqw, 1px)) {
   .boot {
-    --cell: round(0.71em, 1px);
+    --cell: round(1.775em, 1px);
   }
 
   .field {
@@ -140,7 +146,7 @@
     --left: round(50cqw - var(--d) / 2, 1px);
     --top: round(var(--horizon) * 1cqh - var(--d) / 2, 1px);
     --axis-x: round(50cqw, 1px);
-    --axis-y: round(var(--horizon) * 1cqh + var(--baseline) - var(--middle), 1px);
+    --axis-y: round(var(--horizon) * 1cqh + var(--cell) / 2, 1px);
   }
 }
 
@@ -168,21 +174,102 @@
 
 /* ---- The name ---- */
 
-/* The whole name in the backdrop's own colour, centred on the middle of its
-   letters, on the light's path: until the light finds its outline it is
-   there only as a gap in the grid, and it hides the lines behind it. */
+/* The name in capitals, centred on the middle of its letters, on the
+   light's path, in the backdrop's own colour and stacked over the grid, so
+   the letters hide the lines behind them. The light draws their outlines
+   over it. */
 .name {
   position: absolute;
+  z-index: 1;
   top: calc(var(--horizon) * 1%);
   left: 50%;
-  translate: -50% calc(var(--middle) * -1);
+  translate: calc(-50% + var(--track) / 2) calc(var(--middle) * -1);
   color: var(--boot-bg);
+  text-transform: uppercase;
 }
 
 /* ---- The light ---- */
 
+/* ---- The counter ---- */
+
+/* How far through the intro it is, small and quiet at the foot of the
+   screen, in the grid's own grey: a word for the stage it's at, then the
+   percentage, in the instrument face, light and widely spaced, its digits
+   steady as they count */
+.count {
+  --gap: 0.32em;
+  position: absolute;
+  z-index: 3;
+  bottom: max(32px, 5vh);
+  left: 50%;
+  translate: -50% 0;
+  /* the percentage holds the middle; the stage's word sits to its left */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 2.4em;
+  width: 64em;
+  --ink: color-mix(in srgb, var(--label) 30%, transparent);
+  --gleam: var(--label);
+  /* A slow band of light sweeps across the words */
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      var(--ink) 0%,
+      var(--ink) 42%,
+      var(--gleam) 50%,
+      var(--ink) 58%,
+      var(--ink) 100%
+    )
+    0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--gap);
+  /* balances the spacing after the last character, so it sits centred */
+  padding-left: var(--gap);
+  line-height: 1;
+  text-transform: none;
+  animation:
+    appear 1.3s var(--ease-out) 0.3s both,
+    gleam 7s linear 0.6s infinite both;
+}
+
+/* The grid's lines as the light finds them */
+:global(:root[data-mode="dark"]) .count {
+  --ink: rgb(255 255 255 / 30%);
+  --gleam: rgb(255 255 255 / 92%);
+}
+
+@keyframes gleam {
+  from {
+    background-position: 90% 0;
+  }
+  to {
+    background-position: 20% 0;
+  }
+}
+
+/* The percentage holds its width, so nothing shifts as it counts */
+.percent {
+  /* "100%", letter-spaced */
+  min-width: calc(4ch + 4 * var(--gap));
+  text-align: right;
+}
+
+.count > :first-child {
+  justify-self: end;
+}
+
+.count::after {
+  content: "";
+}
+
 .flare {
   position: absolute;
+  z-index: 2;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -198,7 +285,7 @@
 
 @media (max-width: 640px) {
   .boot {
-    font-size: 12vw;
+    font-size: 10.5vw;
   }
 }
 

@@ -12,6 +12,21 @@ const INTERACTIVE =
 const TEXT =
   'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"], [contenteditable="plaintext-only"]';
 
+/** The pointer's arrival once the boot screen has opened onto the site: it
+    pops up from nothing, overshoots a touch and settles, like iPadOS's */
+const POP: Keyframe[] = [
+  { scale: 0, offset: 0 },
+  { scale: 1.22, offset: 0.55 },
+  { scale: 0.94, offset: 0.8 },
+  { scale: 1, offset: 1 },
+];
+const POP_TIMING: KeyframeAnimationOptions = { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
+
+const booting = () => {
+  const state = document.documentElement.dataset.boot;
+  return state === "show" || state === "run";
+};
+
 function radiusOf(el: Element, w: number, h: number) {
   const raw = getComputedStyle(el).borderTopLeftRadius;
   if (raw.endsWith("%")) return (Math.min(w, h) * parseFloat(raw)) / 100;
@@ -25,10 +40,14 @@ function radiusOf(el: Element, w: number, h: number) {
  * the page has its own cursor (modal dialogs, the hero lens, resize handles, iframes).
  */
 export function Pointer() {
-  const { pointer } = usePrefs();
+  const { cursor, pointer } = usePrefs();
   const fine = useMediaQuery("(hover: hover) and (pointer: fine)", false);
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)", false);
-  const active = pointer && fine && !reduce;
+  const active = cursor && fine && !reduce;
+  const magneticRef = useRef(pointer);
+  useEffect(() => {
+    magneticRef.current = pointer;
+  }, [pointer]);
   const node = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,6 +71,10 @@ export function Pointer() {
     let modal: HTMLDialogElement | null = null;
     let frame = 0;
     let last = performance.now();
+    // While the boot screen plays the pointer stays put and unseen; it pops
+    // in where the mouse is once the site is showing.
+    let held = booting();
+    let popPending = held;
 
     const setMode = (next: Mode) => {
       if (next !== mode) {
@@ -89,19 +112,21 @@ export function Pointer() {
       }
       const interactive = target.closest<HTMLElement>(INTERACTIVE);
       if (interactive) {
-        const rect = interactive.getBoundingClientRect();
-        const explicit = interactive.dataset.pointer === "highlight";
-        const small = (explicit || rect.width <= 280) && rect.height <= 96;
-        if (small && !interactive.closest('[data-pointer="free"]')) {
-          if (hovered !== interactive) {
-            release();
-            hovered = interactive;
-            highlightInsetY = parseFloat(getComputedStyle(interactive).getPropertyValue("--pointer-highlight-inset-y")) || 0;
+        if (magneticRef.current) {
+          const rect = interactive.getBoundingClientRect();
+          const explicit = interactive.dataset.pointer === "highlight";
+          const small = (explicit || rect.width <= 280) && rect.height <= 96;
+          if (small && !interactive.closest('[data-pointer="free"]')) {
+            if (hovered !== interactive) {
+              release();
+              hovered = interactive;
+              highlightInsetY = parseFloat(getComputedStyle(interactive).getPropertyValue("--pointer-highlight-inset-y")) || 0;
+            }
+            setMode("highlight");
+            return;
           }
-          setMode("highlight");
-          return;
         }
-        // Large or opted-out controls keep the plain circle.
+        // Large, opted-out, or non-magnetic controls keep the plain circle.
         release();
         setMode("free");
         return;
@@ -130,22 +155,42 @@ export function Pointer() {
       if (event.target instanceof HTMLDialogElement) syncModal();
     };
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      classify(e.target as Element);
+    /** Shows the pointer at the mouse, popping it in the first time after the boot */
+    const appear = (target: Element | null) => {
+      classify(target);
       if (cur.o === 0 && mode !== "hidden") {
         // First appearance: start at the mouse instead of flying in.
         cur.x = mouse.x - 9;
         cur.y = mouse.y - 9;
+        if (popPending) {
+          popPending = false;
+          el.animate(POP, POP_TIMING);
+        }
       }
     };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      if (held) return;
+      appear(e.target as Element);
+    };
+
+    const watchBoot = new MutationObserver(() => {
+      if (!held || booting()) return;
+      held = false;
+      watchBoot.disconnect();
+      if (mouse.x > -100) appear(document.elementFromPoint(mouse.x, mouse.y));
+    });
+    if (held) watchBoot.observe(root, { attributes: true, attributeFilter: ["data-boot"] });
     const onLeave = () => {
       release();
       setMode("hidden");
     };
-    const onDown = () => el.classList.add(s.pressed);
+    const onDown = () => {
+      if (!held) el.classList.add(s.pressed);
+    };
     const onUp = () => el.classList.remove(s.pressed);
 
     const tick = (time: number) => {
@@ -154,32 +199,37 @@ export function Pointer() {
 
       if (modal && !modal.matches(":modal")) syncModal();
 
-      if (mode === "highlight" && hovered) {
-        const st = nudge.get(hovered);
-        const curTx = st?.x ?? 0;
-        const curTy = st?.y ?? 0;
-        const rect = hovered.getBoundingClientRect();
-        // Remove our own magnetic translate so bounds and pointer math stay
-        // anchored to the button's resting rect (no feedback jitter).
-        const baseLeft = rect.left - curTx;
-        const baseTop = rect.top - curTy;
-        const slack = 14;
-        // The control moved away or disappeared under a still mouse
-        // (a window zoomed, a panel closed, the page scrolled).
-        const hidden =
-          hovered.closest("[inert]") !== null ||
-          (typeof hovered.checkVisibility === "function" &&
-            !hovered.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
-        if (
-          hidden ||
-          !hovered.isConnected ||
-          mouse.x < baseLeft - slack ||
-          mouse.x > baseLeft + rect.width + slack ||
-          mouse.y < baseTop - slack ||
-          mouse.y > baseTop + rect.height + slack
-        ) {
+      if (mode === "highlight" && (!magneticRef.current || hovered)) {
+        if (!magneticRef.current) {
           release();
           setMode("free");
+        } else if (hovered) {
+          const st = nudge.get(hovered);
+          const curTx = st?.x ?? 0;
+          const curTy = st?.y ?? 0;
+          const rect = hovered.getBoundingClientRect();
+          // Remove our own magnetic translate so bounds and pointer math stay
+          // anchored to the button's resting rect (no feedback jitter).
+          const baseLeft = rect.left - curTx;
+          const baseTop = rect.top - curTy;
+          const slack = 14;
+          // The control moved away or disappeared under a still mouse
+          // (a window zoomed, a panel closed, the page scrolled).
+          const hidden =
+            hovered.closest("[inert]") !== null ||
+            (typeof hovered.checkVisibility === "function" &&
+              !hovered.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+          if (
+            hidden ||
+            !hovered.isConnected ||
+            mouse.x < baseLeft - slack ||
+            mouse.x > baseLeft + rect.width + slack ||
+            mouse.y < baseTop - slack ||
+            mouse.y > baseTop + rect.height + slack
+          ) {
+            release();
+            setMode("free");
+          }
         }
       }
 
@@ -279,6 +329,7 @@ export function Pointer() {
 
     return () => {
       cancelAnimationFrame(frame);
+      watchBoot.disconnect();
       release();
       for (const targetEl of nudge.keys()) {
         targetEl.style.translate = "";

@@ -1,37 +1,37 @@
 /* ==========================================================================
-   Portal — Finova-inspired split shell: deep midnight sidebar framing a
-   crisp inset rounded white canvas, cool-gray #f7f8fa cards, and midnight
-   pill actions.
+   Portal — Pure black obsidian shell over the Contact page's RippleGrid,
+   frosted dark glass surfaces, hairline borders, and crisp white pill actions.
    ========================================================================== */
 
 .shell {
-  /* Jet black outer frame & sidebar */
-  --p-rail: #0a0a0a;
+  /* Pure black base & sidebar */
+  --page-bg: #000000;
+  --p-rail: #000000;
   --p-rail-hover: rgba(255, 255, 255, 0.08);
   --p-rail-ink: #ffffff;
-  --p-rail-ink-2: #a3a3a3;
-  --p-rail-ink-3: #737373;
+  --p-rail-ink-2: rgba(237, 237, 237, 0.68);
+  --p-rail-ink-3: rgba(237, 237, 237, 0.45);
   --p-rail-active-bg: #ffffff;
-  --p-rail-active-ink: #0a0a0a;
+  --p-rail-active-ink: #000000;
   --p-rail-line: rgba(255, 255, 255, 0.1);
 
-  /* Always-light canvas */
-  --p-canvas: #ffffff;
-  --p-surface: #f7f8fa;
-  --p-raised: #ffffff;
-  --p-field: #f7f8fa;
-  --p-subtle: #f3f4f8;
-  --p-hover: #eef0f5;
-  --p-line: #eceef3;
-  --p-line-strong: #e1e4ec;
-  --p-ink: #0a0a0a;
-  --p-ink-2: #64687a;
-  --p-ink-3: #9094a6;
-  --p-solid: #0a0a0a;
-  --p-on-solid: #ffffff;
-  --p-ring: rgba(10, 10, 10, 0.08);
-  --p-danger: #e14949;
-  --p-ok: #16a34a;
+  /* Dark obsidian surfaces over the black RippleGrid */
+  --p-canvas: #000000;
+  --p-surface: rgba(14, 14, 16, 0.82);
+  --p-raised: #141416;
+  --p-field: rgba(255, 255, 255, 0.04);
+  --p-subtle: rgba(255, 255, 255, 0.03);
+  --p-hover: rgba(255, 255, 255, 0.07);
+  --p-line: rgba(255, 255, 255, 0.09);
+  --p-line-strong: rgba(255, 255, 255, 0.16);
+  --p-ink: #ededed;
+  --p-ink-2: rgba(237, 237, 237, 0.68);
+  --p-ink-3: rgba(237, 237, 237, 0.45);
+  --p-solid: #ffffff;
+  --p-on-solid: #000000;
+  --p-ring: rgba(255, 255, 255, 0.14);
+  --p-danger: #ff6961;
+  --p-ok: #4ade80;
   --p-pad-x: clamp(20px, 3.2vw, 40px);
 
   /* Portal typography scale (+1pt over base site) */
@@ -39,14 +39,18 @@
   --fs-footnote: 0.875rem;
   --fs-subhead: 1rem;
 
-  /* Lock shared control tokens to light jet-black inside the portal */
-  --accent: #0a0a0a;
-  --accent-text: #0a0a0a;
-  --on-accent: #ffffff;
-  --thumb: #ffffff;
-  --switch-off: rgba(10, 10, 10, 0.18);
+  /* Shared control tokens for dark obsidian portal */
+  --accent: #ffffff;
+  --accent-text: #ffffff;
+  --on-accent: #000000;
+  --label: #ededed;
+  --label-2: rgba(237, 237, 237, 0.7);
+  --label-3: rgba(237, 237, 237, 0.56);
+  --fill: rgba(255, 255, 255, 0.08);
+  --thumb: #262629;
+  --switch-off: rgba(255, 255, 255, 0.18);
 
-  color-scheme: light;
+  color-scheme: dark;
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
@@ -60,7 +64,7 @@
 :global(body):has(.shell) {
   height: 100dvh;
   overflow: hidden;
-  background: #0a0a0a;
+  background: #000000;
   overscroll-behavior: none;
 }
 
@@ -360,14 +364,14 @@
    ========================================================================== */
 
 .loginPage {
-  --page-bg: #0a0a0a;
+  --page-bg: #000000;
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--p-rail);
+  background: #000000;
   color: var(--p-rail-ink);
 }
 
@@ -377,18 +381,15 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(560px 420px at 50% 44%, rgba(255, 255, 255, 0.065), transparent 70%),
-    radial-gradient(880px 520px at 50% 100%, rgba(255, 255, 255, 0.03), transparent 72%);
+    radial-gradient(560px 420px at 50% 44%, rgba(255, 255, 255, 0.05), transparent 70%),
+    radial-gradient(880px 520px at 50% 100%, rgba(255, 255, 255, 0.02), transparent 72%);
   pointer-events: none;
 }
 
 .loginGrid {
-  --cell-border-color: rgba(255, 255, 255, 0.09);
-  --cell-fill-color: rgba(255, 255, 255, 0.015);
-  --cell-shadow-color: rgba(255, 255, 255, 0.03);
   inset: 0;
   z-index: -2;
-  opacity: 0.72;
+  pointer-events: auto;
 }
 
 .loginBar,
@@ -450,13 +451,6 @@
 
 .loginFrame {
   width: min(100%, 424px);
-  padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 30px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  box-shadow:
-    0 32px 80px -24px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(0, 0, 0, 0.5);
   animation: rise 0.6s var(--ease-out) both;
 }
 
@@ -464,10 +458,26 @@
   position: relative;
   display: grid;
   overflow: hidden;
-  border-radius: 24px;
-  background: var(--p-canvas);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #121212, #0a0a0a 42%, #050505);
   color: var(--p-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 32px 80px -24px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.loginCardEdge {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 8%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 92%
+  );
+  pointer-events: none;
 }
 
 .loginCardBody {
@@ -561,10 +571,10 @@
 }
 
 .googleBtn:hover:not(:disabled) {
-  background: #1b1b1d;
+  background: #e8e8e8;
   box-shadow:
-    0 2px 4px rgba(10, 10, 10, 0.18),
-    0 14px 28px -10px rgba(10, 10, 10, 0.5);
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 14px 28px -10px rgba(255, 255, 255, 0.22);
 }
 
 .googleBtn:active:not(:disabled) {
@@ -605,7 +615,7 @@
   gap: 7px;
   padding: 13px 20px;
   border-top: 1px solid var(--p-line);
-  background: var(--p-surface);
+  background: rgba(255, 255, 255, 0.025);
   color: var(--p-ink-3);
   font-size: 11.5px;
   font-weight: 500;
@@ -633,25 +643,39 @@
 }
 
 /* ==========================================================================
-   WORKSPACE SHELL (FINOVA SPLIT FRAME)
+   WORKSPACE SHELL
    ========================================================================== */
 
 .workspace {
+  --page-bg: #000000;
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--p-rail);
+  background: #000000;
+}
+
+.workspaceGrid {
+  inset: 0;
+  z-index: 0;
+  pointer-events: auto;
 }
 
 .sidebar {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 28px;
   height: 100%;
   padding: 26px 16px 20px;
-  background: var(--p-rail);
+  border-right: 1px solid var(--p-line);
+  background: rgba(5, 5, 6, 0.78);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   color: var(--p-rail-ink);
   overflow-y: auto;
   overscroll-behavior: none;
@@ -963,24 +987,24 @@
 }
 
 /* ==========================================================================
-   MAIN INSET ROUNDED SHEET
+   MAIN CONTENT AREA
    ========================================================================== */
 
 .sheetWrap {
+  position: relative;
+  z-index: 1;
   display: flex;
   min-width: 0;
   height: 100%;
   overflow: hidden;
-  padding: 12px 12px 12px 0;
-  background: var(--p-rail);
+  background: transparent;
 }
 
 .main {
   flex: 1;
   min-width: 0;
   height: 100%;
-  border-radius: 24px;
-  background: var(--p-canvas);
+  background: transparent;
   color: var(--p-ink);
   overflow-y: auto;
   overscroll-behavior: none;
@@ -1017,9 +1041,9 @@
   margin-top: -10px;
   padding: 14px 0;
   border-bottom: 1px solid var(--p-line);
-  background: color-mix(in srgb, var(--p-canvas) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .pageBarTitle {
@@ -1068,6 +1092,8 @@
   border: 1px dashed var(--p-line-strong);
   border-radius: 20px;
   background: var(--p-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   color: var(--p-ink-2);
 }
 
@@ -1130,6 +1156,8 @@
   border: 1px solid var(--p-line);
   border-radius: 14px;
   background: var(--p-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   transition:
     border-color 0.15s,
     background-color 0.15s,
@@ -1169,6 +1197,8 @@
   border-radius: 20px;
   overflow: hidden;
   background: var(--p-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .gmailToolbar {
@@ -1613,6 +1643,8 @@
   border: 1px solid var(--p-line);
   border-radius: 20px;
   background: var(--p-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .subGroup {
@@ -1702,6 +1734,8 @@
   border: 1px solid var(--p-line);
   border-radius: 20px;
   background: var(--p-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   overflow: hidden;
 }
 
@@ -1817,6 +1851,8 @@
   border: 1px solid var(--p-line);
   border-radius: 20px;
   background: var(--p-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   overflow: hidden;
   transition:
     border-color 0.15s,
@@ -1956,6 +1992,8 @@
   border: 1px solid var(--p-line);
   border-radius: 20px;
   background: var(--p-surface);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   overflow: hidden;
 }
 
@@ -2188,6 +2226,8 @@
     height: auto;
     gap: 14px;
     padding: 14px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--p-line);
     overflow: visible;
   }
 
@@ -2287,11 +2327,11 @@
     flex: 1;
     min-height: 0;
     height: auto;
-    padding: 0 8px 8px;
+    padding: 0;
   }
 
   .main {
-    border-radius: 20px;
+    border-radius: 0;
   }
 
   .gmailSearch {

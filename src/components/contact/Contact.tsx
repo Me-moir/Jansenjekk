@@ -453,11 +453,11 @@ export function Contact({ email, linkedin }: { email: string; linkedin: string }
               )}
             </div>
 
+            <Turnstile ref={turnstile} className={s.turnstile} onToken={setTurnstileToken} />
             <p className={s.formNote}>
               I use your details to respond to your inquiry.{" "}
               <SmartLink href="/privacy" className={s.textLink}>Privacy Policy</SmartLink>
             </p>
-            <Turnstile ref={turnstile} className={s.turnstile} onToken={setTurnstileToken} />
             <div className={s.actions}>
               <AnimateIcon asChild animateOnHover>
                 <button type="submit" className={s.primary} disabled={pending}>

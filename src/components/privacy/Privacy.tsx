@@ -44,9 +44,15 @@ const STORAGE_MANIFEST: {
     retention: "Until cleared",
   },
   {
+    key: "pf:cursor",
+    store: "localStorage",
+    purpose: "Remembers whether the custom cursor is enabled.",
+    retention: "Until cleared",
+  },
+  {
     key: "pf:pointer",
     store: "localStorage",
-    purpose: "Remembers whether the custom pointer is enabled.",
+    purpose: "Remembers whether the magnetic pointer snapping is enabled.",
     retention: "Until cleared",
   },
   {
@@ -163,6 +169,7 @@ export function Privacy({ email }: { email: string }) {
     try {
       prefs.setMode("system");
       prefs.setTheme(DEFAULT_THEME);
+      prefs.setCursor(true);
       prefs.setPointer(true);
       localStorage.removeItem("pf:contact-draft");
       localStorage.removeItem("pf:contact-draft:v1");

@@ -3,7 +3,7 @@
  * hands over, so hydration and everything else the page does while the boot
  * screen plays never holds up a frame.
  */
-import { runFlare, type FlareSetup, type FrameClock } from "./renderer";
+import { runFlare, type FlareRun, type FlareSetup, type FrameClock } from "./renderer";
 
 export type FlareStart = {
   readonly canvas: OffscreenCanvas;
@@ -11,13 +11,18 @@ export type FlareStart = {
   readonly setup: FlareSetup;
 };
 
+/** What the page sends: the light to start, or, once it has gone, to come
+    round again */
+export type FlareCommand = FlareStart | { readonly type: "again" };
+
 export type FlareNotice =
   | { readonly type: "leaving"; readonly seconds: number }
+  | { readonly type: "progress"; readonly share: number }
   | { readonly type: "done" }
   | { readonly type: "error"; readonly message: string };
 
 type WorkerScope = {
-  onmessage: ((event: MessageEvent<FlareStart>) => void) | null;
+  onmessage: ((event: MessageEvent<FlareCommand>) => void) | null;
   postMessage(message: FlareNotice): void;
   requestAnimationFrame?: (callback: (now: number) => void) => number;
   cancelAnimationFrame?: (handle: number) => void;
@@ -36,14 +41,21 @@ const clock: FrameClock = scope.requestAnimationFrame
       cancel: (handle) => clearTimeout(handle),
     };
 
+let run: FlareRun | undefined;
+
 scope.onmessage = ({ data }) => {
+  if ("type" in data) {
+    run?.replay();
+    return;
+  }
   try {
-    runFlare(
+    run = runFlare(
       data.canvas,
       data.raster,
       data.setup,
       {
         leaving: (seconds) => scope.postMessage({ type: "leaving", seconds }),
+        progress: (share) => scope.postMessage({ type: "progress", share }),
         done: () => scope.postMessage({ type: "done" }),
       },
       clock,
