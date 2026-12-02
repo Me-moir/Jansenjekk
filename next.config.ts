@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
@@ -40,6 +41,29 @@ const portfolioUrl = [
   process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
 ].find((value): value is string => Boolean(value && URL.canParse(value)));
 
+// Sitemap <lastmod>: the last commit that touched each page's own sources, read
+// at build time (the runtime has no git). Shared chrome (layout, footer, nav) is
+// left out on purpose, so a header tweak doesn't mark every page as changed.
+const sitemapSources: Record<string, string[]> = {
+  "/": ["src/app/page.tsx", "src/components/home", "src/content/home.ts", "src/content/captures.ts", "src/content/captures.json"],
+  "/work": ["src/app/work/page.tsx", "src/components/work", "src/content/projects.ts", "src/content/tours.ts"],
+  "/work/[slug]": ["src/app/work/[slug]/page.tsx", "src/components/work/CaseStudy.tsx", "src/components/work/CaseStudy.module.css", "src/content/projects.ts"],
+  "/about": ["src/app/about", "src/components/about", "src/components/ui/hover-preview.tsx"],
+  "/contact": ["src/app/contact", "src/components/contact"],
+  "/privacy": ["src/app/privacy", "src/components/privacy"],
+};
+const buildTime = new Date().toISOString();
+const sourceDates = Object.fromEntries(
+  Object.entries(sitemapSources).map(([route, paths]) => {
+    try {
+      const date = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...paths], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      return [route, date ? new Date(date).toISOString() : buildTime];
+    } catch {
+      return [route, buildTime];
+    }
+  }),
+);
+
 const allowedDevOrigins = (process.env.ALLOWED_DEV_ORIGINS ?? "")
   .split(/[\s,]+/)
   .filter(Boolean);
@@ -48,6 +72,7 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_PORTAL_HOST: portalHost,
     NEXT_PUBLIC_PORTFOLIO_URL: portfolioUrl ? new URL(portfolioUrl).origin : "",
+    SITEMAP_SOURCE_DATES: JSON.stringify(sourceDates),
   },
   cacheComponents: true,
   partialPrefetching: true,

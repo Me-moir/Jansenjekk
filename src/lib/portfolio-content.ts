@@ -7,7 +7,7 @@ import { ASSET_SLOTS, portfolioSchema, type AssetSlot, type PortfolioDocument, t
 import { portfolioDatabase } from "./supabase-server";
 
 export const PORTFOLIO_TAG = "published-portfolio";
-export type PortfolioSnapshot = { document: PortfolioDocument; revision: number };
+export type PortfolioSnapshot = { document: PortfolioDocument; revision: number; updatedAt: string | null };
 export type PublishedWork = WorkEntry & { preview: Project | null; visitUrl: string; hostname: string };
 export type AssetPaths = Partial<Record<AssetSlot, string>>;
 export type AssetMeta = { objectPath: string; fileName: string | null; updatedAt: string };
@@ -16,10 +16,10 @@ export type AssetMetaMap = Partial<Record<AssetSlot, AssetMeta>>;
 export async function loadPortfolio(): Promise<PortfolioSnapshot> {
   const db = portfolioDatabase();
   if (!db) throw new Error("Portfolio database is unavailable.");
-  const { data, error } = await db.from("portfolio_content").select("document,revision").eq("id", 1).maybeSingle();
+  const { data, error } = await db.from("portfolio_content").select("document,revision,updated_at").eq("id", 1).maybeSingle();
   if (error) throw new Error("Portfolio content could not be loaded.");
-  if (!data) return { document: DEFAULT_PORTFOLIO, revision: 0 };
-  return { document: portfolioSchema.parse(data.document), revision: data.revision };
+  if (!data) return { document: DEFAULT_PORTFOLIO, revision: 0, updatedAt: null };
+  return { document: portfolioSchema.parse(data.document), revision: data.revision, updatedAt: data.updated_at };
 }
 
 export async function loadPortfolioAssets(): Promise<AssetPaths> {
@@ -72,6 +72,8 @@ export async function getPublishedPortfolio() {
     : DEFAULT_PORTFOLIO;
   return {
     ...source,
+    /** When the owner last published content from the portal; null when it could not be read. */
+    contentUpdatedAt: content.status === "fulfilled" ? content.value.updatedAt : null,
     work: source.work.filter((entry) => entry.visible).map((entry): PublishedWork => {
       const preview = projects.find((project) => project.slug === entry.slug && project.url === entry.url) ?? null;
       return {
