@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFrame } from "@/components/system/SiteFrame";
 import { site } from "@/content/site";
-import { jsonLd, seoKeywords, siteDescription, siteJsonLd, siteTitle, siteUrl, titleSuffix } from "@/lib/seo";
+import { jsonLd, seoKeywords, siteDescription, siteJsonLd, siteName, siteTitle, siteUrl, titleSuffix } from "@/lib/seo";
 import { themeScript } from "@/lib/theme-script";
 
 /* Geist, Vercel's typeface: the voice of the whole site. */
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: `%s | ${titleSuffix}`,
   },
   description: siteDescription,
-  applicationName: site.name,
+  applicationName: siteName,
   authors: [{ name: site.name, url: site.linkedin }],
   creator: site.name,
   publisher: site.name,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   formatDetection: { email: false, address: false, telephone: false },
   openGraph: {
     type: "website",
-    siteName: site.name,
+    siteName,
     locale: "en_PH",
     title: siteTitle,
     description: siteDescription,

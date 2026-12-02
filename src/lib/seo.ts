@@ -23,7 +23,9 @@ export const absoluteUrl = (path = "/") => new URL(path, siteUrl).toString();
 
 /** Home page title, as it reads in search results and the browser tab. */
 /** Short name every inner page title ends with: "Work | Jansen Jekk". */
-export const titleSuffix = "Jansen Jekk";
+/** The one site name Google should show above the URL; every site-name signal uses it. */
+export const siteName = "Jansen Jekk";
+export const titleSuffix = siteName;
 
 export const siteTitle = "Jansen Jekk: Engineering Gravitational Problems";
 export const siteDescription = `${site.name} (${site.legalName}) is a ${site.role.toLowerCase()} and UI/UX architect in ${site.city}, ${site.country}, studying ${site.education.degree} (${site.education.major}) at the ${site.education.school}.`;
@@ -69,7 +71,7 @@ export function pageMetadata({
     alternates: { canonical: path },
     openGraph: {
       type,
-      siteName: site.name,
+      siteName,
       locale: "en_PH",
       url: path,
       title: `${title} | ${titleSuffix}`,
@@ -140,8 +142,8 @@ export const siteJsonLd = {
       "@id": websiteId,
       url: absoluteUrl("/"),
       // Google reads the site name shown above the URL from these two.
-      name: "Jansen Jekk",
-      alternateName: [site.name, site.legalName, "jansenjekk.com"],
+      name: siteName,
+      alternateName: [site.name, site.legalName],
       description: siteDescription,
       inLanguage: "en",
       author: { "@id": personId },
