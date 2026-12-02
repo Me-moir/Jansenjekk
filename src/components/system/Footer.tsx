@@ -2,14 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { HoverPreview, type HoverPreviewItem } from "@/components/ui/hover-preview";
 import { ROUTES } from "@/content/routes";
 import type { PortfolioDocument } from "@/lib/portfolio-schema";
 import { givenNames, site } from "@/content/site";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { formatCoordinates } from "@/lib/hud";
-import { scrollToTarget } from "@/lib/smoother";
+import { ensureSmoother, scrollToTarget } from "@/lib/smoother";
 import { RippleGrid } from "../work/RippleGrid";
 import { FooterClosing } from "./FooterClosing";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import { SmartLink } from "./SmartLink";
 import s from "./Footer.module.css";
 
@@ -19,26 +21,78 @@ const digits = (n: string) => n.replace(/[^\d+]/g, "");
 
 type Qr = { app: string; src: string; href: string | null };
 
-type Item = { label: string; href: string | null; external?: boolean; qr?: Qr; copy?: string };
+type Item = { label: string; href: string | null; external?: boolean; qr?: Qr; copy?: string; previewKey?: string };
+type PreviewLink = Item & { previewKey: string; preview: HoverPreviewItem };
+type ProfileKey = "linkedin" | "github" | "instagram";
 
-type Social = { label: string; href: string | null; icon: IconName };
-
+const profileSnapshots: Record<ProfileKey, { href: string; image: string; imageAspectRatio?: number }> = {
+  linkedin: { href: site.linkedin, image: "/socials/linkedin-profile.webp" },
+  github: {
+    href: site.profiles.github,
+    image: "/socials/github-profile-readme.webp",
+    imageAspectRatio: 1280 / 684,
+  },
+  instagram: {
+    href: site.profiles.instagram,
+    image: "/socials/instagram-profile-dark.webp",
+    imageAspectRatio: 1280 / 569,
+  },
+};
 
 /**
  * The site's close, full-bleed on the Work landing's background, in two views:
  * a call to talk over the ripple grid, then the name set large (its outline
  * lights up under the pointer) with a panel of links rising over its lower half.
  */
-export function Footer({ email, socialLinks, workLinks }: {
-  email: string; socialLinks: PortfolioDocument["socials"]; workLinks: { name: string; slug: string }[];
+export function Footer({ email, files, socialLinks, workLinks }: {
+  email: string;
+  files: Partial<Record<ProfileKey, true>>;
+  socialLinks: PortfolioDocument["socials"];
+  workLinks: { name: string; slug: string; visitUrl: string; tagline: string; image?: string }[];
 }) {
   const socials = (
     [
       { label: "LinkedIn", href: socialLinks.linkedin.url, icon: "linkedin" },
       { label: "GitHub", href: socialLinks.github.url, icon: "github" },
       { label: "Instagram", href: socialLinks.instagram.url, icon: "instagram" },
-    ] as Social[]
-  ).filter((p): p is Social & { href: string } => Boolean(p.href));
+    ] as const
+  ).filter(({ href }) => Boolean(href));
+
+  const workItems: PreviewLink[] = workLinks.map(({ name, slug, visitUrl, tagline, image }) => ({
+    label: name,
+    href: visitUrl || `/work/${slug}`,
+    external: Boolean(visitUrl),
+    previewKey: `work-${slug}`,
+    preview: { title: name, subtitle: tagline, image, imagePosition: "top" },
+  }));
+  const profileItems: PreviewLink[] = socials.map(({ label, href, icon }) => {
+    const { username, avatar } = site.profileTooltips[icon];
+    const uploaded = Boolean(files[icon]);
+    const snapshot = profileSnapshots[icon];
+    const pageImage = snapshot.href.replace(/\/$/, "") === href.replace(/\/$/, "") ? snapshot.image : undefined;
+    return {
+      label,
+      href,
+      external: true,
+      previewKey: icon,
+      preview: {
+        title: label,
+        subtitle: socialLinks[icon].username || username,
+        image: pageImage ?? (uploaded ? `/media/${icon}` : avatar),
+        imageFit: pageImage ? "cover" : "contain",
+        imageAspectRatio: pageImage ? snapshot.imageAspectRatio : undefined,
+        unoptimized: !pageImage && uploaded,
+      },
+    };
+  });
+  profileItems.push({
+    label: "Buy me a coffee",
+    href: site.support,
+    external: true,
+    previewKey: "support",
+    preview: { title: "Buy me a coffee", subtitle: "Support Jansen Jekk", image: "/socials/support-profile.webp" },
+  });
+  const previews = Object.fromEntries([...workItems, ...profileItems].map(({ previewKey, preview }) => [previewKey, preview]));
 
   /** The link columns. Connect entries link once their address or number is set in site.ts. */
   const groups: { title: string; items: Item[] }[] = [
@@ -49,16 +103,8 @@ export function Footer({ email, socialLinks, workLinks }: {
         { label: "Privacy Policy", href: "/privacy" },
       ],
     },
-    { title: "Work", items: workLinks.map((p) => ({ label: p.name, href: `/work/${p.slug}` })) },
-    {
-      title: "Profiles",
-      items: [
-        { label: "LinkedIn", href: socialLinks.linkedin.url, external: true },
-        { label: "GitHub", href: socialLinks.github.url, external: true },
-        { label: "Instagram", href: socialLinks.instagram.url, external: true },
-        { label: "Buy me a coffee", href: site.support, external: true },
-      ],
-    },
+    { title: "Work", items: workItems },
+    { title: "Profiles", items: profileItems },
     {
       title: "Connect",
       items: [
@@ -87,10 +133,38 @@ export function Footer({ email, socialLinks, workLinks }: {
 
   const pathname = usePathname();
   const onContact = pathname.startsWith("/contact");
+  const footerRef = useRef<HTMLElement>(null);
   const qrRef = useRef<HTMLDialogElement>(null);
   const copyTimer = useRef<number | null>(null);
   const [qr, setQr] = useState<Qr | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useGSAP(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      ensureSmoother();
+      // Move the contents behind the footer's stationary top edge.
+      gsap.fromTo(
+        footer,
+        { "--footer-offset": () => `${-Math.min(window.innerHeight * 0.18, 144)}px` },
+        {
+          "--footer-offset": "0px",
+          ease: "none",
+          scrollTrigger: {
+            trigger: footer,
+            start: "top bottom",
+            end: "top 20%",
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+    });
+    return () => media.revert();
+  }, { scope: footerRef });
 
   useEffect(() => {
     return () => {
@@ -118,7 +192,7 @@ export function Footer({ email, socialLinks, workLinks }: {
   };
 
   return (
-    <footer className={s.footer}>
+    <footer ref={footerRef} className={s.footer}>
       <section className={s.cta} aria-labelledby="footer-title">
         <div className={s.edge} aria-hidden="true" />
         <div className={s.spot} aria-hidden="true" />
@@ -173,7 +247,7 @@ export function Footer({ email, socialLinks, workLinks }: {
             </p>
           </div>
 
-          <nav className={s.groups} aria-label="Footer">
+          <HoverPreview as="nav" className={s.groups} aria-label="Footer" items={previews}>
             {groups.map((g) => (
               <div key={g.title} className={s.group}>
                 <p className={s.heading}>{g.title}</p>
@@ -186,11 +260,38 @@ export function Footer({ email, socialLinks, workLinks }: {
                           <button
                             type="button"
                             className={s.link}
+                            data-copied={copiedEmail ? "true" : undefined}
                             onClick={() => void copyEmail(value)}
                             aria-label={`Copy ${value} to clipboard`}
                           >
-                            <span aria-live="polite">
-                              {copiedEmail ? "Copied to clipboard" : it.label}
+                            <span className={s.copyLabel}>
+                              <span className={s.copyDefault} aria-hidden={copiedEmail}>
+                                {it.label}
+                              </span>
+                              <span className={s.copyFeedback} aria-hidden={!copiedEmail}>
+                                <svg
+                                  className={s.copyCheck}
+                                  width={15}
+                                  height={15}
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth={2.4}
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    className={s.copyCheckPath}
+                                    d="M5 12.6l4.4 4.4L19 7.4"
+                                    pathLength={1}
+                                  />
+                                </svg>
+                                Copied to clipboard
+                              </span>
+                            </span>
+                            <span className={s.srOnly} aria-live="polite">
+                              {copiedEmail ? "Copied to clipboard" : ""}
                             </span>
                           </button>
                         </li>
@@ -228,6 +329,7 @@ export function Footer({ email, socialLinks, workLinks }: {
                           <SmartLink
                             href={it.href}
                             className={s.link}
+                            data-hover-preview={it.previewKey}
                             aria-current={current ? "page" : undefined}
                           >
                             {it.label}
@@ -240,6 +342,7 @@ export function Footer({ email, socialLinks, workLinks }: {
                         <a
                           href={it.href}
                           className={s.link}
+                          data-hover-preview={it.previewKey}
                           {...(it.external ? { target: "_blank", rel: "noreferrer" } : {})}
                         >
                           {it.label}
@@ -250,7 +353,7 @@ export function Footer({ email, socialLinks, workLinks }: {
                 </ul>
               </div>
             ))}
-          </nav>
+          </HoverPreview>
         </div>
 
         <div className={s.bar}>

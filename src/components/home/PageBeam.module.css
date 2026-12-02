@@ -1,0 +1,107 @@
+/* The light down the left margin of the whole of Home (see ./PageBeam.tsx). */
+
+.beam {
+  /* On the left long rule (./StoryRails.module.css): a little outside the
+     edge every chapter lines up to; on narrow screens, halfway into the margin */
+  --edge: var(--story-rail-edge);
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+@media (max-width: 860px) {
+  .beam {
+    --edge: calc(var(--story-padding) / 2);
+  }
+}
+
+/* The way read so far, lit along the left rule */
+.trail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--edge);
+  width: 1px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--label) 18%, transparent) 30vh,
+    color-mix(in srgb, var(--label) 30%, transparent)
+  );
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+/* Its head: a short prism hairline ending in a point of light */
+.head {
+  position: absolute;
+  top: 0;
+  left: var(--edge);
+  width: 1px;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+  will-change: transform;
+}
+/* A short prism hairline behind the beacon, drawn out as it trails */
+.prism {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 140px;
+  background: linear-gradient(
+    transparent,
+    rgb(121 40 202 / 0.5) 30%,
+    rgb(0 112 243 / 0.6) 55%,
+    rgb(255 0 128 / 0.55) 78%,
+    var(--label)
+  );
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+/* The beacon at its head */
+.dot {
+  position: absolute;
+  bottom: -2px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--label);
+  box-shadow:
+    0 0 6px 1px color-mix(in srgb, var(--label) 60%, transparent),
+    0 0 18px 4px color-mix(in srgb, var(--label) 18%, transparent);
+}
+.beam[data-on] .head {
+  opacity: 1;
+}
+/* Rings sent out from the beacon as it first lights (./PageBeam.tsx) */
+.ring {
+  position: absolute;
+  bottom: -40px;
+  left: -40px;
+  width: 81px;
+  height: 81px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--label) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Day: the same light, quieter */
+:global(:root[data-mode="light"]) .prism {
+  background: linear-gradient(
+    transparent,
+    rgb(121 40 202 / 0.35) 30%,
+    rgb(0 112 243 / 0.4) 55%,
+    rgb(255 0 128 / 0.35) 78%,
+    var(--label)
+  );
+}
+:global(:root[data-mode="light"]) .dot {
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--label) 25%, transparent);
+}
+

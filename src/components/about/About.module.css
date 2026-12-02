@@ -1,39 +1,82 @@
+/* About's landing: night, whatever the appearance, the same deep space as
+   Home: a quiet field of stars, a soft light behind your portrait, the copy
+   holding the left in the dark. Edge to edge, no card. */
 .page {
-  padding: var(--card-inset);
+  padding: 0;
 }
 
 .hero {
+  color-scheme: dark;
+  --accent: var(--accent-night);
+  --on-accent: var(--on-accent-night);
+  --accent-text: var(--accent-night);
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.64);
+  --label-3: rgba(235, 235, 245, 0.32);
+  --fill: rgba(120, 120, 128, 0.26);
+  --separator: rgb(255 255 255 / 0.14);
+  --bg-elevated: #121214;
+  --bg-sunken: #0b0b0d;
+  --glass-bg: rgba(14, 14, 17, 0.46);
+  --glass-bg-strong: rgba(28, 28, 32, 0.78);
+  --glass-rim: rgba(255, 255, 255, 0.34);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4), 0 22px 48px -18px rgba(0, 0, 0, 0.85);
+  --mono-s: clamp(10.5px, 0.2vw + 7.6px, 12px);
+  --mono-l: clamp(12px, 0.3vw + 7.7px, 14px);
+  --halo: 0 0 18px rgb(0 0 0 / 0.55), 0 0 2px rgb(0 0 0 / 0.4);
   position: relative;
   isolation: isolate;
-  border: 1px solid var(--separator);
-  border-radius: var(--card-radius);
-  background:
-    radial-gradient(ellipse at 80% 43%, color-mix(in srgb, var(--accent) 21%, transparent), transparent 50%),
-    linear-gradient(120deg, light-dark(#fff, #0f1012), light-dark(var(--bg-sunken), #19191c) 60%, light-dark(#fff, #101012));
+  overflow: hidden;
+  background: #000;
+  color: var(--label);
 }
-
+/* Obsidian: the primary action is the same flat white pill as Home's */
+:global(:root[data-theme="obsidian"]) .hero {
+  --gloss: none;
+  --bevel:
+    inset 0 -1px 0 rgb(0 0 0 / 0.1),
+    0 0 0 1px rgb(255 255 255 / 0.9);
+  --sheen: linear-gradient(112deg, transparent 32%, rgb(0 0 0 / 0.07) 50%, transparent 68%);
+}
+.hero :focus-visible {
+  outline-color: #fff;
+}
+/* The stars, scattered at random over a large tile, faded out under the copy */
 .hero::before {
   content: "";
   position: absolute;
-  z-index: -1;
   inset: 0;
-  border-radius: inherit;
-  background-image: linear-gradient(var(--separator) 1px, transparent 1px),
-    linear-gradient(90deg, var(--separator) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image:
-    linear-gradient(100deg, transparent 4%, #0006),
-    linear-gradient(315deg, transparent 4%, #000 50%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(100deg, transparent 4%, #0006),
-    linear-gradient(315deg, transparent 4%, #000 50%);
-  mask-composite: intersect;
+  z-index: -2;
+  pointer-events: none;
+  background: url("/about/stars.svg") 0 0 / 1600px 1000px repeat;
+  -webkit-mask-image: linear-gradient(100deg, rgb(0 0 0 / 0.4) 20%, #000 60%);
+  mask-image: linear-gradient(100deg, rgb(0 0 0 / 0.4) 20%, #000 60%);
+}
+/* Until the arrival begins, everything that arrives waits unseen (without a
+   script, it all simply shows). */
+@media (scripting: enabled) {
+  .hero:not([data-entered]) [data-enter] {
+    opacity: 0;
+  }
+}
+
+/* The dark along the foot, so the readouts hold */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.85), transparent 26%);
 }
 
 .heroInner, .content {
   width: min(calc(100% - 2 * var(--gutter)), 1240px);
   margin-inline: auto;
+}
+.content {
+  padding-bottom: var(--card-inset);
 }
 
 .heroInner {
@@ -42,55 +85,53 @@
   grid-template-rows: 1fr auto;
   align-items: center;
   gap: clamp(28px, 4vw, 64px);
-  min-height: min(850px, calc(100svh - 2 * var(--card-inset)));
-  padding-block: clamp(104px, 14vh, 150px) 16px;
+  min-height: max(620px, min(920px, 100svh));
+  padding-block: clamp(104px, 14vh, 150px) clamp(16px, 2.6vh, 28px);
 }
 
 .clock {
-  font: 500 0.8rem/1.4 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 500 var(--mono-s)/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
 }
 
+/* Your name, as Home sets it: thin capitals, spaced wide; the surname a
+   step back, in the starlight */
 .intro h1 {
-  font-size: clamp(3.4rem, 6.9vw, 7rem);
-  font-weight: 400;
-  letter-spacing: -0.07em;
-  line-height: 0.96;
+  margin-left: -0.06em;
+  font-size: clamp(2.5rem, min(5.2vw, 9.6vh), 5.4rem);
+  font-weight: 200;
+  letter-spacing: 0.12em;
+  line-height: 1.04;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
 }
-.intro h1 strong {
+.intro h1 > * {
   display: block;
   width: fit-content;
-  padding-right: 0.065em;
-  font-weight: 760;
-  color: transparent;
-  background: linear-gradient(
-      100deg,
-      var(--accent-text) 10%,
-      var(--label) 60%
-    )
-    text;
-  -webkit-background-clip: text;
 }
-.role {
-  margin-top: clamp(20px, 2.2vw, 32px);
-  font-size: clamp(1rem, 1.5vw, 1.4rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
+.intro h1 strong {
+  font-weight: 200;
+  color: rgb(255 255 255 / 0.5);
 }
 .bio {
-  margin-top: 8px;
+  max-width: 56ch;
+  margin-top: clamp(22px, 2.6vw, 34px);
   color: var(--label-2);
   font-size: var(--fs-body);
-  line-height: 1.65;
+  font-weight: 350;
+  line-height: 1.72;
   text-align: justify;
+  text-shadow: var(--halo);
 }
 .actions, .profiles, .profiles a, .location, .readouts {
   display: flex;
   align-items: center;
 }
-.actions { flex-wrap: wrap; gap: 10px; }
-.intro .actions { margin-top: 26px; }
+.actions { flex-wrap: wrap; gap: 10px 12px; }
+.intro .actions { margin-top: 30px; }
+.intro .actions :global(.glass) { color: var(--label); }
 
 /* The portrait has no frame: it fills the card's right half, top to bottom,
    and the card's rounded edge crops it. */
@@ -110,19 +151,6 @@
   /* Fade the legs out before the readouts row so the links stay legible. */
   -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 90%);
   mask-image: linear-gradient(to bottom, #000 72%, transparent 90%);
-}
-.art::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: min(58%, 52vh);
-  aspect-ratio: 1;
-  top: 12%;
-  left: 44%;
-  translate: calc(-50% + var(--px, 0px) * -0.55) calc(var(--py, 0px) * -0.55 - var(--sy, 0px) * 0.45);
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 68%);
-  will-change: translate;
 }
 .photo, .drawing {
   position: absolute;
@@ -153,9 +181,11 @@
   position: absolute;
   inset-block: 0;
   left: var(--split);
-  width: 1px;
-  background: var(--accent);
+  width: 0.5px;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.5);
 }
+/* The handle: Home's white square with chevrons */
 .divider span {
   position: absolute;
   top: 71%;
@@ -164,12 +194,14 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--on-accent);
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.22),
+    0 4px 14px rgb(0 0 0 / 0.4);
 }
 .divider svg:first-child { rotate: 180deg; }
 .dragHint {
@@ -177,12 +209,16 @@
   top: 71%;
   left: calc(var(--split) + 26px);
   translate: 0 -50%;
-  padding: 4px 8px;
-  border: 1px solid var(--separator);
+  padding: 6px 11px;
   border-radius: 999px;
-  background: var(--bg-elevated);
+  background: rgb(14 14 17 / 0.42);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
   color: var(--label);
-  font: 400 var(--fs-footnote)/1.4 var(--font-sans);
+  font: 500 var(--mono-s)/1.3 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -199,7 +235,7 @@
   cursor: ew-resize;
   touch-action: pan-y;
 }
-.art:has(.scrubber:focus-visible) { outline: 2px solid var(--label); outline-offset: -2px; }
+.art:has(.scrubber:focus-visible) .divider span { outline: 2px solid #fff; outline-offset: 3px; }
 
 .readouts {
   grid-column: 1 / -1;
@@ -207,18 +243,19 @@
   flex-wrap: wrap;
   gap: 0 20px;
   padding-top: 10px;
-  border-top: 1px solid var(--separator);
+  border-top: 0.5px solid var(--separator);
   font-size: var(--fs-subhead);
 }
-.location { gap: 8px; }
+.location { gap: 8px; color: var(--label-2); }
 .location > svg { color: var(--label); }
 .clock { border-left: 1px solid var(--separator); margin-left: 4px; padding-left: 12px; }
-.profiles { flex-wrap: wrap; gap: 0 18px; }
+.profiles { flex-wrap: wrap; gap: 6px 10px; }
 .profileLink {
   position: relative;
   z-index: 0;
   gap: 7px;
   min-height: 44px;
+  padding-inline: 12px;
   color: var(--label-2);
   transition: color 0.2s var(--ease-out);
 }
@@ -239,7 +276,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 14px 7px 8px;
+  padding: 7px 12px;
   border: 1px solid var(--separator);
   border-radius: 14px;
   background: var(--glass-bg-strong);
@@ -352,7 +389,7 @@
 @media (max-width: 760px) {
   .heroInner { grid-template-columns: minmax(0, 1fr); }
   .heroInner { gap: 28px; padding-block: 98px 14px; }
-  .intro h1 { font-size: clamp(3.3rem, 11vw, 5.2rem); }
+  .intro h1 { font-size: clamp(2rem, 9.6vw, 4.4rem); letter-spacing: 0.1em; }
   .bio { text-align: left; }
   .figure {
     position: relative;

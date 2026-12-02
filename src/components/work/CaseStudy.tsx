@@ -5,7 +5,6 @@ import type { PublishedWork } from "@/lib/portfolio-content";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { cx } from "@/lib/hooks";
 import { ensureSmoother, prefersReducedMotion } from "@/lib/smoother";
-import { AppIcon } from "../system/AppIcon";
 import { Icon } from "../system/Icon";
 import { SmartLink } from "../system/SmartLink";
 import { Devices } from "./Devices";
@@ -49,12 +48,6 @@ export function CaseStudy({ project, projects }: { project: PublishedWork; proje
             <Icon name="chevronLeft" size={16} strokeWidth={2.2} />
             All work
           </SmartLink>
-          <div className={s.titleRow} data-open>
-            {project.preview && <AppIcon slug={project.preview.slug} size={56} />}
-            <p className={cx("hud", s.kicker)}>
-              Case study {pad(index + 1)} / {pad(projects.length)}
-            </p>
-          </div>
           <h1 className={s.title} data-open>
             {project.name}
           </h1>

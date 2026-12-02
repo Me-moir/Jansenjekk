@@ -80,9 +80,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(siteJsonLd)} />
       </head>
       <body>
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
         <SiteFrame>{children}</SiteFrame>
       </body>
     </html>

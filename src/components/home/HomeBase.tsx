@@ -1,36 +1,23 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
+import { home } from "@/content/home";
 import { site } from "@/content/site";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cx, formatOffset, formatTime, useNow } from "@/lib/hooks";
+import { formatCoordinates } from "@/lib/hud";
 import { ensureSmoother, prefersReducedMotion } from "@/lib/smoother";
-import { PROGRESS_EVENT } from "./HomeCompare";
+import { Chapter } from "./Chapter";
+import { Daylight } from "./Daylight";
+import { drawRule, fadeUp, hairlines } from "./story";
 import { TacticalMap, distanceKm, type MapAnchor, type MapApi } from "./TacticalMap";
+import st from "./Story.module.css";
 import s from "./HomeBase.module.css";
 
-const TITLE = "Base of operations";
 const KM = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-
-type Fact = { label: string; value?: string; detail: ReactNode };
-
-const FACTS: Fact[] = [
-  {
-    label: "Education",
-    value: site.education.degree,
-    detail: (
-      <>
-        Major in {site.education.major}
-        <br />
-        {site.education.school}
-      </>
-    ),
-  },
-  {
-    label: "Practice Areas",
-    detail: site.aboutRoles.join(", "),
-  },
-];
+const [LAT, LON] = formatCoordinates(site.coordinates).split(" ");
+/** Below this aspect ratio the map sits in a band above the copy. */
+const TALL = "(max-aspect-ratio: 4/5)";
 
 /* ---- Your local time, as a world clock reads it to whoever's visiting ---- */
 
@@ -72,109 +59,77 @@ function dm(value: number, positive: string, negative: string) {
   return `${deg}°${String(min).padStart(2, "0")}′${value >= 0 ? positive : negative}`;
 }
 
-/**
- * The fill's clip, before and after: a word is revealed left to right, with
- * room above and below for ascenders and descenders.
- */
-const CLIP = { hidden: "inset(-30% 102% -30% -2%)", shown: "inset(-30% -6% -30% -2%)" };
-
-/**
- * The section's title, drawn twice in one cell: an outline that's there from
- * the start, and the solid copy that fills it in, word by word, as the
- * section scrolls into view.
- */
-function Heading({ copy }: { copy: "outline" | "solid" }) {
+/** The clock's digits, its colon keeping the seconds. */
+function Clock({ now }: { now: number | null }) {
+  const [hours, minutes] = (now ? formatTime(now, site.timeZone) : "--:--").split(":");
   return (
-    <span className={cx(s.heading, s[copy])} data-heading={copy} aria-hidden={copy === "outline" ? true : undefined}>
-      {TITLE.split(" ").map((word, i) => (
-        <span key={i} className={s.word} data-word>
-          {word}
-        </span>
-      ))}
+    <span className={s.clock}>
+      {hours}
+      <span className={s.colon}>:</span>
+      {minutes}
     </span>
   );
 }
 
 /**
- * Home's second screen: where you work from, and who you are, at a glance.
- * Beside the tactical map of the Philippines (its beacon on Manila) sit the
- * section's title, Manila's local time as a world clock reads it to the
- * visitor, your statement, education, and practice areas.
- * Over the map, the pointer reads its latitude, longitude and distance from Manila.
+ * Chapter two, where you work from: Manila, set as large and light as your
+ * name is at the top of the page, then its local time as a world clock
+ * reads it to the visitor, its coordinates and your availability, on a spec
+ * sheet of hairlines. The tactical map of the Philippines holds the right,
+ * its beacon on Manila; over it, the pointer reads its own position fix.
  */
-export function HomeBase({ statement }: { statement: string }) {
+export function HomeBase() {
   const root = useRef<HTMLElement>(null);
-  const card = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const fix = useRef<HTMLSpanElement>(null);
   const map = useRef<MapApi | null>(null);
   const [anchor, setAnchor] = useState<MapAnchor | null>(null);
   const now = useNow();
+  const { link } = home.base;
 
   useGSAP(
     () => {
       const sectionEl = root.current;
-      const cardEl = card.current;
+      const stageEl = stage.current;
       const fixEl = fix.current;
-      const copyEl = cardEl?.querySelector<HTMLElement>("[data-copy]");
-      const titleEl = cardEl?.querySelector<HTMLElement>("[data-title]");
-      const solidEl = cardEl?.querySelector<HTMLElement>('[data-heading="solid"]');
-      const outlineEl = cardEl?.querySelector<HTMLElement>('[data-heading="outline"]');
-      if (!sectionEl || !cardEl || !fixEl || !copyEl || !titleEl || !solidEl || !outlineEl) return;
+      const copyEl = stageEl?.querySelector<HTMLElement>("[data-copy]");
+      if (!sectionEl || !stageEl || !fixEl || !copyEl) return;
       ensureSmoother();
       const reduce = prefersReducedMotion();
+      const q = (selector: string, scope: ParentNode = sectionEl) => Array.from(scope.querySelectorAll<HTMLElement>(selector));
+      const stopHairlines = hairlines(sectionEl.querySelectorAll<SVGSVGElement>("[data-daylight]"));
 
-      /* ---- Frame the map beside the overview (above it, on tall screens) ---- */
-      // Where the map is: right of `edge` on wide screens, above it on tall ones.
-      const zone = { portrait: false, edge: 0, floor: 0 };
+      /* ---- Frame the map beside the copy (above it, on tall screens) ---- */
+      const zone = { tall: false, edge: 0 };
       let placed: MapAnchor | null = null;
-
       const layout = () => {
-        const portrait = window.matchMedia("(max-aspect-ratio: 4/5)").matches;
-        const W = cardEl.offsetWidth;
-        const H = cardEl.offsetHeight;
+        const tall = window.matchMedia(TALL).matches;
+        const W = stageEl.offsetWidth;
+        const H = stageEl.offsetHeight;
         if (!W || !H) return;
-        // Wide screens: the title fills the overview's width on one line, up
-        // to a size. Tall screens wrap it, at a size the stylesheet sets.
-        if (portrait) {
-          sectionEl.style.removeProperty("--title-size");
-        } else {
-          sectionEl.style.setProperty("--title-size", "100px");
-          const size = Math.max(36, Math.min((copyEl.clientWidth / solidEl.offsetWidth) * 100, 104));
-          sectionEl.style.setProperty("--title-size", `${size.toFixed(2)}px`);
-        }
-        const c = cardEl.getBoundingClientRect();
+        const c = stageEl.getBoundingClientRect();
         const r = copyEl.getBoundingClientRect();
         let next: MapAnchor;
-        if (portrait) {
-          // The whole archipelago fills the band between the dock and the
-          // overview: Batanes sits ~5.7 scale units above Manila, Mindanao's
-          // south ~9.2 below.
-          const top = 84;
-          const bottom = r.top - c.top - 28;
-          const scale = Math.max(12, Math.min(W * 0.06, (bottom - top) / 15.5));
-          next = { x: W / 2 - 0.9 * scale, y: top + 5.9 * scale, side: "right", scale };
-          // Solid down to Mindanao, gone before the overview.
-          const fadeFrom = Math.min(top + 15.1 * scale, bottom);
-          const fadeTo = Math.max(fadeFrom + 24, r.top - c.top - 8);
-          sectionEl.style.setProperty("--fade-from", `${Math.round(fadeFrom)}px`);
-          sectionEl.style.setProperty("--fade-to", `${Math.round(fadeTo)}px`);
-          sectionEl.style.setProperty("--map-h", `${Math.round(fadeTo + 8)}px`);
-          zone.edge = fadeTo;
+        if (tall) {
+          // The whole archipelago in a band over the copy: Batanes sits ~5.7
+          // scale units above Manila, Mindanao's south ~9.2 below.
+          const bottom = r.top - c.top - 24;
+          const scale = Math.max(12, Math.min(W * 0.058, bottom / 15.8));
+          next = { x: W / 2 - 0.9 * scale, y: 6.1 * scale, side: "right", scale };
+          sectionEl.style.setProperty("--map-h", `${Math.round(bottom + 24)}px`);
+          zone.edge = bottom;
         } else {
-          // Centred in the space right of the overview, Batanes to Mindanao in view.
+          // Centred in the room right of the copy, Batanes to Mindanao in view.
           const edge = r.right - c.left;
-          const scale = Math.min(W * 0.035, H * 0.06);
-          const left = edge + 40;
-          const right = W - 40;
-          next = { x: (left + right) / 2 - 0.9 * scale, y: (H + 10 - 3.95 * scale) / 2, side: "right", scale };
+          const scale = Math.min(W * 0.034, H * 0.058);
+          const left = edge + 48;
+          const right = W - 24;
+          next = { x: (left + right) / 2 - 0.9 * scale, y: (H + 16 - 3.95 * scale) / 2, side: "right", scale };
           sectionEl.style.removeProperty("--map-h");
-          // The map fades in from just inside the overview's edge.
           sectionEl.style.setProperty("--edge", `${Math.round(edge)}px`);
           zone.edge = edge;
         }
-        zone.portrait = portrait;
-        zone.floor = H - 72;
-
+        zone.tall = tall;
         next = { ...next, x: Math.round(next.x), y: Math.round(next.y), scale: Math.round((next.scale ?? 0) * 100) / 100 };
         if (!placed || placed.x !== next.x || placed.y !== next.y || placed.scale !== next.scale) {
           placed = next;
@@ -182,9 +137,8 @@ export function HomeBase({ statement }: { statement: string }) {
         }
       };
       layout();
-
       const observer = new ResizeObserver(() => layout());
-      observer.observe(cardEl);
+      observer.observe(stageEl);
       observer.observe(copyEl);
       let cancelled = false;
       document.fonts?.ready.then(() => {
@@ -199,10 +153,10 @@ export function HomeBase({ statement }: { statement: string }) {
       };
       const onMove = (e: PointerEvent) => {
         if (e.pointerType !== "mouse") return;
-        const c = cardEl.getBoundingClientRect();
+        const c = stageEl.getBoundingClientRect();
         const x = e.clientX - c.left;
         const y = e.clientY - c.top;
-        const overMap = zone.portrait ? y < zone.edge : x > zone.edge && y < zone.floor;
+        const overMap = zone.tall ? y < zone.edge : x > zone.edge;
         const at = overMap && !(e.target as Element).closest("a, button") ? map.current?.locate(x, y) : null;
         if (!at) {
           hideFix();
@@ -220,39 +174,57 @@ export function HomeBase({ statement }: { statement: string }) {
         fixEl.style.transform = `translate3d(${left}px, ${y + 20}px, 0)`;
         fixEl.dataset.on = "";
       };
-      cardEl.addEventListener("pointermove", onMove);
-      cardEl.addEventListener("pointerleave", hideFix);
+      stageEl.addEventListener("pointermove", onMove);
+      stageEl.addEventListener("pointerleave", hideFix);
 
-      /* ---- The title fills in as the bar slides across to reveal it ---- */
-      let onReveal: ((e: Event) => void) | null = null;
+      /* ---- Arrival: the city tracks in, as your name does at the top ---- */
       if (!reduce) {
-        sectionEl.dataset.fill = "";
-        const solidWords = Array.from(solidEl.querySelectorAll<HTMLElement>("[data-word]"));
-        const outlineWords = Array.from(outlineEl.querySelectorAll<HTMLElement>("[data-word]"));
-        const fill = gsap.timeline({ paused: true });
-        // The last 60% of the slide fills it, eased a little behind the bar.
-        const follow = gsap.quickTo(fill, "progress", { duration: 0.6, ease: "power2.out" });
-        onReveal = (e: Event) => follow(Math.min(1, Math.max(0, (Number((e as CustomEvent).detail) - 0.4) / 0.6)));
-        window.addEventListener(PROGRESS_EVENT, onReveal);
-        // Each word takes as long as it has letters, so the fill keeps an even pace.
-        let at = 0;
-        solidWords.forEach((word, i) => {
-          const length = (word.textContent ?? "").length;
-          fill.fromTo(word, { clipPath: CLIP.hidden }, { clipPath: CLIP.shown, duration: length, ease: "none" }, at);
-          // The outline under a word fades once the fill has covered it.
-          const outline = outlineWords[i];
-          if (outline) fill.fromTo(outline, { opacity: 1 }, { opacity: 0, duration: 2, ease: "none" }, at + length - 1);
-          at += length + 0.6;
+        const [rail] = q("[data-rail]");
+        if (rail) {
+          q("[data-rule]", rail).forEach((rule) => drawRule(rule, { trigger: rail }));
+          fadeUp(q("[data-rail-item]", rail), { trigger: rail, delay: 0.2 });
+        }
+        const [city] = q("[data-city]");
+        if (city) {
+          gsap.fromTo(
+            city,
+            { letterSpacing: "0.62em", opacity: 0, filter: "blur(12px)" },
+            {
+              letterSpacing: "0.16em",
+              opacity: 1,
+              filter: "blur(0px)",
+              duration: 2.4,
+              ease: "expo.out",
+              clearProps: "letterSpacing,opacity,filter",
+              scrollTrigger: { trigger: city, start: "top 88%", once: true },
+            },
+          );
+        }
+        fadeUp(q("[data-fade]", copyEl), { trigger: copyEl, delay: 0.5, stagger: 0.08 });
+        q("[data-spec]").forEach((row, i) => {
+          q("[data-rule]", row).forEach((rule) => drawRule(rule, { trigger: row, delay: i * 0.06 }));
+          fadeUp(q("[data-spec-item]", row), { trigger: row, delay: 0.2 + i * 0.06 });
+        });
+        // The day's arc draws itself over the horizon once its row is in view.
+        q("[data-daylight]").forEach((day) => {
+          day.dataset.anim = "";
+          ScrollTrigger.create({
+            trigger: day,
+            start: "top 88%",
+            once: true,
+            onEnter: () => {
+              day.dataset.in = "";
+            },
+          });
         });
       }
 
       return () => {
         cancelled = true;
-        if (onReveal) window.removeEventListener(PROGRESS_EVENT, onReveal);
+        stopHairlines();
         observer.disconnect();
-        cardEl.removeEventListener("pointermove", onMove);
-        cardEl.removeEventListener("pointerleave", hideFix);
-        delete sectionEl.dataset.fill;
+        stageEl.removeEventListener("pointermove", onMove);
+        stageEl.removeEventListener("pointerleave", hideFix);
         hideFix();
       };
     },
@@ -260,51 +232,72 @@ export function HomeBase({ statement }: { statement: string }) {
   );
 
   return (
-    <section ref={root} id="base" className={s.base} aria-labelledby="base-title">
-      <div className={s.lift}>
-        <div ref={card} className={s.card}>
-          <div className="wallpaper" />
-          <TacticalMap apiRef={map} anchor={anchor} className={s.map} />
+    <section ref={root} id="base" className={cx(st.chapter, s.base)} aria-labelledby="base-title">
+      <div className={st.inner}>
+        <Chapter link={link} />
+      </div>
 
-          <div className={s.layer}>
-            <div className={s.copy} data-copy>
-              <h2 id="base-title" className={s.title} data-title>
-                <Heading copy="outline" />
-                <Heading copy="solid" />
-              </h2>
+      <div ref={stage} className={s.stage}>
+        <TacticalMap apiRef={map} anchor={anchor} className={s.map} />
 
-              {/* Manila's time, as a world clock reads it to you */}
-              <div className={s.clock}>
-                <p className={s.place}>
-                  <span className={s.city}>
-                    {site.city}, {site.country}
+        <div className={cx(st.inner, s.layer)}>
+          <div className={s.copy} data-copy>
+            <p className={st.kicker} data-fade>
+              Base of operations
+            </p>
+            <h2 id="base-title" className={s.city}>
+              <span className="visually-hidden">
+                Base of operations: {site.city}, {site.country}
+              </span>
+              <span className={s.cityName} data-city aria-hidden="true">
+                {site.city}
+              </span>
+            </h2>
+            <p className={s.country} data-fade>
+              {site.country}
+            </p>
+
+            <dl className={s.spec}>
+              <div className={s.specRow} data-spec>
+                <span className={s.specRule} data-rule aria-hidden="true" />
+                <dt data-spec-item>Local time</dt>
+                <dd data-spec-item>
+                  <span className={s.time}>
+                    <Clock now={now} />
+                    <span className={s.zone}>{now ? formatOffset(now, site.timeZone) : "UTC+8"}</span>
                   </span>
                   <span className={s.relation}>{now ? relation(now) : " "}</span>
-                </p>
-                <p className={s.time}>
-                  <span className={s.digits}>{now ? formatTime(now, site.timeZone) : "--:--"}</span>
-                  <span className={cx("hud", s.offset)}>{now ? formatOffset(now, site.timeZone) : " "}</span>
-                </p>
+                </dd>
               </div>
-
-              <p className={s.statement}>{statement}</p>
-
-              <dl className={s.facts}>
-                {FACTS.map(({ label, value, detail }) => (
-                  <div key={label} className={s.fact}>
-                    <dt>{label}</dt>
-                    <dd>
-                      {value && <span className={s.value}>{value}</span>}
-                      <span className={s.detail}>{detail}</span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+              <div className={cx(s.specRow, s.specFigure)} data-spec>
+                <span className={s.specRule} data-rule aria-hidden="true" />
+                <dt data-spec-item>Daylight</dt>
+                <dd data-spec-item>
+                  <Daylight now={now} offset={now ? offsetMinutes(formatOffset(now, site.timeZone)) : 480} />
+                </dd>
+              </div>
+              <div className={s.specRow} data-spec>
+                <span className={s.specRule} data-rule aria-hidden="true" />
+                <dt data-spec-item>Coordinates</dt>
+                <dd data-spec-item>
+                  <span className={s.coords}>
+                    <span>{LAT}</span>
+                    <span>{LON}</span>
+                  </span>
+                </dd>
+              </div>
+              <div className={s.specRow} data-spec>
+                <span className={s.specRule} data-rule aria-hidden="true" />
+                <dt data-spec-item>Availability</dt>
+                <dd data-spec-item>
+                  <span className={s.available}>{site.availability.long}</span>
+                </dd>
+              </div>
+            </dl>
           </div>
-
-          <span ref={fix} className={cx("hud", s.fix)} aria-hidden="true" />
         </div>
+
+        <span ref={fix} className={cx("hud", s.fix)} aria-hidden="true" />
       </div>
     </section>
   );

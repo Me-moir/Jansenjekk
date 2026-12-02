@@ -1,0 +1,60 @@
+/* The method's drawings (see ./MethodFigure.tsx). */
+
+.figure {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 240 / 150;
+}
+
+/* Labels keep clear of the lines they cross */
+.figure .text {
+  stroke: var(--page-bg);
+  stroke-width: calc(var(--px, 1) * 4);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* The living parts start hidden; the page brings them in once the step is reached */
+.live {
+  opacity: 0;
+}
+
+/* A node that isn't the one being followed */
+.dim {
+  fill: color-mix(in srgb, var(--label) 55%, var(--page-bg));
+}
+
+/* The address bar of the shipped product */
+.address {
+  fill: color-mix(in srgb, var(--label) 12%, transparent);
+  stroke: none;
+}
+
+/* The product, live: a ring sending out a signal while in sight */
+.pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.figure[data-live] .pulse {
+  animation: pulse 2.8s var(--ease-out) infinite;
+}
+.figure[data-live] .pulseLate {
+  animation-delay: 1.4s;
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure[data-live] .pulse {
+    animation: none;
+  }
+}

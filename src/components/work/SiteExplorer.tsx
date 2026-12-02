@@ -95,7 +95,9 @@ export function SiteExplorer({ project }: { project: Project }) {
           <div className={s.phone}>
             <div className={s.phoneScreen}>
               <span className={s.island} aria-hidden="true" />
-              <ProjectView project={project} browser={browser} mobile />
+              <div className={s.phoneViewport}>
+                <ProjectView project={project} browser={browser} mobile />
+              </div>
             </div>
           </div>
         )}

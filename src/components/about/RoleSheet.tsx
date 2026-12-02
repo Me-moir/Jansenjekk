@@ -6,6 +6,7 @@ import type { PracticeArea } from "@/lib/portfolio-schema";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion, setScrollLocked } from "@/lib/smoother";
 import { Icon } from "../system/Icon";
+import { AboutPreviewText } from "./AboutPreviewText";
 import s from "./RoleSheet.module.css";
 
 function formatIndex(n: number) {
@@ -130,29 +131,29 @@ export function RoleSheet({
 
         <div ref={bodyRef} className={s.body}>
           <div className={s.header}>
-            <p className={s.kicker}>{role.category}</p>
+            <p className={s.kicker}><AboutPreviewText text={role.category} /></p>
             <h3 id="role-sheet-title" className={s.title}>
-              {role.title}
+              <AboutPreviewText text={role.title} />
             </h3>
           </div>
 
           <dl className={s.metaGrid}>
             <div>
               <dt>Focus</dt>
-              <dd>{role.focus}</dd>
+              <dd><AboutPreviewText text={role.focus} /></dd>
             </div>
             <div>
               <dt>Applied in</dt>
-              <dd>{role.appliedIn}</dd>
+              <dd><AboutPreviewText text={role.appliedIn} /></dd>
             </div>
           </dl>
 
           <div className={s.capabilities}>
             <p className={s.metaLabel}>Core Capabilities</p>
-            <p className={s.metaValue}>{role.capabilities}</p>
+            <p className={s.metaValue}><AboutPreviewText text={role.capabilities} /></p>
           </div>
 
-          <p className={s.description}>{role.description}</p>
+          <p className={s.description}><AboutPreviewText text={role.description} /></p>
         </div>
 
         <nav className={s.pager} aria-label="Browse practice areas">

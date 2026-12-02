@@ -1,195 +1,154 @@
-/* Home's second screen: where you work from and who you are, at a glance.
-   The overview on the left, the map owning the right (on tall screens: the
-   map on top, the overview below it). Same card as the hero. */
-.base {
-  /* The column's margin; the status strip lines up with it. Matches the hero. */
-  --pad-x: clamp(28px, 6.5vw, 112px);
-  position: relative;
-  height: 100svh;
-  min-height: 620px;
-  padding: var(--card-inset);
-}
+/* Chapter two: where you work from. The city set large on the left over a
+   spec sheet of hairlines; the tactical map holds the right, fading in from
+   just inside the copy's edge (on tall screens: the map in a band on top,
+   the copy below it). */
 
-.lift {
-  height: 100%;
-  transform-origin: 50% 35%;
-  will-change: transform, opacity;
-}
-
-.card {
+.stage {
   position: relative;
-  height: 100%;
-  border-radius: var(--card-radius);
-  overflow: hidden;
   isolation: isolate;
-  background: var(--wb);
-  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  min-height: max(660px, 94svh);
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: clamp(48px, 6vw, 112px) var(--pad-x) clamp(48px, 6vw, 112px);
 }
 
-/* The map draws its own grid, so the wallpaper's steps aside. */
-.card > :global(.wallpaper)::before {
-  display: none;
-}
-/* By night the wallpaper dims so the map reads as a lit display. */
-:global(:root[data-mode="dark"]) .card > :global(.wallpaper) {
-  filter: brightness(0.5) saturate(0.85);
-}
-
-/* Wide screens: the map fades out under the overview and above the strip. */
+/* The map fades in right of the copy, and out at the top and foot. */
 .map {
   -webkit-mask-image:
-    linear-gradient(90deg, transparent 0, transparent calc(var(--edge, 46%) - 40px), #000 calc(var(--edge, 46%) + 140px)),
-    linear-gradient(to top, transparent 0%, #000 13%);
+    linear-gradient(90deg, transparent 0, transparent calc(var(--edge, 50%) - 24px), #000 calc(var(--edge, 50%) + 180px)),
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 84%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(90deg, transparent 0, transparent calc(var(--edge, 46%) - 40px), #000 calc(var(--edge, 46%) + 140px)),
-    linear-gradient(to top, transparent 0%, #000 13%);
+    linear-gradient(90deg, transparent 0, transparent calc(var(--edge, 50%) - 24px), #000 calc(var(--edge, 50%) + 180px)),
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 84%, transparent 100%);
   mask-composite: intersect;
 }
 
-/* ---- The overview ---- */
-
 .layer {
-  position: absolute;
-  inset: 0;
+  position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding: clamp(92px, 12vh, 124px) var(--pad-x) clamp(80px, 10vh, 104px);
-  color: var(--hero-ink);
   pointer-events: none;
 }
-
 .copy {
-  display: grid;
-  justify-items: start;
-  width: min(600px, 46%);
+  width: min(660px, 48%);
   pointer-events: auto;
 }
 
-/* The title: an outline and the solid copy that fills it, in one cell */
-.title {
-  display: grid;
-  margin: 0;
-  font-size: var(--title-size, clamp(2.5rem, 4.4vw, 5rem));
-  font-weight: 780;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+/* Manila, as your name is set at the top of the page: thin capitals, wide apart */
+.city {
+  margin: clamp(18px, 2.2vw, 32px) 0 0 -0.05em;
+  font-size: clamp(56px, 8.6vw, 180px);
+  font-weight: 200;
+  line-height: 0.88;
 }
-.heading {
-  grid-area: 1 / 1;
-  justify-self: start;
-  width: max-content;
+.cityName {
+  display: block;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
-.word {
-  position: relative;
-  display: inline-block;
-}
-/* Spacing trails each word (not leads it), so wrapped lines start flush. */
-.word:not(:last-child) {
-  margin-right: 0.22em;
-}
-/* The outline only shows while the fill is running. */
-.outline {
-  visibility: hidden;
-}
-.base[data-fill] .outline {
-  visibility: visible;
-}
-.outline .word {
-  color: transparent;
-  -webkit-text-stroke: max(1px, 0.011em) color-mix(in srgb, var(--hero-ink) 42%, transparent);
-}
-
-/* Manila's time, as a world clock reads it to whoever's visiting */
-.clock {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  width: 100%;
-  margin-top: clamp(20px, 3.2vh, 32px);
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--separator);
-}
-.place,
-.time {
-  display: grid;
-  gap: 3px;
-}
-.city {
-  font-size: var(--fs-title3);
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-.relation {
-  font-size: var(--fs-footnote);
-  font-weight: 500;
+.country {
+  margin-top: clamp(16px, 1.8vw, 28px);
+  font-size: clamp(20px, 1.7vw, 30px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
   color: var(--label-2);
 }
-.time {
-  justify-items: end;
+
+/* ---- The spec sheet ---- */
+
+.spec {
+  margin-top: clamp(56px, 6.6vw, 112px);
 }
-.digits {
-  font-size: clamp(2.25rem, 3vw, 3rem);
+.specRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(118px, 0.36fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px 28px;
+  padding: clamp(18px, 1.8vw, 28px) 0;
+}
+.specRow:last-child {
+  border-bottom: 1px solid var(--separator);
+}
+.specRule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--separator);
+}
+/* A row holding a drawing: its label level with the drawing's middle */
+.specFigure {
+  align-items: center;
+}
+.specRow dt {
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--label-2);
+}
+.specRow dd {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 0;
+}
+
+/* The local time, in light digits; the colon breathes with the seconds */
+.time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.clock {
+  font-size: clamp(44px, 4.6vw, 88px);
+  font-weight: 200;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.colon {
+  display: inline-block;
+  margin-inline: 0.02em;
+  animation: colon 1s ease-in-out infinite alternate;
+}
+@keyframes colon {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.22;
+  }
+}
+.zone {
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  letter-spacing: 0.12em;
+  color: var(--label-2);
+}
+.relation {
+  font-size: clamp(14px, 0.25vw + 12px, 16px);
+  color: var(--label-2);
+}
+.coords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7em;
+  font-size: clamp(22px, 1.9vw, 34px);
   font-weight: 300;
-  line-height: 0.95;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.offset {
-  color: var(--hud-ink);
-}
-
-/* What you do, in your words */
-.statement {
-  width: 100%;
-  margin-top: clamp(16px, 2.6vh, 24px);
-  font-size: clamp(1rem, 0.3vw + 0.9rem, 1.1875rem);
-  line-height: 1.5;
-  letter-spacing: -0.012em;
-  text-align: justify;
-  color: color-mix(in srgb, var(--hero-ink) 78%, transparent);
-}
-
-/* Education and practice areas */
-.facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 28px;
-  width: 100%;
-  margin: clamp(16px, 2.8vh, 28px) 0 0;
-}
-.fact {
-  display: grid;
-  align-content: start;
-  gap: 3px;
-  padding: 11px 0 13px;
-  border-top: 1px solid var(--separator);
-}
-.fact dt {
-  font-size: var(--fs-caption);
-  font-weight: 560;
-  color: var(--label-2);
-}
-.fact dd {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-}
-.value {
-  font-size: var(--fs-subhead);
-  font-weight: 620;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.detail {
-  font-size: var(--fs-footnote);
-  line-height: 1.35;
-  color: var(--label-2);
+.available {
+  max-width: 28ch;
+  font-size: clamp(17px, 1.25vw, 22px);
+  line-height: 1.45;
+  letter-spacing: -0.015em;
 }
 
 /* ---- A position fix beside the pointer, over the map ---- */
@@ -215,78 +174,32 @@
   opacity: 1;
 }
 
-/* ---- Short wide screens: the overview tightens up ---- */
-
-@media (min-aspect-ratio: 4/5) and (max-height: 780px) {
-  .layer {
-    padding-top: 88px;
-    padding-bottom: 76px;
-  }
-  .clock {
-    margin-top: 16px;
-    padding-bottom: 10px;
-  }
-  .statement {
-    margin-top: 12px;
-    font-size: var(--fs-callout);
-  }
-  .facts {
-    margin-top: 12px;
-  }
-  .fact {
-    padding: 8px 0 9px;
-  }
-}
-
-/* ---- Tall screens: the map in a band on top, the overview below it; the
-   screen grows to fit ---- */
+/* ---- Tall screens: the map in a band on top, the copy below ---- */
 
 @media (max-aspect-ratio: 4/5) {
-  .base {
-    --pad-x: clamp(20px, 5vw, 40px);
-    height: auto;
+  .stage {
+    display: block;
+    min-height: 0;
+    padding-top: max(340px, 56svh);
   }
-  .lift,
-  .card {
-    height: auto;
-  }
-  .card {
-    min-height: calc(100svh - 2 * var(--card-inset));
-  }
-  /* The script measures where Mindanao ends and the overview begins. */
   .map {
     bottom: auto;
-    height: var(--map-h, 50svh);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-from, 36%), transparent var(--fade-to, 52%));
-    mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-from, 36%), transparent var(--fade-to, 52%));
-  }
-  .layer {
-    position: relative;
-    inset: auto;
-    justify-content: flex-start;
-    padding-top: max(300px, 46svh);
-    padding-left: max(32px, var(--pad-x));
-    padding-bottom: clamp(92px, 12vh, 116px);
+    height: var(--map-h, 52svh);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 72%, transparent 100%);
   }
   .copy {
     width: 100%;
   }
-  .title {
-    font-size: clamp(2.5rem, 11vw, 4.5rem);
-  }
-  .heading {
-    width: auto;
-    white-space: normal;
+  .city {
+    font-size: clamp(52px, 15vw, 132px);
   }
 }
 
-/* Narrow screens: left-aligned body copy and one fact to a row. */
 @media (max-width: 600px) {
-  .statement {
-    text-align: left;
-  }
-  .facts {
-    grid-template-columns: 1fr;
+  .specRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
 
@@ -294,5 +207,11 @@
 @media (pointer: coarse) {
   .fix {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colon {
+    animation: none;
   }
 }

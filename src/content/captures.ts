@@ -32,3 +32,8 @@ export const capturedAt = manifest.capturedAt;
 export function capturesFor(slug: ProjectSlug): CapturePage[] {
   return manifest.projects[slug]?.pages ?? [];
 }
+
+export function projectPreviewImage(slug?: ProjectSlug): string | undefined {
+  if (slug === "prestige-portal") return "/work/prestige-signin-preview.webp";
+  return slug ? capturesFor(slug)[0]?.desktop.tiles[0]?.src : undefined;
+}

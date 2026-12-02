@@ -47,7 +47,7 @@ const MODE_OPTIONS: { value: Mode; label: React.ReactNode }[] = [
 const noop = () => () => {};
 
 /**
- * Appearance, theme and pointer settings, styled after iOS Control Center.
+ * Appearance, navigation and pointer settings, styled after iOS Control Center.
  * The trigger sits in the nav dock; the panel is portalled to <body> because
  * the dock's backdrop-filter would otherwise contain its fixed positioning.
  */
@@ -64,7 +64,7 @@ export function ControlCenter({
     () => false,
   );
   const [open, setOpen] = useState(false);
-  const { mode, theme, cursor, pointer } = usePrefs();
+  const { mode, theme, cursor, pointer, navigationLocked } = usePrefs();
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)", false);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -101,7 +101,7 @@ export function ControlCenter({
           ref={trigger}
           type="button"
           className={cx(triggerClassName, s.trigger)}
-          aria-label="Appearance and theme"
+          aria-label="Control Center"
           aria-expanded={open}
           aria-controls="control-center"
           data-open={open}
@@ -125,7 +125,7 @@ export function ControlCenter({
               ref={panel}
               id="control-center"
               role="dialog"
-              aria-label="Appearance and theme"
+              aria-label="Control Center"
               className={cx("glass", s.panel)}
               data-open={open}
               inert={!open}
@@ -161,6 +161,14 @@ export function ControlCenter({
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className={cx(s.group, s.row)}>
+                <div>
+                  <p className={s.rowTitle}>Lock navigation</p>
+                  <p className={s.rowHint}>Keep the dock visible while scrolling</p>
+                </div>
+                <Switch checked={navigationLocked} onChange={prefs.setNavigationLocked} label="Lock navigation" />
               </div>
 
               {finePointer && (

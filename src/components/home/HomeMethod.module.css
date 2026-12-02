@@ -1,0 +1,156 @@
+/* Chapter five: how a system comes together, in four steps under one line. */
+
+.title {
+  margin-top: clamp(64px, 8.6vw, 144px);
+}
+
+.flow {
+  margin-top: clamp(96px, 11vw, 184px);
+}
+/* Each step's drawing, in its own cell: ruled across the top, down each
+   step's edge to its node on the line, on a faint field of dots */
+.figures {
+  --inset: clamp(18px, 2.4vw, 40px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(28px, 3.2vw, 64px);
+  /* Ruled out to the page's long rules, which close it at either side */
+  margin-inline: calc(-1 * var(--inset));
+  padding-inline: var(--inset);
+  border-top: 1px solid var(--separator);
+}
+.cell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  padding: clamp(36px, 3.6vw, 64px) clamp(14px, 1.6vw, 28px) clamp(28px, 2.8vw, 48px);
+  border-left: 1px solid var(--separator);
+}
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in srgb, var(--label) 22%, transparent) 0.8px, transparent 1.2px);
+  background-size: 14px 14px;
+  background-position: 7px 7px;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+  opacity: 0.55;
+}
+.cell:first-of-type {
+  border-left: 0;
+}
+.cell svg {
+  max-width: 300px;
+}
+.track {
+  position: relative;
+}
+/* The step's own drawing, when the steps stack */
+.inline {
+  display: none;
+}
+/* The line the steps hang from, and the light that draws along it */
+.line {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--separator);
+}
+.lineFill {
+  position: absolute;
+  inset: 0;
+  background: var(--label);
+  transform-origin: 0 50%;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(28px, 3.2vw, 64px);
+}
+.step {
+  position: relative;
+  padding-top: clamp(40px, 4vw, 64px);
+}
+/* Each step's own hairline, for when they stack (the shared line is hidden then) */
+.rule {
+  display: none;
+}
+/* Where the step meets the line: a ring that fills in when lit */
+.node {
+  --lit: 1;
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) calc(var(--lit) * 100%), var(--page-bg));
+  box-shadow:
+    0 0 0 1px var(--label),
+    0 0 0 5px var(--page-bg);
+}
+.num {
+  display: block;
+  font-size: clamp(64px, 6.6vw, 128px);
+  font-weight: 200;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.stepTitle {
+  margin-top: clamp(32px, 3.4vw, 56px);
+  font-size: clamp(20px, 1.5vw, 28px);
+  font-weight: 460;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+}
+.stepBody {
+  max-width: 30ch;
+  margin-top: 12px;
+  font-size: clamp(15px, 0.3vw + 12px, 17px);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: var(--label-2);
+}
+
+/* ---- Narrower screens: two to a row, then one; each under its own hairline ---- */
+
+@media (max-width: 1023px) {
+  .line,
+  .node,
+  .figures {
+    display: none;
+  }
+  .inline {
+    display: block;
+    width: min(100%, 300px);
+    margin-bottom: 28px;
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(48px, 7vw, 72px) clamp(24px, 4vw, 48px);
+  }
+  .step {
+    padding-top: 32px;
+  }
+  .rule {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--separator);
+  }
+}
+@media (max-width: 600px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .num {
+    font-size: 64px;
+  }
+}

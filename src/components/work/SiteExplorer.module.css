@@ -1,5 +1,6 @@
 .explorer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -67,6 +68,7 @@
 .stage {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: clamp(36px, 5vw, 72px) clamp(14px, 4vw, 64px);
   border-radius: calc(var(--card-radius) - 8px);
@@ -152,9 +154,10 @@
 .phone {
   position: relative;
   z-index: 1;
-  width: min(360px, 100%);
-  padding: 11px;
-  border-radius: 56px;
+  width: min(360px, 100%, 37svh);
+  container-type: inline-size;
+  padding: clamp(5px, 1.5vw, 11px);
+  border-radius: clamp(28px, 10vw, 56px);
   background: linear-gradient(150deg, light-dark(#eef1f6, #3a3a40), light-dark(#c6cedb, #121215) 40%, light-dark(#dae0e9, #26262b));
   box-shadow:
     0 0 0 0.5px rgba(255, 255, 255, 0.18),
@@ -162,24 +165,22 @@
     var(--shadow-lg);
 }
 .phoneScreen {
-  position: relative;
+  display: grid;
+  grid-template-rows: 9% minmax(0, 1fr);
   aspect-ratio: 9 / 19.5;
-  max-height: 76svh;
-  border-radius: 46px;
+  border-radius: 13.5cqi;
   overflow: hidden;
   background: light-dark(var(--bg-sunken), #070708);
 }
 .island {
-  position: absolute;
-  z-index: 2;
-  top: 11px;
-  left: 50%;
-  width: 96px;
-  height: 28px;
-  translate: -50% 0;
+  place-self: center;
+  width: 30%;
+  height: 46%;
   border-radius: 999px;
   background: #000;
-  pointer-events: none;
+}
+.phoneViewport {
+  position: relative;
 }
 
 .note {

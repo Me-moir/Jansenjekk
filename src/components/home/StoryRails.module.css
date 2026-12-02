@@ -1,0 +1,29 @@
+/* The long rules down either side of Home's story (see ./StoryRails.tsx). */
+
+.rails {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 320px), transparent);
+  mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 320px), transparent);
+}
+.rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--story-rail-edge);
+  width: 1px;
+  background: var(--separator);
+}
+.rule + .rule {
+  left: auto;
+  right: var(--story-rail-edge);
+}
+
+/* Narrow screens have no margin to spare for them */
+@media (max-width: 860px) {
+  .rails {
+    display: none;
+  }
+}

@@ -41,19 +41,8 @@
 .back:hover {
   background: var(--fill-2);
 }
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 32px;
-}
-.kicker {
-  color: var(--label-2);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
 .title {
-  margin-top: 18px;
+  margin-top: 28px;
   font-size: clamp(2.6rem, 1.2rem + 4vw, 5rem);
   font-weight: 740;
   font-variation-settings: "wdth" 108;
@@ -259,6 +248,7 @@
 /* The site, full width */
 .explore {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding: clamp(28px, 4vw, 64px) clamp(14px, 3vw, 48px);
   border-radius: var(--card-radius);

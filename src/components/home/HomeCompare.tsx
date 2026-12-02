@@ -1,35 +1,57 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/smoother";
+import { onBootReveal } from "@/lib/boot";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { ensureSmoother, getSmoother, prefersReducedMotion, scrollToTarget } from "@/lib/smoother";
 import s from "./HomeCompare.module.css";
 
-/** Home reports how far the base is revealed (0 to 1) as the bar moves. */
+/** Home reports how far the second screen is revealed (0 to 1) as the bar moves. */
 export const PROGRESS_EVENT = "home:reveal-progress";
+/**
+ * And how far through the whole pinned opening the page is (0 to 1): the
+ * bar's slide, then the beat the second screen holds before the page
+ * scrolls on.
+ */
+export const PIN_EVENT = "home:pin-progress";
 
-/** How long one slide across takes, in seconds. */
-const SLIDE = 1.15;
 /**
  * How far the bar travels: it rests this far in from the card's right edge
- * (so the base peeks through), and scrolling takes it no closer than the
- * same distance to the left edge. Dragging can still take it to either edge.
+ * (so the second screen peeks through), and goes no closer than the same
+ * distance to the left edge, whether it's scrolled, dragged or moved by keys.
  */
 const REST = 0.025;
 const MAX = 1 - REST;
 /**
- * Scrolling: how many screen-heights of wheel (or finger) travel take the
- * bar all the way across, and how quickly it glides after (per second).
+ * The opening holds still while the page scrolls this many screen-heights:
+ * `slide` takes the bar all the way across, then the second screen `hold`s
+ * for a beat before the page carries on scrolling as usual.
  */
-const SCRUB = { range: 1.1, touch: 0.8, ease: 9 };
+const PIN = { slide: 1, hold: 0.55 };
+/** Over the hold, the bar rests a beat (this share of it), then glides on
+    past the left edge and fades, gone just as the pin lets go. */
+const EXIT = { rest: 0.3 };
+/** How far past the card's left edge the bar goes, in px. */
+const OUT = 64;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/**
+ * The bar's entrance, in seconds from the site showing: the first time it
+ * waits for the hero's copy to land; coming back to Home it simply fades in.
+ */
+const ENTER = { first: 1.1, again: 0.3 };
+let barPlayed = false;
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
- * Home's two screens as one, after Aceternity's compare slider: the hero
- * lies over the base, cut away right of a glowing bar. Scrolling (wheel,
- * swipe or keys) moves the bar across bit by bit to reveal the base, or
- * back; the bar's handle can also be dragged to compare the two.
+ * Home's opening two screens as one, after Aceternity's compare slider: the
+ * hero lies over the second screen, cut away right of a glowing bar. The
+ * opening is pinned while the page scrolls the bar across, bit by bit, to
+ * reveal the second screen (or back); once it's across and has held for a
+ * beat, the page scrolls on as usual into the rest of Home. The bar's
+ * handle can also be dragged, which scrolls the page to match.
  */
-export function HomeCompare({ first, second }: { first: ReactNode; second: ReactNode }) {
+export function HomeCompare({ first, second, secondName }: { first: ReactNode; second: ReactNode; secondName: string }) {
   const root = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const topInner = useRef<HTMLDivElement>(null);
@@ -39,7 +61,16 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
   const handle = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const sparks = useRef<HTMLCanvasElement>(null);
-  const api = useRef<{ set: (p: number) => void; slide: (to: number) => void; get: () => number } | null>(null);
+  const hint = useRef<HTMLDivElement>(null);
+  const api = useRef<{
+    /** Moves the bar to `p` (0 to 1) at once, and the page with it. */
+    set: (p: number) => void;
+    /** Scrolls the page so the bar glides to `p`. */
+    slide: (p: number) => void;
+    leave: () => void;
+    get: () => number;
+    drag: (on: boolean) => void;
+  } | null>(null);
 
   useGSAP(
     () => {
@@ -53,19 +84,28 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
       const beamEl = beam.current;
       const ticksEl = ticks.current;
       if (!rootEl || !topEl || !topInnerEl || !underEl || !handleEl || !trackEl || !beamEl || !ticksEl || !canvas) return;
+      ensureSmoother();
       const reduce = prefersReducedMotion();
 
-      // p: 0 shows the hero, 1 the base. The bar sits at the card's right
-      // edge at 0 and its left edge at 1.
+      // p: 0 shows the hero, 1 the second screen. The bar sits at the card's
+      // right edge at 0 and its left edge at 1.
       const state = { p: REST };
       let inset = 0;
       let cardW = 0;
+      // Where the bar ends up once it has left: past the card's left edge.
+      let pOut = 1;
+      // The sparkles' frame loop, and whether the opening is on screen (the
+      // scroll can move the bar before everything below is set up).
+      let raf = 0;
+      let last = 0;
+      let inView = true;
 
       // The track lies exactly over the card.
       let rootW = 0;
       const measure = () => {
         inset = trackEl.offsetLeft;
         cardW = trackEl.clientWidth;
+        pOut = cardW ? 1 + OUT / cardW : 1;
         rootW = rootEl.clientWidth;
         apply();
       };
@@ -77,6 +117,7 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
       // when it changes.
       let edge = "";
       let pctShown = -1;
+      let alongShown = -1;
       const apply = () => {
         const p = state.p;
         const x = inset + (1 - p) * cardW;
@@ -94,89 +135,116 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
         if (nextEdge !== edge) {
           edge = nextEdge;
           rootEl.dataset.edge = edge;
-          // The base only takes part once it's being revealed; the hero
-          // steps out once it's gone.
+          // The second screen only takes part once it's being revealed; the
+          // hero steps out once it's gone.
           underEl.inert = edge === "start";
           topEl.inert = edge === "end";
         }
         // How far along its travel the bar is, 0 to 1.
-        const along = Math.min(1, Math.max(0, (p - REST) / (MAX - REST)));
+        const along = clamp01((p - REST) / (MAX - REST));
         const pct = Math.round(along * 100);
         if (pct !== pctShown) {
           pctShown = pct;
           handleEl.setAttribute("aria-valuenow", String(pct));
-          handleEl.setAttribute("aria-valuetext", pct === 0 ? "Hero" : pct === 100 ? "Base of operations" : `${pct}% Base of operations`);
+          handleEl.setAttribute("aria-valuetext", pct === 0 ? "Hero" : pct === 100 ? secondName : `${pct}% ${secondName}`);
         }
-        window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: along }));
+        if (along !== alongShown) {
+          alongShown = along;
+          window.dispatchEvent(new CustomEvent(PROGRESS_EVENT, { detail: along }));
+        }
         wakeSparks();
       };
-
-      // Scrolling sets a goal the bar glides after. Keyboard jumps tween it
-      // the whole way instead.
-      let goal = REST;
-      let sliding = false;
-      let loop = 0;
-      let loopAt = 0;
-      const glide = (now: number) => {
-        loop = 0;
-        const dt = loopAt ? Math.min(0.05, (now - loopAt) / 1000) : 1 / 60;
-        loopAt = now;
-        state.p += (goal - state.p) * (reduce ? 1 : 1 - Math.exp(-SCRUB.ease * dt));
-        if (Math.abs(goal - state.p) < 0.0005) state.p = goal;
-        apply();
-        if (state.p !== goal) loop = requestAnimationFrame(glide);
-        else loopAt = 0;
-      };
-      const stopSlide = () => {
-        if (!sliding) return;
-        gsap.killTweensOf(state);
-        sliding = false;
-        goal = state.p;
-      };
-
-      const set = (p: number) => {
-        stopSlide();
-        cancelAnimationFrame(loop);
-        loop = 0;
-        goal = state.p = Math.min(1, Math.max(0, p));
+      const setP = (p: number) => {
+        state.p = Math.min(MAX, Math.max(REST, p));
         apply();
       };
 
-      const scrub = (by: number) => {
-        stopSlide();
-        // Arrive at the top of the base, whatever was read last time.
-        if (by > 0 && state.p <= REST + 0.002) underEl.scrollTop = 0;
-        // Scrolling back stops at the resting place (unless dragged past it).
-        goal = Math.min(Math.max(MAX, goal), Math.max(Math.min(REST, goal), goal + by));
-        if (!loop) loop = requestAnimationFrame(glide);
-      };
-
-      const slide = (target: number) => {
-        const to = Math.min(MAX, Math.max(REST, target));
-        cancelAnimationFrame(loop);
-        loop = 0;
-        gsap.killTweensOf(state);
-        goal = to;
-        if (to === MAX && state.p <= REST + 0.002) underEl.scrollTop = 0;
-        if (reduce) {
-          state.p = to;
-          apply();
-          return;
-        }
-        sliding = true;
-        gsap.to(state, {
-          p: to,
-          duration: SLIDE * Math.max(0.35, Math.abs(to - state.p)),
-          ease: "power3.inOut",
-          onUpdate: apply,
+      /* ---- The bar's entrance ---- */
+      // Until it starts, the bar and the scroll hint wait unseen (see the CSS).
+      // The line draws out from its middle, a gleam runs down it, the caps
+      // settle onto its ends, then the handle pops in and the hint rises.
+      let entrance: gsap.core.Timeline | null = null;
+      let pops: Animation[] = [];
+      const cancelEnter = onBootReveal(() => {
+        rootEl.dataset.bar = "";
+        if (reduce) return;
+        const q = (selector: string) => Array.from(rootEl.querySelectorAll<HTMLElement>(selector));
+        const [line] = q(`.${s.line}`);
+        const caps = q(`.${s.cap}`);
+        const glows = q(`.${s.glow}, .${s.glowCore}, .${s.sparks}`);
+        const [ticksIn] = q(`.${s.ticks}`);
+        const [gleam] = q(`.${s.gleam}`);
+        const hintEl = hint.current;
+        const quick = barPlayed;
+        const delay = quick ? ENTER.again : ENTER.first;
+        const tl = gsap.timeline({
+          delay,
           onComplete: () => {
-            sliding = false;
+            barPlayed = true;
           },
         });
-      };
-      api.current = { set, slide, get: () => state.p };
+        entrance = tl;
+        // Use the Web Animations API so the entrance leaves inline styles alone.
+        const pop = (el: HTMLElement | null, frames: Keyframe[], at: number, duration: number, easing: string) => {
+          if (el) pops.push(el.animate(frames, { delay: (delay + at) * 1000, duration: duration * 1000, easing, fill: "backwards" }));
+        };
+        if (quick) {
+          const fade = [{ opacity: 0 }, { opacity: 1 }];
+          pop(handleEl, fade, 0, 0.7, "ease-out");
+          pop(hintEl, fade, 0, 0.7, "ease-out");
+          tl.from([line, ticksIn, ...caps, ...glows], {
+            opacity: 0,
+            duration: 0.7,
+            ease: "power2.out",
+            clearProps: "opacity",
+          });
+          return;
+        }
+        tl.fromTo(
+          line,
+          { scaleY: 0, opacity: 0 },
+          { scaleY: 1, opacity: 1, duration: 1.5, ease: "expo.inOut", clearProps: "transform,opacity" },
+          0,
+        )
+          .fromTo(
+            gleam,
+            { yPercent: -100, opacity: 1 },
+            { yPercent: 700, duration: 1.6, ease: "power2.inOut" },
+            0.55,
+          )
+          .set(gleam, { opacity: 0, clearProps: "transform" })
+          .from(ticksIn, { opacity: 0, duration: 1, ease: "power1.out", clearProps: "opacity" }, 0.9)
+          .from(
+            caps,
+            { opacity: 0, y: (i: number) => (i === 0 ? -14 : 14), duration: 0.9, ease: "expo.out", clearProps: "opacity,transform" },
+            1.1,
+          )
+          .from(glows, { opacity: 0, duration: 1.2, ease: "power1.out", clearProps: "opacity" }, 1.2);
+        pop(
+          handleEl,
+          [
+            { opacity: 0, scale: 0.4, rotate: "-90deg" },
+            { opacity: 1, scale: 1, rotate: "0deg" },
+          ],
+          1.35,
+          0.85,
+          "cubic-bezier(0.34, 1.8, 0.64, 1)",
+        );
+        pop(
+          hintEl,
+          [
+            { opacity: 0, transform: "translateY(12px)", filter: "blur(6px)" },
+            { opacity: 1, transform: "none", filter: "blur(0px)" },
+          ],
+          1.8,
+          1,
+          "cubic-bezier(0.16, 1, 0.3, 1)",
+        );
+      });
 
       /* ---- Sparkles drift beside the bar while it's on the card ---- */
+      // Only while the opening is on screen and the page is showing: once
+      // the page has scrolled on, they rest.
       const ctx = canvas.getContext("2d");
       const dots = Array.from({ length: 70 }, () => ({
         x: Math.random(),
@@ -185,8 +253,6 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
         v: 0.02 + Math.random() * 0.06,
         phase: Math.random() * Math.PI * 2,
       }));
-      let raf = 0;
-      let last = 0;
       const draw = (t: number) => {
         raf = 0;
         if (!ctx) return;
@@ -214,93 +280,91 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
         if (onCard()) raf = requestAnimationFrame(draw);
         else last = 0;
       };
-      const onCard = () => state.p > 0.002 && state.p < 0.998;
+      const onCard = () => inView && document.visibilityState === "visible" && state.p > 0.002 && state.p < 0.998;
       function wakeSparks() {
         if (!reduce && !raf && onCard()) raf = requestAnimationFrame(draw);
       }
+      const sight = new IntersectionObserver(([entry]) => {
+        inView = entry?.isIntersecting ?? true;
+        wakeSparks();
+      });
+      sight.observe(rootEl);
+      document.addEventListener("visibilitychange", wakeSparks);
 
-      /* ---- Scrolling moves the bar instead of the page ---- */
-      const visible = () => rootEl.checkVisibility?.() ?? rootEl.offsetParent !== null;
-      const ownsScroll = (target: EventTarget | null) =>
-        target instanceof Element && !!target.closest('[role="dialog"], [data-scroll-own]');
-
-      // On tall screens the base runs longer than the screen: once it's fully
-      // revealed it scrolls on its own, and scrolling back up past its top
-      // moves the bar again.
-      const baseScrolls = () => underEl.scrollHeight > underEl.clientHeight + 2;
-      const baseTakes = (forward: boolean) =>
-        state.p >= MAX - 0.002 && goal >= MAX && baseScrolls() && (forward || underEl.scrollTop > 0);
-
-      const onWheel = (e: WheelEvent) => {
-        if (!visible() || ownsScroll(e.target) || e.ctrlKey || rootEl.hasAttribute("data-dragging")) return;
-        const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-        if (!dy || baseTakes(dy > 0)) return;
-        scrub(dy / (window.innerHeight * SCRUB.range));
+      /* ---- The page's scroll moves the bar while the opening is pinned ---- */
+      // While the bar is being dragged, the bar leads and the page follows it.
+      let dragging = false;
+      const pin = ScrollTrigger.create({
+        trigger: rootEl,
+        start: "top top",
+        end: () => `+=${Math.round(window.innerHeight * (PIN.slide + PIN.hold))}`,
+        pin: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          window.dispatchEvent(new CustomEvent(PIN_EVENT, { detail: self.progress }));
+          if (dragging) return;
+          const t = self.progress * (PIN.slide + PIN.hold);
+          if (t <= PIN.slide) {
+            trackEl.style.removeProperty("opacity");
+            setP(REST + (t / PIN.slide) * (MAX - REST));
+            return;
+          }
+          // Then, as the second screen holds, the bar takes its leave.
+          const out = easeInOut(clamp01((t - PIN.slide - PIN.hold * EXIT.rest) / (PIN.hold * (1 - EXIT.rest))));
+          state.p = MAX + out * (pOut - MAX);
+          const fade = clamp01((out - 0.35) / 0.65);
+          if (fade > 0) trackEl.style.opacity = (1 - fade).toFixed(3);
+          else trackEl.style.removeProperty("opacity");
+          apply();
+        },
+      });
+      /** Where the page has to be for the bar to sit at `p`. */
+      const scrollFor = (p: number) => {
+        const along = clamp01((p - REST) / (MAX - REST));
+        return pin.start + (along * (pin.end - pin.start) * PIN.slide) / (PIN.slide + PIN.hold);
       };
-
-      let touchY: number | null = null;
-      const onTouchStart = (e: TouchEvent) => {
-        // A touch on the handle or the line drags the bar; it isn't a scroll.
-        const onBar = handleEl.contains(e.target as Node) || beamEl.contains(e.target as Node);
-        touchY = e.touches.length === 1 && !onBar ? e.touches[0].clientY : null;
+      const set = (p: number) => {
+        setP(p);
+        scrollToTarget(scrollFor(state.p), false);
       };
-      const onTouchMove = (e: TouchEvent) => {
-        if (touchY === null || e.touches.length !== 1) return;
-        const y = e.touches[0].clientY;
-        const dy = touchY - y; // finger up: forward
-        touchY = y;
-        if (!dy || baseTakes(dy > 0)) return;
-        scrub(dy / (window.innerHeight * SCRUB.touch));
-      };
-      const onTouchEnd = () => {
-        touchY = null;
-      };
-
-      const onKey = (e: globalThis.KeyboardEvent) => {
-        if (!visible() || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
-        const t = e.target as Element | null;
-        if (t?.closest("input, textarea, select, [contenteditable], [role='slider'], [role='dialog']")) return;
-        if (e.key === " " && t?.closest("a, button")) return;
-        const steps: Record<string, number> = { ArrowDown: 0.1, ArrowUp: -0.1, PageDown: 0.5, PageUp: -0.5, " ": e.shiftKey ? -0.5 : 0.5 };
-        const jump = e.key === "End" ? 1 : e.key === "Home" ? 0 : null;
-        const step = steps[e.key];
-        if (step === undefined && jump === null) return;
-        e.preventDefault();
-        const forward = jump !== null ? jump === 1 : step > 0;
-        if (baseTakes(forward)) {
-          const by = jump !== null ? (forward ? 1e6 : -1e6) : step * 1.6 * underEl.clientHeight;
-          underEl.scrollBy({ top: by, behavior: reduce ? "auto" : "smooth" });
-          return;
-        }
-        if (jump !== null) slide(jump);
-        else scrub(step);
+      const slide = (p: number) => scrollToTarget(scrollFor(Math.min(MAX, Math.max(REST, p))), !reduce);
+      api.current = {
+        set,
+        slide,
+        // Let go at the far side: the page glides on through the hold, so the
+        // bar rests a beat, then slips off the edge, at its own easy pace.
+        leave: () => {
+          const smoother = getSmoother();
+          if (reduce || !smoother) {
+            scrollToTarget(pin.end, !reduce);
+            return;
+          }
+          gsap.to(smoother, { scrollTop: pin.end, duration: 1.8, ease: "power2.inOut", overwrite: "auto" });
+        },
+        get: () => state.p,
+        drag: (on) => {
+          dragging = on;
+        },
       };
 
       const observer = new ResizeObserver(measure);
       observer.observe(rootEl);
       measure();
-      window.addEventListener("wheel", onWheel, { passive: true });
-      rootEl.addEventListener("touchstart", onTouchStart, { passive: true });
-      rootEl.addEventListener("touchmove", onTouchMove, { passive: true });
-      rootEl.addEventListener("touchend", onTouchEnd, { passive: true });
-      rootEl.addEventListener("touchcancel", onTouchEnd, { passive: true });
-      window.addEventListener("keydown", onKey);
 
       return () => {
         observer.disconnect();
+        sight.disconnect();
+        document.removeEventListener("visibilitychange", wakeSparks);
+        cancelEnter();
+        entrance?.kill();
+        pops.forEach((animation) => animation.cancel());
+        pops = [];
         cancelAnimationFrame(raf);
-        cancelAnimationFrame(loop);
-        gsap.killTweensOf(state);
-        window.removeEventListener("wheel", onWheel);
-        rootEl.removeEventListener("touchstart", onTouchStart);
-        rootEl.removeEventListener("touchmove", onTouchMove);
-        rootEl.removeEventListener("touchend", onTouchEnd);
-        rootEl.removeEventListener("touchcancel", onTouchEnd);
-        window.removeEventListener("keydown", onKey);
+        pin.kill();
         api.current = null;
       };
     },
-    { scope: root },
+    { scope: root, dependencies: [secondName] },
   );
 
   /* ---- Dragging the bar ---- */
@@ -314,6 +378,7 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { id: e.pointerId };
+    api.current?.drag(true);
     root.current?.setAttribute("data-dragging", "");
     e.preventDefault();
   };
@@ -323,17 +388,20 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
   const onUp = (e: ReactPointerEvent<HTMLElement>) => {
     if (drag.current?.id !== e.pointerId) return;
     drag.current = null;
+    api.current?.drag(false);
     root.current?.removeAttribute("data-dragging");
+    // Let go at the far side, the bar carries on and takes its leave.
+    if (api.current && api.current.get() >= MAX - 0.01) api.current.leave();
   };
   const onHandleKey = (e: KeyboardEvent<HTMLElement>) => {
     const a = api.current;
     if (!a) return;
     const step = e.shiftKey ? 0.25 : 0.05;
     const moves: Record<string, () => void> = {
-      ArrowLeft: () => a.set(a.get() + step),
-      ArrowRight: () => a.set(a.get() - step),
-      ArrowUp: () => a.set(a.get() + step),
-      ArrowDown: () => a.set(a.get() - step),
+      ArrowLeft: () => a.slide(a.get() + step),
+      ArrowRight: () => a.slide(a.get() - step),
+      ArrowUp: () => a.slide(a.get() + step),
+      ArrowDown: () => a.slide(a.get() - step),
       Home: () => a.slide(0),
       End: () => a.slide(1),
       Enter: () => a.slide(a.get() < 0.5 ? 1 : 0),
@@ -363,6 +431,7 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
           <span className={s.glowCore} />
           <span ref={ticks} className={s.ticks} />
           <span className={s.line} />
+          <span className={s.gleam} />
           <span className={s.cap} data-end="top" />
           <span className={s.cap} data-end="bottom" />
           <canvas ref={sparks} className={s.sparks} />
@@ -373,7 +442,7 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
         className={s.handle}
         role="slider"
         tabIndex={0}
-        aria-label="Reveal Base of operations"
+        aria-label={`Reveal ${secondName}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={0}
@@ -384,9 +453,18 @@ export function HomeCompare({ first, second }: { first: ReactNode; second: React
         onPointerCancel={onUp}
         onKeyDown={onHandleKey}
       >
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-          <path d="M9.5 7 4.5 12l5 5M14.5 7l5 5-5 5" />
-        </svg>
+      </div>
+
+      {/* A hint, bottom right, that scrolling moves on to the second screen;
+          it steps away once the bar has left its resting place */}
+      <div ref={hint} className={s.hint}>
+        <span className={s.mouse} aria-hidden="true">
+          <span className={s.wheel} />
+        </span>
+        <span className={s.hintText}>
+          <span className={s.hintPointer}>Scroll down</span>
+          <span className={s.hintTouch}>Swipe up</span>
+        </span>
       </div>
     </div>
   );

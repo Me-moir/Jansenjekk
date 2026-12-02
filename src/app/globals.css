@@ -23,6 +23,7 @@
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --rainbow-underline: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
 
   --gutter: clamp(16px, 4vw, 56px);
   --maxw: 1320px;
@@ -110,92 +111,96 @@
    `--accent-night` is the night accent in either appearance, for scenes that
    use the night accent independently of the root palette. */
 
-/* Obsidian, the default: polished black glass and liquid chrome. Colour
-   only appears where light catches an edge and splits, as it does on real
-   obsidian: a thin spectrum on a glint or a lit rim, never as a fill. */
+/* Obsidian, the default: flat ink on paper, in the manner of Vercel and
+   Resend. Pure black and white, neutral greys, hairline borders, solid flat
+   fills and no metallic gradients. A prism appears only as a faint hairline
+   where light meets a top edge, never as a fill. */
 :root,
 :root[data-theme="obsidian"] {
-  --accent: #0b0b0d;
+  --accent: #0a0a0a;
   --on-accent: #ffffff;
-  --accent-night: #eceef2;
+  --accent-night: #ededed;
   --on-accent-night: #000000;
-  --wb: #eceef2;
+  --wb: #fafafa;
   --w1: #ffffff;
-  --w2: #d3d6dc;
-  --w3: #f7f8fa;
-  --w4: #e2e5ea;
+  --w2: #f2f2f2;
+  --w3: #ffffff;
+  --w4: #f5f5f5;
 }
 :root[data-theme="obsidian"][data-mode="dark"] {
   --page-bg: #000000;
   --bg: #000000;
-  --bg-elevated: #121214;
-  --bg-sunken: #070708;
-  --glass-bg: rgba(16, 16, 19, 0.58);
-  --glass-bg-strong: rgba(22, 22, 26, 0.86);
-  --glass-rim: rgba(255, 255, 255, 0.36);
-  --accent: #eceef2;
-  --on-accent: #000000;
+  --bg-elevated: #0a0a0a;
+  --bg-sunken: #000000;
+  --label: #ededed;
+  --label-2: #a1a1a1;
+  --label-3: rgba(255, 255, 255, 0.36);
+  --fill: rgba(255, 255, 255, 0.06);
+  --fill-2: rgba(255, 255, 255, 0.1);
+  --separator: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(10, 10, 10, 0.72);
+  --glass-bg-strong: rgba(10, 10, 10, 0.9);
+  --glass-rim: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 10px 24px -8px rgba(0, 0, 0, 0.6),
+    0 44px 100px -28px rgba(0, 0, 0, 0.95);
+  --thumb: #2a2a2a;
+  --accent: #ededed;
+  --on-accent: #0a0a0a;
   --wb: #000000;
-  --w1: #1b1c20;
-  --w2: #0b0b0d;
-  --w3: #26272c;
-  --w4: #121215;
+  --w1: #0a0a0a;
+  --w2: #000000;
+  --w3: #0a0a0a;
+  --w4: #000000;
 }
 
-/* Obsidian's materials. By day the accent is a black glass pill and its
-   edges show chromatic fringes; by night it is chrome and edges catch a
-   spectrum around a white core. */
+/* Obsidian's materials: flat fills with a soft inner edge, a white sweep on
+   hover, and the prism kept to a hairline along lit top edges. */
 :root[data-theme="obsidian"] {
-  --gloss: linear-gradient(180deg, #4a4b51 0%, #1f2024 44%, #08080a 56%, #1b1c20 100%);
+  --bg: #fafafa;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #f2f2f2;
+  --label: #0a0a0a;
+  --label-2: #4d4d4d;
+  --label-3: #6b6b6b;
+  --fill: rgba(0, 0, 0, 0.05);
+  --fill-2: rgba(0, 0, 0, 0.09);
+  --separator: rgba(0, 0, 0, 0.08);
+  --glass-edge: rgba(0, 0, 0, 0.08);
+  --gloss: none;
   --bevel:
-    inset 0 1px 0 rgb(255 255 255 / 0.24),
-    inset 0 -1px 0 rgb(255 255 255 / 0.06),
-    0 1px 1px rgb(0 0 0 / 0.3);
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 1px rgb(0 0 0 / 0.9);
   --edge-light: linear-gradient(
     90deg,
     transparent,
-    rgb(122 92 255 / 0.45) 24%,
-    rgb(20 160 230 / 0.6) 38%,
-    rgb(11 11 13 / 0.85) 50%,
-    rgb(240 150 40 / 0.6) 62%,
-    rgb(235 60 110 / 0.45) 76%,
+    rgb(121 40 202 / 0.28) 26%,
+    rgb(0 112 243 / 0.3) 40%,
+    rgb(0 0 0 / 0.5) 50%,
+    rgb(255 0 128 / 0.26) 62%,
+    rgb(245 166 35 / 0.24) 74%,
     transparent
   );
-  --edge-glow: radial-gradient(50% 100% at 50% 0%, rgb(11 11 13 / 0.045), transparent);
-  --sheen: linear-gradient(
-    112deg,
-    transparent 30%,
-    rgb(150 120 255 / 0.26) 43%,
-    rgb(255 255 255 / 0.3) 50%,
-    rgb(255 196 120 / 0.26) 57%,
-    transparent 70%
-  );
+  --edge-glow: radial-gradient(50% 100% at 50% 0%, rgb(0 0 0 / 0.03), transparent);
+  --sheen: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.16) 50%, transparent 68%);
 }
 :root[data-theme="obsidian"][data-mode="dark"] {
-  --gloss: linear-gradient(180deg, #ffffff 0%, #eceef2 42%, #c3c6cd 58%, #f0f1f4 100%);
+  --gloss: none;
   --bevel:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgb(0 0 0 / 0.14),
-    0 0 0 0.5px rgb(255 255 255 / 0.5);
+    inset 0 -1px 0 rgb(0 0 0 / 0.1),
+    0 0 0 1px rgb(255 255 255 / 0.9);
   --edge-light: linear-gradient(
     90deg,
     transparent,
-    rgb(164 140 255 / 0.5) 22%,
-    rgb(111 211 255 / 0.75) 37%,
-    rgb(255 255 255 / 0.95) 50%,
-    rgb(255 210 122 / 0.75) 63%,
-    rgb(255 122 160 / 0.5) 78%,
+    rgb(121 40 202 / 0.45) 24%,
+    rgb(0 112 243 / 0.5) 38%,
+    rgb(255 255 255 / 0.7) 50%,
+    rgb(255 0 128 / 0.42) 63%,
+    rgb(245 166 35 / 0.38) 76%,
     transparent
   );
-  --edge-glow: radial-gradient(50% 100% at 50% 0%, rgb(255 255 255 / 0.1), transparent);
-  --sheen: linear-gradient(
-    112deg,
-    transparent 30%,
-    rgb(111 211 255 / 0.42) 44%,
-    rgb(255 255 255 / 0.9) 50%,
-    rgb(255 196 120 / 0.42) 56%,
-    transparent 70%
-  );
+  --edge-glow: radial-gradient(50% 100% at 50% 0%, rgb(255 255 255 / 0.06), transparent);
+  --sheen: linear-gradient(112deg, transparent 32%, rgb(0 0 0 / 0.07) 50%, transparent 68%);
 }
 
 :root[data-theme="crimson"] {
@@ -376,23 +381,6 @@ p {
   white-space: nowrap;
 }
 
-.skip-link {
-  position: fixed;
-  left: 16px;
-  top: 16px;
-  z-index: 1000;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-  transform: translateY(-160%);
-  transition: transform 0.3s var(--ease-ios);
-}
-.skip-link:focus-visible {
-  transform: none;
-}
-
 /* ==========================================================================
    Materials
    ========================================================================== */
@@ -443,19 +431,20 @@ p {
     radial-gradient(42% 52% at 24% 94%, var(--w4) 0%, transparent 72%),
     radial-gradient(34% 44% at 52% 50%, color-mix(in oklab, var(--w1) 55%, var(--w3)) 0%, transparent 70%);
 }
-/* Obsidian's wallpaper is a polished slab: light pooled along the top edge
-   and one broad reflection laid across it, instead of colour fields. */
+/* Obsidian's wallpaper is plain ground with one soft pool of light from
+   above (Resend's spotlight), and no grain. */
 :root[data-theme="obsidian"] .wallpaper {
   background-image:
-    linear-gradient(101deg, transparent 44%, rgb(255 255 255 / 0.75) 56%, rgb(255 255 255 / 0.3) 68%, transparent 80%),
-    radial-gradient(90% 70% at 50% -12%, #ffffff, transparent 72%),
-    linear-gradient(180deg, #f2f3f6, #dcdfe4);
+    radial-gradient(70% 55% at 50% -10%, #ffffff, transparent 70%),
+    linear-gradient(180deg, #ffffff, #f5f5f5);
 }
 :root[data-theme="obsidian"][data-mode="dark"] .wallpaper {
   background-image:
-    linear-gradient(101deg, transparent 44%, rgb(255 255 255 / 0.055) 56%, rgb(255 255 255 / 0.018) 68%, transparent 80%),
-    radial-gradient(90% 70% at 50% -12%, rgb(255 255 255 / 0.1), transparent 72%),
-    linear-gradient(180deg, #0e0e11, #000000);
+    radial-gradient(60% 50% at 50% -14%, rgb(255 255 255 / 0.075), transparent 70%),
+    linear-gradient(180deg, #050505, #000000);
+}
+:root[data-theme="obsidian"] .wallpaper::after {
+  opacity: 0;
 }
 .wallpaper::after {
   content: "";

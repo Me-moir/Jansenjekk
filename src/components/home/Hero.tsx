@@ -31,8 +31,8 @@ const NAME = "JANSEN JEKK";
     from its middle: they close in like a title tracking in. */
 const SPREAD = 0.42;
 /** Your tagline, quoted, as one sentence on one line. */
-const QUOTE = `“${site.tagline.join(" ")}”`;
-const TAGLINE = site.tagline.join(" ").split(" ");
+const TAGLINE = site.tagline.join(" ");
+const TAGLINE_WORDS = TAGLINE.split(" ");
 /** The dark between the light's passes through your name, in ms */
 const LIGHT_AGAIN_MS = 6000;
 /** Back in view after being away, the light comes round after this beat */
@@ -286,8 +286,9 @@ export function Hero() {
           return x > box.left - l && x < box.right + r && y > box.top - t && y < box.bottom + b;
         });
       const setFree = (free: boolean) => {
-        const next = free ? "free" : "lens";
-        if (cardEl.dataset.pointer !== next) cardEl.dataset.pointer = next;
+        // Outside the lens, let each control use the site's normal pointer behavior.
+        if (free) delete cardEl.dataset.pointer;
+        else if (cardEl.dataset.pointer !== "lens") cardEl.dataset.pointer = "lens";
       };
       let lensOn = false;
       const lens = (x: number, y: number, on: boolean) => {
@@ -385,6 +386,8 @@ export function Hero() {
       let nextPass = 0;
       let cued = false;
       let inView = true;
+      // Wholly under the second screen, the hero is out of sight too.
+      let covered = false;
       let unlit = false;
       let gone = false;
       const endLight = () => {
@@ -394,7 +397,7 @@ export function Hero() {
         flareCanvas = undefined;
         passing = false;
       };
-      const showing = () => inView && document.visibilityState === "visible";
+      const showing = () => inView && !covered && document.visibilityState === "visible";
       const again = (ms: number) => {
         window.clearTimeout(nextPass);
         nextPass = window.setTimeout(light, ms);
@@ -457,6 +460,13 @@ export function Hero() {
       });
       sight.observe(cardEl);
       document.addEventListener("visibilitychange", wake);
+      const onCover = (e: Event) => {
+        const next = (e as CustomEvent<number>).detail >= 0.999;
+        if (next === covered) return;
+        covered = next;
+        wake();
+      };
+      window.addEventListener(PROGRESS_EVENT, onCover);
       // A light is set up for the layout it started in: if that changes,
       // it's let go and set up afresh when it next comes round, straight
       // after the resizing if it was mid-pass.
@@ -550,6 +560,7 @@ export function Hero() {
         endLight();
         sight.disconnect();
         document.removeEventListener("visibilitychange", wake);
+        window.removeEventListener(PROGRESS_EVENT, onCover);
         window.removeEventListener("resize", onResize);
         cancelReveal();
         landed.disconnect();
@@ -590,17 +601,14 @@ export function Hero() {
           </p>
 
           <p className={s.tagline} data-enter="tagline">
-            <span className="visually-hidden">{QUOTE}</span>
+            <span className="visually-hidden">{TAGLINE}</span>
             <span aria-hidden="true">
-              <span className={s.hang}>“</span>
-              {TAGLINE.map((word, i) => (
+              {TAGLINE_WORDS.map((word, i) => (
                 <Fragment key={i}>
                   {i > 0 && " "}
                   <span className={s.word}>
                     {word === site.taglineFlip[0] ? (
                       <FlipWord words={site.taglineFlip} every={6000} delay={15000} />
-                    ) : i === TAGLINE.length - 1 ? (
-                      `${word}”`
                     ) : (
                       word
                     )}
@@ -612,13 +620,13 @@ export function Hero() {
 
           <div className={s.actions} data-lens-avoid="56 64 56 64">
             <AnimateIcon asChild animateOnHover="default-loop">
-              <SmartLink href="/work" className={cx("btn btn-primary", s.cta)} data-enter="action">
+              <SmartLink href="/work" className={cx("btn btn-primary", s.cta)} data-enter="action" data-pointer="highlight">
                 <Layers size={17} strokeWidth={1.9} />
                 View Portfolio
               </SmartLink>
             </AnimateIcon>
             <AnimateIcon asChild animateOnHover>
-              <SmartLink href="/contact" className={cx("btn glass", s.cta, s.secondary)} data-enter="action">
+              <SmartLink href="/contact" className={cx("btn glass", s.cta, s.secondary)} data-enter="action" data-pointer="highlight">
                 <MessageCircle size={17} strokeWidth={1.9} />
                 Write to me
               </SmartLink>

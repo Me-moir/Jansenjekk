@@ -115,24 +115,178 @@
   text-wrap: balance;
 }
 .profileAlias { margin-top: 16px; color: var(--label-2); }
-.spread > p, .educationIntro, .detail, .skill dd {
+.spread > p, .biography p, .educationIntro, .detail, .skill dd {
   color: var(--label-2);
 }
 .educationIntro, .detail, .skill dd {
   line-height: 1.65;
 }
-.spread > p {
+.spread > p, .biography p {
   max-width: 64ch;
   font-size: var(--fs-body);
   line-height: 2;
   letter-spacing: 0.024em;
   text-align: justify;
 }
-.spread > .profileBio {
-  letter-spacing: 0.04em;
+.biography p + p { margin-top: 1em; }
+.spread > p strong, .biography p strong { color: var(--label); font-weight: 560; }
+.spread > p a, .biography p a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.18em; }
+/* The ellipsis folds away as the drawer opens and the period settles in. */
+.bioEllipsis,
+.bioPeriod {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+  transition:
+    max-width 0.5s var(--ease-ios),
+    opacity 0.3s var(--ease-out),
+    filter 0.3s var(--ease-out);
 }
-.spread > p strong { color: var(--label); font-weight: 560; }
-.spread > p a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.18em; }
+.bioEllipsis {
+  max-width: 1.2em;
+  opacity: 1;
+}
+.bioPeriod {
+  max-width: 0;
+  opacity: 0;
+  filter: blur(2px);
+}
+.bioEnding[data-open="true"] .bioEllipsis {
+  max-width: 0;
+  opacity: 0;
+  filter: blur(2px);
+}
+.bioEnding[data-open="true"] .bioPeriod {
+  max-width: 0.6em;
+  opacity: 1;
+  filter: none;
+  transition-delay: 0.12s;
+}
+.bioDrawer {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  overflow-anchor: none;
+}
+.bioDrawerInner {
+  display: flow-root;
+}
+.bioDrawerInner > p {
+  margin-top: 1em;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.bioActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 64ch;
+  margin-top: 22px;
+}
+.bioToggle {
+  --press: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--separator);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--label-2);
+  font: inherit;
+  font-size: var(--fs-subhead);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  cursor: pointer;
+  transform: scale(var(--press));
+  transition:
+    color 0.24s var(--ease-out),
+    border-color 0.24s var(--ease-out),
+    background-color 0.24s var(--ease-out),
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.bioToggle:active {
+  --press: 0.96;
+  transition-duration: 0.24s, 0.24s, 0.24s, 0.12s;
+  transition-timing-function: var(--ease-out);
+}
+.bioToggle:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .bioToggle:hover {
+    color: var(--label);
+    border-color: var(--label-3);
+    background: var(--fill);
+  }
+  .bioToggle:hover .bioToggleIcon {
+    transform: rotate(90deg);
+  }
+  .bioToggle[data-open="true"]:hover .bioToggleIcon {
+    transform: rotate(180deg);
+  }
+}
+/* Both labels share one cell, so the pill keeps its width as they swap. */
+.bioToggleLabels {
+  display: inline-grid;
+}
+.bioToggleMore,
+.bioToggleLess {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    opacity 0.32s var(--ease-out),
+    transform 0.46s var(--ease-ios),
+    filter 0.32s var(--ease-out);
+}
+.bioToggleLess {
+  opacity: 0;
+  transform: translateY(7px);
+  filter: blur(3px);
+}
+.bioToggle[data-open="true"] .bioToggleMore {
+  opacity: 0;
+  transform: translateY(-7px);
+  filter: blur(3px);
+}
+.bioToggle[data-open="true"] .bioToggleLess {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+/* A plus whose upright stroke lies down into a minus. */
+.bioToggleIcon {
+  position: relative;
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.bioToggleIcon > span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.bioToggleIcon > span:last-child {
+  transform: rotate(90deg);
+}
+.bioToggle[data-open="true"] .bioToggleIcon > span:last-child {
+  transform: rotate(0deg);
+}
 .groupTitle, .school h3 {
   font-weight: 610;
   letter-spacing: -0.045em;
@@ -140,6 +294,140 @@
   text-wrap: balance;
 }
 .groupTitle { font-size: clamp(1.45rem, 2.5vw, 2.45rem); }
+.copyBioButton {
+  --press: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--separator);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--label-2);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transform: scale(var(--press));
+  transition:
+    color 0.24s var(--ease-out),
+    border-color 0.24s var(--ease-out),
+    background-color 0.24s var(--ease-out),
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.copyBioButton:active {
+  --press: 0.96;
+  transition-duration: 0.24s, 0.24s, 0.24s, 0.12s;
+  transition-timing-function: var(--ease-out);
+}
+.copyBioButton:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .copyBioButton:hover {
+    color: var(--label);
+    border-color: var(--label-3);
+    background: var(--fill);
+  }
+}
+.copyBioButton[data-copied="true"] {
+  color: light-dark(#0066cc, #3b9eff);
+  border-color: color-mix(in srgb, light-dark(#0066cc, #3b9eff) 45%, var(--separator));
+}
+.copyIconStack {
+  display: inline-grid;
+  place-items: center;
+}
+.copyDefault,
+.copyCheck {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity, filter;
+}
+.copyDefault {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 0.36s var(--ease-out) 0.08s,
+    transform 0.44s var(--ease-ios) 0.06s,
+    filter 0.36s var(--ease-out) 0.08s;
+}
+.copyCheck {
+  flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.75);
+  transition:
+    opacity 0.24s var(--ease-out),
+    transform 0.28s var(--ease-out);
+}
+.copyCheckPath {
+  stroke-dasharray: 1.05;
+  stroke-dashoffset: 1.05;
+  transition: stroke-dashoffset 0.24s var(--ease-out);
+}
+.copyBioButton[data-copied="true"] .copyDefault {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(3px);
+  transition:
+    opacity 0.28s var(--ease-out),
+    transform 0.36s var(--ease-ios),
+    filter 0.28s var(--ease-out);
+}
+.copyBioButton[data-copied="true"] .copyCheck {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.28s var(--ease-out) 0.06s,
+    transform 0.42s var(--ease-spring) 0.1s;
+}
+.copyBioButton[data-copied="true"] .copyCheckPath {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.38s var(--ease-out) 0.14s;
+}
+.copyFeedback {
+  order: -1;
+  font-size: var(--fs-subhead);
+  font-weight: 450;
+  white-space: nowrap;
+  color: light-dark(#0066cc, #3b9eff);
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(3px);
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  transition:
+    opacity 0.32s var(--ease-out),
+    transform 0.4s var(--ease-ios),
+    filter 0.32s var(--ease-out);
+}
+.copyFeedback[data-copied="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 0.36s var(--ease-out) 0.06s,
+    transform 0.44s var(--ease-ios) 0.04s,
+    filter 0.36s var(--ease-out) 0.06s;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .roles {
   display: flex;
   flex-wrap: wrap;
@@ -237,8 +525,11 @@
   --entry-organization-gap: 6px;
 }
 .entry h4 { font-size: var(--fs-title3); font-weight: 600; letter-spacing: -0.025em; line-height: var(--entry-title-line-height); }
+.panel[aria-labelledby="about-summary-tab-seminars"] .entry h4 { font-weight: 400; }
 .period { color: var(--label-2); font: 450 var(--fs-footnote)/1.4 var(--font-mono); white-space: nowrap; }
 .organization { margin-top: var(--entry-organization-gap); color: var(--label-2); font-weight: 550; }
+.spread:has(.school) .organization { font-weight: 400; }
+.spread:has(.school) .organization strong { font-weight: inherit; }
 .detail { margin-top: 6px; }
 
 .entry[data-issuer-logo] {
@@ -294,8 +585,7 @@
   .navigation { align-items: flex-start; flex-direction: column; gap: 6px; padding-bottom: 6px; }
   .tabs { gap: 0 16px; }
   .spread { grid-template-columns: minmax(0, 1fr); }
-  .spread > p { text-align: left; line-height: 1.75; letter-spacing: 0.01em; }
-  .spread > .profileBio { letter-spacing: 0.01em; }
+  .spread > p, .biography p { text-align: left; line-height: 1.75; letter-spacing: 0.01em; }
   .profileName { max-width: none; }
   .profileAlias { margin-top: 8px; }
 }
@@ -320,5 +610,33 @@
   }
   .downloads a {
     inline-size: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bioEllipsis,
+  .bioPeriod,
+  .bioToggle,
+  .bioToggleMore,
+  .bioToggleLess,
+  .bioToggleIcon,
+  .bioToggleIcon > span,
+  .copyBioButton,
+  .copyDefault,
+  .copyFeedback,
+  .copyCheck,
+  .copyCheckPath {
+    transition: none;
+  }
+  .copyDefault,
+  .copyCheck,
+  .copyFeedback,
+  .copyBioButton[data-copied="true"] .copyDefault,
+  .copyBioButton[data-copied="true"] .copyCheck,
+  .copyFeedback[data-copied="true"] {
+    transform: none;
+    filter: none;
+  }
+  .copyCheckPath {
+    stroke-dashoffset: 0;
   }
 }

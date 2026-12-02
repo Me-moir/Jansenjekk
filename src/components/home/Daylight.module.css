@@ -1,0 +1,50 @@
+/* Today in Manila, as a line of 24 hours (see ./Daylight.tsx). */
+
+.daylight {
+  width: min(100%, 440px);
+  height: auto;
+  aspect-ratio: 240 / 86;
+}
+.daylight .text {
+  stroke: var(--page-bg);
+  stroke-width: calc(var(--px, 1) * 4);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.faint {
+  fill: var(--label-3);
+}
+/* The light of the day, faint under the sun's arc */
+.wash {
+  fill: color-mix(in srgb, var(--label) 7%, transparent);
+  stroke: none;
+}
+.arc {
+  stroke-dasharray: 1 1;
+}
+/* The night's mark: an open ring */
+.moon {
+  fill: var(--page-bg);
+  stroke: var(--label);
+  stroke-width: calc(var(--px, 1) * 1.2);
+}
+.youMark {
+  fill: none;
+  stroke: var(--label-2);
+}
+
+/* Drawn in once the row is in view (the script sets these) */
+.daylight[data-anim] .arc {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s var(--ease-out) 0.3s;
+}
+.daylight[data-anim] :is(.wash, .here, .you) {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out) 1.2s;
+}
+.daylight[data-in] .arc {
+  stroke-dashoffset: 0;
+}
+.daylight[data-in] :is(.wash, .here, .you) {
+  opacity: 1;
+}

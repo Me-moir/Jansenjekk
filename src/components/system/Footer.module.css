@@ -13,6 +13,10 @@
   isolation: isolate;
   overflow: hidden;
   margin-top: clamp(48px, 8vw, 128px);
+  border-top: 1px solid color-mix(in srgb, var(--label) 10%, transparent);
+}
+.footer:not(:has(:focus-visible)) > :is(.cta, .closing) {
+  translate: 0 var(--footer-offset);
 }
 :global(:root[data-mode="dark"]) .footer,
 :global(:root[data-mode="dark"]) .closing {
@@ -39,7 +43,6 @@
   display: grid;
   place-items: center;
   padding: clamp(64px, 8vw, 112px) var(--pad-x) clamp(40px, 5vw, 64px);
-  border-top: 1px solid color-mix(in srgb, var(--label) 10%, transparent);
 }
 .ctaBody {
   display: grid;
@@ -304,12 +307,106 @@
 .link[aria-current="page"] {
   color: var(--label);
 }
+.link[data-hover-preview] {
+  background-image: var(--rainbow-underline);
+  background-repeat: no-repeat;
+  background-position: left 4px bottom 1px;
+  background-size: 0 1px;
+  transition: color 0.15s ease-in-out, background-size 0.28s var(--ease-out);
+}
+.link[data-hover-preview]:is(:hover, :focus-visible) {
+  background-size: calc(100% - 8px) 1px;
+}
 .link:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--label) 25%, transparent);
   outline-offset: 0;
 }
 .link[aria-disabled] {
   color: var(--label-3);
+}
+
+.copyLabel {
+  position: relative;
+  display: inline-block;
+}
+.copyDefault,
+.copyFeedback {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+.copyDefault {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 0.36s var(--ease-out) 0.08s,
+    transform 0.44s var(--ease-ios) 0.06s,
+    filter 0.36s var(--ease-out) 0.08s;
+}
+.copyFeedback {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: light-dark(#0066cc, #3b9eff);
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(3px);
+  pointer-events: none;
+  transition:
+    opacity 0.32s var(--ease-out),
+    transform 0.4s var(--ease-ios),
+    filter 0.32s var(--ease-out);
+}
+.copyCheck {
+  flex-shrink: 0;
+  transform: scale(0.75);
+  transition: transform 0.28s var(--ease-out);
+}
+.copyCheckPath {
+  stroke-dasharray: 1.05;
+  stroke-dashoffset: 1.05;
+  transition: stroke-dashoffset 0.24s var(--ease-out);
+}
+.link[data-copied="true"] .copyDefault {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(3px);
+  transition:
+    opacity 0.28s var(--ease-out),
+    transform 0.36s var(--ease-ios),
+    filter 0.28s var(--ease-out);
+}
+.link[data-copied="true"] .copyFeedback {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 0.36s var(--ease-out) 0.06s,
+    transform 0.44s var(--ease-ios) 0.04s,
+    filter 0.36s var(--ease-out) 0.06s;
+}
+.link[data-copied="true"] .copyCheck {
+  transform: scale(1);
+  transition: transform 0.42s var(--ease-spring) 0.1s;
+}
+.link[data-copied="true"] .copyCheckPath {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.38s var(--ease-out) 0.14s;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---- Bottom bar ---- */
@@ -476,11 +573,28 @@ button.link {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .link[data-hover-preview] { transition: none; }
   .beacon::after {
     animation: none;
     opacity: 0;
   }
-  .qr {
+  .qr,
+  .copyDefault,
+  .copyFeedback,
+  .copyCheck,
+  .copyCheckPath {
     transition: none;
+  }
+  .copyDefault,
+  .copyFeedback,
+  .copyCheck,
+  .link[data-copied="true"] .copyDefault,
+  .link[data-copied="true"] .copyFeedback,
+  .link[data-copied="true"] .copyCheck {
+    transform: none;
+    filter: none;
+  }
+  .copyCheckPath {
+    stroke-dashoffset: 0;
   }
 }

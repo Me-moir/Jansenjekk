@@ -1,0 +1,214 @@
+/* Chapter six: the road so far. Stacked by default; on wide screens (once
+   the script has set `data-across`) it's one screen held still while the
+   years slide past in a row, with a scale along the foot. */
+.path {
+  padding-inline: 0;
+}
+
+.stage {
+  position: relative;
+}
+.top,
+.viewport,
+.foot {
+  padding-inline: var(--pad-x);
+}
+
+.title {
+  max-width: 8.5em;
+}
+/* Stacked, the title stands alone; across, it sits on the road's line */
+.intro .stopRule {
+  display: none;
+}
+
+/* ---- The stops ---- */
+
+.stops {
+  display: grid;
+  gap: clamp(64px, 10vw, 96px);
+  margin-top: clamp(64px, 10vw, 112px);
+}
+.stop {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+}
+.year {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  font-size: clamp(84px, 10.4vw, 204px);
+  font-weight: 200;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.stopRule {
+  width: 100%;
+  height: 1px;
+  margin: clamp(24px, 2.6vw, 40px) 0 clamp(18px, 1.8vw, 26px);
+  background: var(--separator);
+}
+.when {
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--label-2);
+}
+.stopTitle {
+  margin-top: 14px;
+  font-size: clamp(22px, 1.75vw, 32px);
+  font-weight: 450;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.stopBody {
+  max-width: 34ch;
+  margin-top: 10px;
+  font-size: clamp(15px, 0.3vw + 12px, 17px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--label-2);
+}
+
+/* Now: a light that's on, and the way to get in touch */
+.live {
+  position: relative;
+  width: 0.07em;
+  aspect-ratio: 1;
+  margin: 0.1em 0 0 0.12em;
+  border-radius: 50%;
+  background: var(--label);
+}
+.live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--label);
+  animation: live 2.4s var(--ease-out) infinite;
+}
+@keyframes live {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+.nowLink {
+  --pointer-highlight-inset-y: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding: 10px 0;
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: gap 0.45s var(--ease-out);
+}
+@media (hover: hover) {
+  .nowLink:hover {
+    gap: 13px;
+  }
+}
+
+/* The road to scale, after the stops (see ./PathChart.tsx) */
+.foot {
+  margin-top: clamp(88px, 11vw, 144px);
+}
+
+/* ---- Wide screens: held still, the road slides past ---- */
+
+.path[data-across] {
+  /* Room above the line for the title's two lines; the years stand on the
+     same line, so every stop's line joins up into one road */
+  --head: calc(var(--display-l) * 1.96);
+  --step: clamp(64px, 6.4vw, 128px);
+}
+.path[data-across] .stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100svh;
+  min-height: 640px;
+  padding: clamp(84px, 11vh, 120px) 0 clamp(26px, 4.6vh, 44px);
+  overflow: hidden;
+}
+/* The road is cropped by the page's two long rules (../StoryRails): it
+   comes in at the right rule and goes out at the left, and its text starts
+   on the chapters' edge, just inside the rule */
+.path[data-across] .viewport {
+  --inset: clamp(18px, 2.4vw, 40px);
+  align-self: center;
+  margin-inline: calc(max(var(--pad-x), calc((100% - 2200px) / 2)) - var(--inset));
+  padding-inline: 0;
+  overflow-x: clip;
+}
+.path[data-across] .track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--step);
+  width: max-content;
+  padding-inline: var(--inset);
+  will-change: transform;
+}
+.path[data-across] .intro,
+.path[data-across] .stop {
+  display: grid;
+  grid-template-rows: var(--head) auto;
+  align-content: start;
+}
+.path[data-across] .intro {
+  flex: none;
+  width: clamp(440px, 38vw, 800px);
+}
+.path[data-across] .title,
+.path[data-across] .year {
+  align-self: end;
+}
+.path[data-across] .intro .stopRule {
+  display: block;
+}
+/* The line runs on through the gap to the next stop (not past the last) */
+.path[data-across] :is(.intro, .stop:not(:last-child)) .stopRule {
+  width: calc(100% + var(--step));
+}
+.path[data-across] .stops {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--step);
+  margin-top: 0;
+}
+.path[data-across] .stop {
+  flex: none;
+  width: clamp(300px, 26vw, 470px);
+}
+.path[data-across] .foot {
+  margin-top: 0;
+}
+
+/* Short wide screens: the years step down so a stop still fits */
+@media (min-aspect-ratio: 1/1) and (max-height: 760px) {
+  .path[data-across] .year {
+    font-size: clamp(72px, 15vh, 120px);
+  }
+  .path[data-across] .stopRule {
+    margin: 18px 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live::after {
+    animation: none;
+    opacity: 0;
+  }
+}

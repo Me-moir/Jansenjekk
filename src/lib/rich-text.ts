@@ -141,6 +141,24 @@ function segmentsToHtml(segments: InlineSegment[]): string {
     .join("");
 }
 
+function segmentsToPlainText(segments: InlineSegment[]): string {
+  return segments
+    .map((seg) => (seg.type === "text" ? seg.text : segmentsToPlainText(seg.children)))
+    .join("");
+}
+
+/**
+ * Strips stored inline Markdown (**bold**, *italic*, [label](url)) to plain text.
+ */
+export function markdownToPlainText(markdown: string): string {
+  if (!markdown) return "";
+  return markdown
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => segmentsToPlainText(parseInlineMarkdown(line)))
+    .join("\n");
+}
+
 /**
  * Converts stored inline Markdown into safe HTML for a contentEditable field.
  */

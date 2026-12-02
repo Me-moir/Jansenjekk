@@ -11,6 +11,7 @@ import { ROUTES, routeFor, type Route } from "@/content/routes";
 import { site } from "@/content/site";
 import { isBooting, onBootReveal } from "@/lib/boot";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { usePrefs } from "@/lib/prefs";
 import { prefersReducedMotion } from "@/lib/smoother";
 import { ControlCenter } from "./ControlCenter";
 import { SmartLink } from "./SmartLink";
@@ -47,6 +48,7 @@ const POINTER_MARGIN = 24;
  */
 export function NavDock() {
   const current = routeFor(useTargetPath());
+  const { navigationLocked } = usePrefs();
   const wrap = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLElement>(null);
   const [hideOnScroll, setHideOnScroll] = useState(false);
@@ -150,7 +152,7 @@ export function NavDock() {
   );
 
   return (
-    <div ref={wrap} className={s.wrap} data-hide-dock={hideOnScroll && !pointerNear}>
+    <div ref={wrap} className={s.wrap} data-hide-dock={!navigationLocked && hideOnScroll && !pointerNear}>
       <nav ref={dock} className={`glass ${s.dock}`} aria-label="Site" data-lens-avoid="0 72 80 72">
         <ul className={s.routes}>
           {ROUTES.map((route) => {

@@ -2,7 +2,9 @@ import { getPublishedPortfolio } from "@/lib/portfolio-content";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { About } from "@/components/about/About";
+import { aboutPreviews } from "@/components/about/AboutPreviewText";
 import { PublishedFooter } from "@/components/system/PublishedFooter";
+import { HoverPreview } from "@/components/ui/hover-preview";
 import s from "../graphite.module.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -17,7 +19,9 @@ export default async function AboutPage() {
   const { about, email, entries, files, practiceAreas, socials } = await getPublishedPortfolio();
   return (
     <main id="main" className={s.page} tabIndex={-1} data-page="about">
-      <About content={{ about, email, entries, files, practiceAreas, socials }} />
+      <HoverPreview items={aboutPreviews}>
+        <About content={{ about, email, entries, files, practiceAreas, socials }} />
+      </HoverPreview>
       <PublishedFooter />
     </main>
   );

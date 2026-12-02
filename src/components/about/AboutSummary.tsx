@@ -9,8 +9,11 @@ import type { PortfolioEntry } from "@/lib/portfolio-schema";
 import { resume } from "@/content/resume";
 import { site } from "@/content/site";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/smoother";
+import { prefersReducedMotion, scrollToTarget } from "@/lib/smoother";
 import { FormattedText } from "../system/FormattedText";
+import { Icon } from "../system/Icon";
+import { markdownToPlainText } from "@/lib/rich-text";
+import { AboutPreviewText } from "./AboutPreviewText";
 import { RoleSheet } from "./RoleSheet";
 import s from "./AboutSummary.module.css";
 
@@ -37,10 +40,15 @@ const issuerLogos = new Map([
   ["university of santo tomas · senior high school", "ust-shs"],
 ]);
 
-function EntryList({ entries, showIssuerLogos = false }: {
+function EntryList({ entries, showIssuerLogos = false, showPreviews = false }: {
   entries: readonly PortfolioEntry[];
   showIssuerLogos?: boolean;
+  showPreviews?: boolean;
 }) {
+  const formattedText = (text: string) => showPreviews
+    ? <AboutPreviewText formatted text={text} />
+    : <FormattedText text={text} />;
+
   return (
     <ul className={s.entries} role="list">
       {entries.map(({ id, title, period, organization, detail }) => {
@@ -52,15 +60,276 @@ function EntryList({ entries, showIssuerLogos = false }: {
               <Image className={s.issuerLogo} src={`/education/${logo}.webp`} width={56} height={56} alt="" unoptimized />
             )}
             <div className={s.entryHeading}>
-              <h4>{title}</h4>
-              <span className={s.period}>{period}</span>
+              <h4>{showPreviews ? <AboutPreviewText text={title} /> : title}</h4>
+              <span className={s.period}>{showPreviews ? <AboutPreviewText text={period} /> : period}</span>
             </div>
-            {organization && <p className={s.organization}><FormattedText text={organization} /></p>}
-            {detail && <p className={s.detail}><FormattedText text={detail} /></p>}
+            {organization && <p className={s.organization}>{formattedText(organization)}</p>}
+            {detail && <p className={s.detail}>{formattedText(detail)}</p>}
           </li>
         );
       })}
     </ul>
+  );
+}
+
+async function copyPlainText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to execCommand fallback
+  }
+  try {
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.setAttribute("readonly", "");
+    el.style.position = "fixed";
+    el.style.opacity = "0";
+    el.style.pointerEvents = "none";
+    document.body.appendChild(el);
+    el.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(el);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function CopyBioButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
+
+  if (!text) return null;
+
+  const handleCopy = async () => {
+    const ok = await copyPlainText(text);
+    if (!ok) return;
+    setCopied(true);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      setCopied(false);
+      timerRef.current = null;
+    }, 4000);
+  };
+
+  return (
+    <>
+      <span
+        className={s.copyFeedback}
+        data-copied={copied ? "true" : undefined}
+        aria-hidden={!copied}
+      >
+        Copied to clipboard
+      </span>
+      <button
+        type="button"
+        className={s.copyBioButton}
+        data-pointer="highlight"
+        data-copied={copied ? "true" : undefined}
+        onClick={() => void handleCopy()}
+        aria-label="Copy biography to clipboard"
+        title={copied ? "Copied to clipboard" : "Copy biography"}
+      >
+        <span className={s.copyIconStack}>
+          <span className={s.copyDefault} aria-hidden={copied}>
+            <Icon name="copy" size={14} />
+          </span>
+          <svg
+            className={s.copyCheck}
+            width={15}
+            height={15}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              className={s.copyCheckPath}
+              d="M5 12.6l4.4 4.4L19 7.4"
+              pathLength={1}
+            />
+          </svg>
+        </span>
+      </button>
+      <span className={s.srOnly} aria-live="polite">
+        {copied ? "Copied to clipboard" : ""}
+      </span>
+    </>
+  );
+}
+
+type Spring = { stiffness: number; damping: number; mass: number };
+// Opening carries a little weight: slightly underdamped, so the drawer settles
+// a hair past its height and back. Closing is critically damped, so it lands
+// without a bounce.
+const OPEN_SPRING: Spring = { stiffness: 170, damping: 23, mass: 1.1 };
+const CLOSE_SPRING: Spring = { stiffness: 230, damping: 31, mass: 1.05 };
+
+function BiographyBody({ paragraphs, plainText }: { paragraphs: string[]; plainText: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const motion = useRef({ x: 0, v: 0, target: 0, raf: 0, last: 0 });
+
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    const inner = innerRef.current;
+    if (!drawer || !inner) return;
+    const m = motion.current;
+    m.target = expanded ? 1 : 0;
+    const spring = expanded ? OPEN_SPRING : CLOSE_SPRING;
+    const items = Array.from(inner.children) as HTMLElement[];
+
+    const paint = () => {
+      const full = inner.scrollHeight;
+      const shown = Math.max(0, m.x) * full;
+      drawer.style.height = `${shown}px`;
+      // Each paragraph surfaces as the drawer's edge reaches it.
+      const top = inner.getBoundingClientRect().top;
+      for (const item of items) {
+        const box = item.getBoundingClientRect();
+        // Layout position only: strip the transform we apply below.
+        const offset = box.top - top - (Number.parseFloat(item.dataset.shift ?? "0") || 0);
+        const reach = (shown - offset) / Math.max(1, box.height * 0.75);
+        const t = Math.min(1, Math.max(0, reach));
+        item.style.opacity = String(t);
+        item.dataset.shift = String((1 - t) * 12);
+        item.style.transform = `translate3d(0, ${(1 - t) * 12}px, 0)`;
+        item.style.filter = t >= 1 ? "" : `blur(${(1 - t) * 4}px)`;
+      }
+    };
+
+    const settle = () => {
+      m.raf = 0;
+      m.x = m.target;
+      m.v = 0;
+      paint();
+      if (m.target === 1) {
+        drawer.style.height = "auto";
+        for (const item of items) {
+          item.style.opacity = "1";
+          item.style.transform = "";
+          item.style.filter = "";
+          item.dataset.shift = "0";
+        }
+      } else {
+        drawer.style.visibility = "hidden";
+      }
+      ScrollTrigger.refresh();
+    };
+
+    // Already at rest where we need to be (first mount): nothing to animate.
+    if (!m.raf && m.x === m.target && m.v === 0) return;
+
+    drawer.style.visibility = "visible";
+    if (prefersReducedMotion()) {
+      cancelAnimationFrame(m.raf);
+      settle();
+      return;
+    }
+
+    // Closing from below the fold: glide back to the top of the bio while the
+    // drawer folds, so the reader is not left in empty space.
+    if (!expanded) {
+      const root = rootRef.current;
+      if (root && root.getBoundingClientRect().top < 0) scrollToTarget(root, true, 120);
+    }
+
+    const step = (now: number) => {
+      const dt = Math.min(0.064, (now - (m.last || now)) / 1000);
+      m.last = now;
+      // Fixed sub-steps keep the integration stable on slow frames.
+      const n = Math.max(1, Math.ceil(dt / 0.004));
+      const h = dt / n;
+      for (let i = 0; i < n; i += 1) {
+        const force = -spring.stiffness * (m.x - m.target) - spring.damping * m.v;
+        m.v += (force / spring.mass) * h;
+        m.x += m.v * h;
+      }
+      if (Math.abs(m.x - m.target) < 0.0008 && Math.abs(m.v) < 0.002) {
+        settle();
+        return;
+      }
+      paint();
+      m.raf = requestAnimationFrame(step);
+    };
+
+    cancelAnimationFrame(m.raf);
+    m.last = 0;
+    m.raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(m.raf);
+  }, [expanded]);
+
+  if (paragraphs.length === 0) return null;
+
+  const [first, ...rest] = paragraphs;
+  const hasMore = rest.length > 0;
+  // A closing period gives way to the ellipsis while collapsed, so the two never stack.
+  const endsWithPeriod = hasMore && /\.\s*$/.test(first) && !/\.\.\.\s*$|…\s*$/.test(first);
+  const lead = endsWithPeriod ? first.replace(/\.\s*$/, "") : first;
+
+  return (
+    <div ref={rootRef} className={s.biography}>
+      <p>
+        <AboutPreviewText formatted text={lead} />
+        {hasMore && (
+          <span className={s.bioEnding} data-open={expanded ? "true" : undefined} aria-hidden="true">
+            <span className={s.bioEllipsis}>…</span>
+            {endsWithPeriod && <span className={s.bioPeriod}>.</span>}
+          </span>
+        )}
+        {endsWithPeriod && <span className={s.srOnly}>.</span>}
+      </p>
+      {hasMore && (
+        <div
+          ref={drawerRef}
+          id="biography-more"
+          className={s.bioDrawer}
+          inert={!expanded}
+          aria-hidden={!expanded}
+        >
+          <div ref={innerRef} className={s.bioDrawerInner}>
+            {rest.map((paragraph, index) => (
+              <p key={index}><AboutPreviewText formatted text={paragraph} /></p>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className={s.bioActions}>
+        <CopyBioButton text={plainText} />
+        {hasMore && (
+          <button
+            type="button"
+            className={s.bioToggle}
+            data-pointer="highlight"
+            data-open={expanded ? "true" : undefined}
+            aria-expanded={expanded}
+            aria-controls="biography-more"
+            onClick={() => setExpanded((open) => !open)}
+          >
+            <span className={s.bioToggleLabels}>
+              <span className={s.bioToggleMore} aria-hidden={expanded}>Learn more</span>
+              <span className={s.bioToggleLess} aria-hidden={!expanded}>Show less</span>
+            </span>
+            <span className={s.bioToggleIcon} aria-hidden="true">
+              <span />
+              <span />
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -76,18 +345,19 @@ function PageContent({
   onSelectRole: (index: number, trigger: HTMLButtonElement) => void;
 }) {
   switch (page) {
-    case "Profile":
+    case "Profile": {
+      const bioParagraphs = [content.about.bio, content.about.campus]
+        .filter(Boolean)
+        .flatMap((block) => block.replace(/\r\n/g, "\n").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean));
+      const plainBiography = bioParagraphs.map(markdownToPlainText).join("\n\n");
+
       return (
         <>
           <div className={s.spread} data-panel-item>
             <header>
               <h3 className={s.profileName}>{resume.name}</h3>
-              <p className={s.profileAlias}>Also known as {site.name}</p>
+              <p className={s.profileAlias}>Also known as Jansen Jekk</p>
             </header>
-            <p className={s.profileBio}><FormattedText text={content.about.bio} /></p>
-          </div>
-          <section className={s.spread} data-panel-item>
-            <h3 className={s.groupTitle}>Practice areas</h3>
             <ul className={s.roles} role="list" aria-label="Practice areas">
               {content.practiceAreas.map((role, index) => (
                 <li key={role.id}>
@@ -99,30 +369,31 @@ function PageContent({
                     aria-expanded={selectedRoleIndex === index}
                     onClick={(event) => onSelectRole(index, event.currentTarget)}
                   >
-                    {role.title}
+                    <AboutPreviewText text={role.title} inControl />
                   </button>
                 </li>
               ))}
             </ul>
+          </div>
+          <section className={s.spread} data-panel-item aria-labelledby="biography-title">
+            <h3 id="biography-title" className={s.groupTitle}>Biography</h3>
+            <BiographyBody paragraphs={bioParagraphs} plainText={plainBiography} />
           </section>
           <section className={s.spread} data-panel-item>
-            <h3 className={s.groupTitle}>Student elections and campus communications</h3>
-            <p><FormattedText text={content.about.campus} /></p>
-          </section>
-          <section className={s.spread} data-panel-item>
-            <h3 className={s.groupTitle}>Clarity when it counts</h3>
-            <p><FormattedText text={content.about.approach} /></p>
+            <h3 className={s.groupTitle}>Principle</h3>
+            <p><AboutPreviewText formatted text={content.about.approach} /></p>
           </section>
         </>
       );
+    }
     case "Skills":
       return (
         <dl className={s.skills}>
           {resume.skills.map(({ title, tools, logos }) => (
             <div key={title} className={s.skill} data-panel-item>
-              <dt>{title}</dt>
+              <dt><AboutPreviewText text={title} /></dt>
               <dd>
-                {tools}
+                <AboutPreviewText text={tools} />
                 {logos && (
                   <span className={s.skillLogos}>
                     {logos.map(({ name, icon }) => (
@@ -166,11 +437,11 @@ function PageContent({
         <>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Hackathons</h3>
-            <EntryList entries={content.entries.projects} />
+            <EntryList entries={content.entries.projects} showPreviews />
           </section>
           <section className={s.spread} data-panel-item>
             <h3 className={s.groupTitle}>Startup Projects</h3>
-            <EntryList entries={content.entries.startupProjects} />
+            <EntryList entries={content.entries.startupProjects} showPreviews />
           </section>
         </>
       );
@@ -178,7 +449,7 @@ function PageContent({
       return (
         <section className={s.spread} data-panel-item>
           <h3 className={s.groupTitle}>Training & seminars</h3>
-          <EntryList entries={content.entries.seminars} />
+          <EntryList entries={content.entries.seminars} showPreviews />
         </section>
       );
   }

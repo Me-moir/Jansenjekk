@@ -1,0 +1,237 @@
+/* Chapter three: how you think, then what you do, beside the dial that reads it. */
+
+/* Your approach, in your words, large enough to read from across a room */
+.lead {
+  max-width: 20.5em;
+  margin-top: clamp(64px, 8.6vw, 144px);
+  font-size: var(--lead);
+  font-weight: 360;
+  line-height: 1.13;
+  letter-spacing: -0.038em;
+  text-wrap: pretty;
+}
+
+.stage {
+  margin-top: clamp(104px, 13vw, 216px);
+}
+
+/* The four disciplines, one to a row between hairlines */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(56px, 1fr) minmax(0, 9.4fr);
+  align-items: baseline;
+  gap: 14px clamp(24px, 3.4vw, 64px);
+  padding: clamp(30px, 3.4vw, 56px) 0 clamp(32px, 3.6vw, 60px);
+  transition: opacity 0.7s var(--ease-out);
+}
+.rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--separator);
+}
+.row:last-child {
+  border-bottom: 1px solid var(--separator);
+}
+.num {
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-3);
+}
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 3.4fr);
+  align-items: baseline;
+  gap: 14px clamp(24px, 3.4vw, 64px);
+}
+.title {
+  font-size: var(--display-m);
+  font-weight: 340;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.body {
+  max-width: 36ch;
+  font-size: clamp(15px, 0.35vw + 12px, 18px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--label-2);
+}
+/* What the discipline is done with, as a line of instrument labels */
+.tools {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  line-height: 1.35;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--label-3);
+}
+
+@media (hover: hover) {
+  .tools > li {
+    transition: color 180ms var(--ease-out), text-shadow 180ms var(--ease-out);
+  }
+  .tools > li:hover {
+    color: #fff;
+    text-shadow: 0 0 6px #fff, 0 0 16px rgb(255 255 255 / 0.75);
+  }
+  :global(:root[data-mode="light"]) .tools > li:hover {
+    text-shadow: 0 0 2px #252830, 0 0 4px #252830, 0 0 12px #fff;
+  }
+}
+
+/* Each discipline's own face, on narrow screens */
+.inline {
+  display: none;
+}
+/* The dial beside the list, on wide screens */
+.aside {
+  display: none;
+}
+
+/* ---- Wide screens: the list on the left, the dial held on the right ---- */
+
+@media (min-width: 1100px) {
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 600px);
+    align-items: start;
+    gap: clamp(56px, 6vw, 128px);
+  }
+  .row {
+    min-height: clamp(360px, 54vh, 600px);
+    align-content: start;
+  }
+  .copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .body {
+    margin-top: clamp(8px, 1vw, 18px);
+    max-width: 40ch;
+  }
+  .tools {
+    grid-column: auto;
+    margin-top: 10px;
+  }
+  /* The discipline being read leads; the rest step back */
+  .list[data-tracking] .row:not([data-current], :has(.tools > li:hover)) {
+    opacity: 0.28;
+  }
+  .aside {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: clamp(18px, 2vw, 28px);
+    justify-items: center;
+  }
+  /* The dial on a sheet of graph paper, fading out from under it */
+  .aside::before {
+    content: "";
+    position: absolute;
+    inset: -12% -14% 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--label) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--label) 7%, transparent) 1px, transparent 1px);
+    background-size: 36px 36px;
+    background-position: 50% 50%;
+    -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+    mask-image: radial-gradient(closest-side, #000 35%, transparent);
+    pointer-events: none;
+  }
+}
+
+/* Under the dial: which face it's on */
+.caption {
+  display: grid;
+  justify-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--mono-s);
+  font-weight: 450;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+.captionItem {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  gap: 18px;
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity 0.5s var(--ease-out),
+    translate 0.5s var(--ease-out);
+}
+.captionItem[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---- Narrow screens: number, title, body and tools stacked, then the face ---- */
+
+@media (max-width: 1099px) {
+  .inline {
+    display: block;
+    grid-column: 2;
+    width: min(100%, 320px);
+    margin-top: clamp(28px, 5vw, 44px);
+  }
+}
+/* Midsize: each discipline's words on the left, its face on the right */
+@media (min-width: 861px) and (max-width: 1099px) {
+  .row {
+    grid-template-columns: minmax(40px, 0.5fr) minmax(0, 5fr) minmax(0, 3.4fr);
+    align-items: start;
+  }
+  .num {
+    padding-top: 0.9em;
+  }
+  .copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .tools {
+    grid-column: auto;
+  }
+  .inline {
+    grid-column: 3;
+    width: 100%;
+    margin-top: 0;
+  }
+}
+@media (max-width: 860px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tools {
+    grid-column: auto;
+  }
+  .inline {
+    grid-column: auto;
+    width: min(100%, 300px);
+  }
+  .title {
+    font-size: clamp(32px, 8.6vw, 56px);
+  }
+  .body {
+    margin-top: 4px;
+  }
+}

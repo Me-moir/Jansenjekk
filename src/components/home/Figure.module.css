@@ -1,0 +1,73 @@
+/* Home's figures: drawings in hairlines, set in the chapters' own ink.
+   Strokes stay one CSS pixel wide however large a drawing is shown (./story.ts
+   `hairlines` sets --px, user units per pixel), and anything marked
+   `data-draw` can be drawn in along its length (it has pathLength="1"). */
+
+.fig {
+  --ink: var(--label);
+  --line: color-mix(in srgb, var(--label) 56%, transparent);
+  --soft: color-mix(in srgb, var(--label) 30%, transparent);
+  --hair: color-mix(in srgb, var(--label) 15%, transparent);
+  --wash: color-mix(in srgb, var(--label) 7%, transparent);
+  --surface: var(--page-bg);
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: calc(var(--px, 1) * 1);
+  stroke-linejoin: round;
+}
+.fig [data-draw] {
+  stroke-dasharray: 1 1;
+}
+
+/* Strokes, from data down to construction */
+.ink {
+  stroke: var(--ink);
+}
+.line {
+  stroke: var(--line);
+}
+.hair {
+  stroke: var(--hair);
+}
+.thick {
+  stroke-width: calc(var(--px, 1) * 1.6);
+}
+
+/* Fills */
+.fill {
+  fill: var(--ink);
+  stroke: none;
+}
+.washed {
+  fill: var(--wash);
+}
+
+/* A node: a solid dot kept clear of the lines it sits on by a ring of the
+   page's own colour */
+.node {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: calc(var(--px, 1) * 4);
+  paint-order: stroke;
+}
+/* A node not yet reached: an open ring */
+.open {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+/* Labels inside a drawing, at a fixed size on screen */
+.label {
+  font-family: var(--font-mono);
+  font-size: calc(var(--px, 1) * 9.5px);
+  font-weight: 450;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--label-2);
+  stroke: none;
+}
+.labelInk {
+  fill: var(--label);
+}

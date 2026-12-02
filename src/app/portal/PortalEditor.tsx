@@ -27,7 +27,7 @@ const ABOUT_FIELDS = [
   ["statement", "Statement", 3],
   ["bio", "Bio", 4],
   ["campus", "Campus & elections", 3],
-  ["approach", "Approach", 3],
+  ["approach", "Principle", 3],
   ["education", "Education", 3],
 ] as const;
 

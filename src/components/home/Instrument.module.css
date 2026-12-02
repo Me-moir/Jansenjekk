@@ -1,0 +1,111 @@
+/* The dial beside your practice (see ./Instrument.tsx). */
+
+.instrument {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* The bezel: ticks a step stronger than its rings, its numbers in mono */
+.ticks {
+  stroke: var(--soft);
+}
+.numeral {
+  fill: var(--label-3);
+  transition: fill 0.6s var(--ease-out);
+}
+.instrument[data-face="0"] [data-numeral="0"],
+.instrument[data-face="1"] [data-numeral="1"],
+.instrument[data-face="2"] [data-numeral="2"],
+.instrument[data-face="3"] [data-numeral="3"] {
+  fill: var(--label);
+}
+
+/* Labels on a face keep clear of the lines they cross */
+.svg .text {
+  stroke: var(--page-bg);
+  stroke-width: calc(var(--px, 1) * 4);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* Live, only the face being read shows */
+.instrument[data-instrument] [data-face-drawing]:not([data-face-drawing="0"]) {
+  opacity: 0;
+}
+
+/* The interface's grid and the chart's bars, as faint fills */
+.column {
+  fill: color-mix(in srgb, var(--label) 4.5%, transparent);
+  stroke: none;
+}
+.bar {
+  fill: color-mix(in srgb, var(--label) 13%, transparent);
+  stroke: none;
+}
+
+/* ---- The scope's sweep: a cone of light turning once every 7 s ---- */
+.sweep {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 250deg,
+    color-mix(in srgb, var(--label) 3%, transparent) 300deg,
+    color-mix(in srgb, var(--label) 15%, transparent) 359.5deg,
+    transparent 360deg
+  );
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+  animation: sweep 7s linear infinite paused;
+}
+.instrument[data-face="0"] .sweep {
+  opacity: 1;
+}
+.instrument[data-face="0"][data-live] .sweep {
+  animation-play-state: running;
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- The deployed product: a ring sending out a signal ---- */
+.pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.instrument[data-face="1"][data-live] .pulse {
+  animation: pulse 2.8s var(--ease-out) infinite;
+}
+.instrument[data-face="1"][data-live] .pulseLate {
+  animation-delay: 1.4s;
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep,
+  .instrument[data-live] .pulse {
+    animation: none;
+  }
+  .sweep {
+    transform: rotate(40deg);
+  }
+}
