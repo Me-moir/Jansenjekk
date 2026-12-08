@@ -13,11 +13,6 @@ const FADE: KeyframeAnimationOptions = {
   easing: "cubic-bezier(0.6, 0, 0.3, 1)",
   fill: "forwards",
 };
-/** The grid goes out with the light, so the screen ends all black. */
-const DIM: Pick<KeyframeAnimationOptions, "easing" | "fill"> = {
-  easing: "cubic-bezier(0.45, 0, 0.55, 1)",
-  fill: "forwards",
-};
 /** A beat of all black after the light has gone, before the site appears. */
 const HOLD_MS = 350;
 /** The longest the dark waits for the page to finish loading. */
@@ -35,25 +30,22 @@ const stageAt = (percent: number) => STAGES.findLast((stage) => percent >= stage
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 /**
- * The boot screen: in the dark, over a faint round grid, a light passes
- * slowly through the name like a flare, finding the capitals' fine lines,
- * which run out partway as the Next.js mark's do, and scattering rays from
- * them through the dark and over the grid. It glides out past the last
- * letter and goes out with the grid, all black for a beat, and the site
+ * The boot screen: in the dark, a light passes slowly through the name
+ * like a flare, finding the capitals' fine lines, which run out partway as
+ * the Next.js mark's do, and scattering rays from them through the dark. It
+ * glides out past the last letter, all black for a beat, and the site
  * fades up.
  *
- * The dark, the grid and the name are CSS, there from the first paint. The
- * light is a shader on a canvas laid over them (see ./flare), started here
- * and run off the page's thread where the browser allows, so it keeps its
- * pace while the page hydrates. This component dims the grid as the light
- * leaves, and waits for it to go and for the page to load before opening
- * onto the site. It can't be skipped. Without WebGL2 there is no
+ * The dark and the name are CSS, there from the first paint. The light is a
+ * shader on a canvas laid over them (see ./flare), started here and run off
+ * the page's thread where the browser allows, so it keeps its pace while the
+ * page hydrates. This component waits for it to go and for the page to load
+ * before opening onto the site. It can't be skipped. Without WebGL2 there is no
  * light, and the screen just opens.
  */
 export function BootScreen() {
   const root = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLSpanElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const stageRef = useRef<HTMLSpanElement>(null);
@@ -62,9 +54,8 @@ export function BootScreen() {
     const el = root.current;
     const name = nameRef.current;
     const field = fieldRef.current;
-    const grid = gridRef.current;
     const html = document.documentElement;
-    if (!el || !name || !field || !grid || html.dataset.boot !== "show") return;
+    if (!el || !name || !field || html.dataset.boot !== "show") return;
 
     html.dataset.boot = "run";
     setScrollLocked(true);
@@ -118,16 +109,13 @@ export function BootScreen() {
               window.addEventListener("load", () => resolve(), { once: true, signal: listeners.signal }),
             );
       const fadeOut = () => exit(FADE);
-      const dim = (seconds: number) => {
-        motion.push(field.animate([{ opacity: 1 }, { opacity: 0 }], { ...DIM, duration: seconds * 1000 }));
-      };
       // The counter follows the intro, a whole percent at a time
       const progress = (share: number) => {
         const percent = Math.round(share * 100);
         if (countRef.current) countRef.current.textContent = `${percent}%`;
         if (stageRef.current) stageRef.current.textContent = stageAt(percent);
       };
-      startFlare(canvas, { root: el, name, field, grid }, { leaving: dim, progress })
+      startFlare(canvas, { root: el, name, field }, { progress })
         .then((started) => {
           if (disposed || exiting) {
             started.dispose();
@@ -156,19 +144,15 @@ export function BootScreen() {
 
   return (
     <div ref={root} className={s.boot} data-boot-screen="" aria-hidden="true">
-      {/* The grid the light falls on */}
-      <div ref={fieldRef} className={s.field}>
-        <div ref={gridRef} className={s.grid} />
-      </div>
+      {/* The field the light's grain fills, measured, never drawn */}
+      <div ref={fieldRef} className={s.field} />
       <span ref={nameRef} className={s.name}>
         {givenNames}
       </span>
       {/* How far through the intro it is */}
       <span className={s.count}>
         <span ref={stageRef}>{STAGES[0].word}</span>
-        <span ref={countRef} className={s.percent}>
-          0%
-        </span>
+        <span ref={countRef}>0%</span>
       </span>
     </div>
   );

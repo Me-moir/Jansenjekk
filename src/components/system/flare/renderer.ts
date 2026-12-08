@@ -12,7 +12,7 @@
  * jittered by a tile of blue noise that shifts every frame, the beams carry
  * a fine blue-noise film grain, and everything goes through a filmic
  * exposure curve. The light falls off gently, as one over distance squared,
- * so it reaches the whole name. The grid's lines catch the same light.
+ * so it reaches the whole name.
  *
  * It moves like something heavy: from rest it is pushed, glides at the
  * speed it reached, and is braked softly to rest again, every change of
@@ -20,8 +20,8 @@
  * letter, passes through every one, and goes out as it glides away past the
  * last, so the screen ends all black.
  *
- * The home hero borrows it for its name (see Hero.tsx), without the grid
- * and with a faint prism lens flare riding along: ghosts of the light in
+ * The home hero borrows it for its name (see Hero.tsx), without the
+ * boot screen's field and with a faint prism lens flare riding along: ghosts of the light in
  * the lens, sliding the other way across the sky.
  *
  * It runs in a worker on an OffscreenCanvas where it can (see
@@ -43,13 +43,8 @@ export type FlareSetup = {
   readonly box: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
   /** The width of the letters' lines, in CSS pixels */
   readonly stroke: number;
-  /** The grid behind the name, in CSS pixels (radius 0: no grid) */
-  readonly grid: {
-    readonly axisX: number;
-    readonly axisY: number;
-    readonly cell: number;
-    readonly hair: number;
-    readonly cover: number;
+  /** The round field behind the name, in CSS pixels (radius 0: no field) */
+  readonly field: {
     readonly centerX: number;
     readonly centerY: number;
     readonly radius: number;
@@ -144,9 +139,7 @@ const SKIP = 0.1;
 const RAY_SCALE = { dpr: 1.75, across: 1920 } as const;
 /** The film grain in the beams */
 const GRAIN = 0.03;
-/** The grid lines' catch of the light */
-const GRID_LIGHT = 0.2;
-/** The grain on the grid's ground, kept faint: how much light it catches,
+/** The grain on the field's ground, kept faint: how much light it catches,
     how much shows away from the light, and how coarse it is */
 const GROUND = { light: 0.035, ambient: 0.2, grain: 0.5 } as const;
 /** The light's colour: a cool white */
@@ -251,12 +244,7 @@ uniform float beams;
 uniform vec3 tint;
 uniform vec3 ink;
 uniform bool paper;
-uniform vec2 axis;
-uniform float cell;
-uniform float hair;
-uniform float cover;
 uniform vec3 field;
-uniform float gridLight;
 uniform vec4 tiles;
 uniform vec2 maskAt;
 uniform vec2 maskSpan;
@@ -264,7 +252,7 @@ uniform float grain;
 uniform bool lens;
 uniform vec2 centre;
 
-// The grid's vignette, stop for stop as the page draws it.
+// The field's vignette, stop for stop as the page draws it.
 const float VIGNETTE[11] = float[11](1.0, 1.0, 1.0, 1.0, 0.945, 0.796, 0.606, 0.394, 0.198, 0.055, 0.0);
 float vignette(float x) {
   x = clamp(x, 0.0, 1.0) * 10.0;
@@ -328,18 +316,12 @@ void main() {
   // The letters are hollow, as the mark is: the rays pass through them.
   float beam = texture(rays, p / rayExtent).r * glowGain * beams * level;
 
-  // The letters stand over the grid: its lines stop at them.
-  vec2 g = mod(p - axis, cell);
-  float onLine = (g.x < hair || g.y < hair) ? 1.0 : 0.0;
-  float grid = onLine * vignette(length(p - field.xy) / field.z) * cover * outside;
-  float caught = grid * gridLight * (lit + beam * 1.6 + hot);
-
-  // The grid's ground has a fine, still grain, which only the light shows:
+  // The field's ground has a fine, still grain, which only the light shows:
   // a faint, matte surface behind the lines. It runs on behind the hollow
   // letters, so they blend into it rather than standing out dark.
   float speck = blue(ivec2(px)) - 0.5;
   float ground = max(1.0 + speck * tiles.w * 2.0, 0.0) * tiles.x;
-  caught += ground * vignette(length(p - field.xy) / field.z) * (lit + level * tiles.y) * step(0.0, field.z - 1.0);
+  float caught = ground * vignette(length(p - field.xy) / field.z) * (lit + level * tiles.y) * step(0.0, field.z - 1.0);
 
   vec3 radiance = tint * line
     + mix(vec3(1.0), tint, 0.5) * outline
@@ -530,7 +512,7 @@ export function runFlare(
   events: FlareEvents,
   clock: FrameClock,
 ): FlareRun {
-  const { width, height, dpr, name, box, grid } = setup;
+  const { width, height, dpr, name, box, field } = setup;
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
   const gl = context(canvas);
@@ -648,12 +630,7 @@ export function runFlare(
         tint: setup.dark ? TINT : [1, 1, 1],
         ink: setup.ink,
         paper: !setup.dark,
-        axis: [grid.axisX, grid.axisY],
-        cell: grid.cell,
-        hair: grid.hair,
-        cover: grid.cover,
-        field: [grid.centerX, grid.centerY, Math.max(grid.radius, 1)],
-        gridLight: grid.radius > 0 ? GRID_LIGHT : 0,
+        field: [field.centerX, field.centerY, Math.max(field.radius, 1)],
         tiles: [GROUND.light, GROUND.ambient, 0, GROUND.grain],
         maskAt: [(name.left + name.right) / 2, name.top + 0.5 * em],
         maskSpan: MASK,

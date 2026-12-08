@@ -12,7 +12,7 @@ export type Flare = {
 };
 
 /**
- * The parts the light is measured from: the boot screen's, with its grid, or
+ * The parts the light is measured from: the boot screen's, with its field, or
  * a title's elsewhere (the home hero's name), without one. A title whose
  * letters are set one box each passes them as `letters`, so the lines are
  * drawn where each letter actually stands.
@@ -21,7 +21,6 @@ export type FlareParts = {
   readonly root: HTMLElement;
   readonly name: HTMLElement;
   readonly field?: HTMLElement;
-  readonly grid?: HTMLElement;
   readonly letters?: readonly HTMLElement[];
 };
 
@@ -245,28 +244,16 @@ function measure(parts: FlareParts, em: number): FlareSetup {
   const ink = (getComputedStyle(parts.root).color.match(/[\d.]+/g) ?? ["0", "0", "0"])
     .slice(0, 3)
     .map((channel) => Number(channel) / 255) as [number, number, number];
-  // The page rules its hairlines one device pixel wide (see the CSS).
-  const sharp = matchMedia("(min-resolution: 2dppx)").matches;
-  const sharper = matchMedia("(min-resolution: 3dppx)").matches;
-
-  // Only the boot screen has a grid; a title elsewhere is lit over the page,
-  // in the dark it sits in.
-  const boot = Boolean(parts.field && parts.grid);
-  let grid: FlareSetup["grid"] = { axisX: 0, axisY: 0, cell: 1, hair: 1, cover: 0, centerX: 0, centerY: 0, radius: 0 };
-  if (parts.field && parts.grid) {
-    const field = parts.field.getBoundingClientRect();
-    const lines = getComputedStyle(parts.grid);
-    const [offsetX = 0, offsetY = 0] = (lines.maskPosition || lines.webkitMaskPosition).split(" ").map(parseFloat);
-    const cell = parseFloat((lines.maskSize || lines.webkitMaskSize).split(" ")[0]) || 1;
-    grid = {
-      axisX: space.x(field.left) + offsetX,
-      axisY: space.y(field.top) + offsetY,
-      cell,
-      hair: sharper ? 1 / 3 : sharp ? 0.5 : 1,
-      cover: sharp ? 1 : 0.5,
-      centerX: space.x(field.left + field.width / 2),
-      centerY: space.y(field.top + field.height / 2),
-      radius: field.width / space.k / 2,
+  // Only the boot screen has a field; a title elsewhere is lit over the
+  // page, in the dark it sits in.
+  const boot = Boolean(parts.field);
+  let field: FlareSetup["field"] = { centerX: 0, centerY: 0, radius: 0 };
+  if (parts.field) {
+    const rect = parts.field.getBoundingClientRect();
+    field = {
+      centerX: space.x(rect.left + rect.width / 2),
+      centerY: space.y(rect.top + rect.height / 2),
+      radius: rect.width / space.k / 2,
     };
   }
 
@@ -281,7 +268,7 @@ function measure(parts: FlareParts, em: number): FlareSetup {
     name: { left: name.left, top: name.top, right: name.right, em },
     box: { x: name.left - pad, y: name.top - pad, w: name.right - name.left + pad * 2, h: name.height + pad * 2 },
     stroke: Math.max(1, STROKE * em),
-    grid,
+    field,
     dark: boot ? document.documentElement.dataset.mode === "dark" : true,
     ink,
     paintedAt: boot && paint ? performance.timeOrigin + paint.startTime : undefined,
