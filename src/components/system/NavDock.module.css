@@ -71,6 +71,10 @@
   transform: scale(0.9);
 }
 
+.coffeeIcon {
+  translate: 0 0.5px;
+}
+
 .routeLabel {
   display: grid;
   grid-template-columns: 0fr;

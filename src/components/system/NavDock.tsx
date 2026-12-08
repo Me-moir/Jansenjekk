@@ -201,7 +201,7 @@ export function NavDock() {
             rel="noreferrer"
             aria-label="Support on Buy Me a Coffee (opens in a new tab)"
           >
-            <Coffee size={18} strokeWidth={1.9} />
+            <Coffee className={s.coffeeIcon} size={19} strokeWidth={1.9} />
             <span className={s.tip} aria-hidden="true">
               Support
             </span>
